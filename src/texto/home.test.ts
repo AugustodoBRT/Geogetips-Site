@@ -149,4 +149,12 @@ describe("texto da home", () => {
     varrer(T, "home");
     expect(sobrando).toEqual([]);
   });
+  it("o contador do carrossel junta os dois números com a barra", () => {
+    // Medido na home: os cinco cards escrevem de "01 / 05" a "05 / 05".
+    expect(T.carrossel.contador({ atual: "01", total: "05" })).toBe("01 / 05");
+    expect(T.carrossel.contador({ atual: "05", total: "05" })).toBe("05 / 05");
+    // O zero à esquerda vem de fora: a casa decimal é desenho, e quem a
+    // escolheu foi o componente.
+    expect(T.carrossel.contador({ atual: "1", total: "5" })).toBe("1 / 5");
+  });
 });

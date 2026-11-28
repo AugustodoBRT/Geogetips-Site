@@ -56,11 +56,11 @@ export function Footer() {
               className="inline-flex items-center gap-1.5 py-1.5 text-xs font-semibold text-[var(--text-2)] hover:text-[var(--accent)] transition-colors"
             >
               <Table2 className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Planilha pública</span>
+              <span>{T.rodape.planilha}</span>
             </a>
           </div>
 
-          <nav aria-label="Rodapé">
+          <nav aria-label={T.rodape.aria}>
             <ul className="flex flex-wrap gap-x-5 gap-y-2 list-none p-0 m-0">
               {LINKS.map((l) => (
                 <li key={l.href}>
@@ -92,39 +92,47 @@ export function Footer() {
         {/* Jogo responsável — exigência prática para site público de apostas no Brasil */}
         <div className="border-t border-tinta/[0.07] pt-6 flex flex-col sm:flex-row gap-4 sm:items-start">
           <span className="inline-flex items-center justify-center w-9 h-9 rounded-full border-2 border-[var(--red)] text-[var(--red)] text-[11px] font-black shrink-0">
-            18+
+            {T.rodape.selo18}
           </span>
           <div className="text-[11.5px] leading-relaxed text-[var(--text-2)] max-w-3xl space-y-1.5">
+            {/* Um destaque em cada uma das duas frases montadas, e o
+                dicionário só diz qual trecho é: aqui o primeiro vira
+                <strong> e o segundo vira o link da entidade. */}
             <p>
-              <strong className="text-[var(--text)]">
-                Proibido para menores de 18 anos.
-              </strong>{" "}
-              Apostas envolvem risco de perda financeira. Aposte apenas o que você pode
-              perder e nunca para recuperar prejuízos.
+              {T.rodape.responsavel().map((parte, i) =>
+                typeof parte === "string" ? (
+                  parte
+                ) : (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: a frase é fixa
+                  <strong key={i} className="text-[var(--text)]">
+                    {parte.forte}
+                  </strong>
+                )
+              )}
             </p>
+            <p>{T.rodape.naoSomos}</p>
             <p>
-              O GeogeTips é uma ferramenta de registro e análise de resultados. Não somos
-              casa de apostas, não intermediamos apostas e não garantimos retorno.
-              Desempenho passado não indica resultado futuro.
-            </p>
-            <p>
-              Se o jogo deixou de ser diversão, procure ajuda:{" "}
-              <a
-                href="https://jogadoresanonimos.com.br"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--accent)] font-semibold hover:underline"
-              >
-                Jogadores Anônimos
-              </a>{" "}
-              · CVV 188.
+              {T.rodape.ajuda().map((parte, i) =>
+                typeof parte === "string" ? (
+                  parte
+                ) : (
+                  <a
+                    // biome-ignore lint/suspicious/noArrayIndexKey: a frase é fixa
+                    key={i}
+                    href="https://jogadoresanonimos.com.br"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[var(--accent)] font-semibold hover:underline"
+                  >
+                    {parte.forte}
+                  </a>
+                )
+              )}
             </p>
           </div>
         </div>
 
-        <p className="text-[11px] text-[var(--text-3)]">
-          GeogeTips — matemática para ganhar. Feito com dados, não achismo.
-        </p>
+        <p className="text-[11px] text-[var(--text-3)]">{T.rodape.assinatura}</p>
       </div>
     </footer>
   );

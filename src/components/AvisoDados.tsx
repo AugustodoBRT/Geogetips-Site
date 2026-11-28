@@ -1,4 +1,7 @@
 import { AlertTriangle, FlaskConical } from "lucide-react";
+import { textoDosAvisos } from "@/texto/avisos";
+
+const T = textoDosAvisos();
 
 /**
  * Falha de leitura da planilha. Substitui o comportamento antigo, em que
@@ -21,9 +24,7 @@ export function AvisoErro({
         <AlertTriangle className="w-[18px] h-[18px]" aria-hidden="true" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-bold text-[var(--red)]">
-          Não foi possível ler a planilha
-        </p>
+        <p className="text-sm font-bold text-[var(--red)]">{T.erro.titulo}</p>
         <p className="text-[13px] text-[var(--text-2)] mt-0.5 break-words">{mensagem}</p>
       </div>
       {onTentarNovamente && (
@@ -32,7 +33,7 @@ export function AvisoErro({
           onClick={onTentarNovamente}
           className="px-4 py-2 bg-[var(--red)] text-[var(--sobre-cor)] text-xs font-bold rounded-full hover:opacity-90 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[var(--red)] focus-visible:ring-offset-2 transition-all shrink-0"
         >
-          Tentar novamente
+          {T.erro.tentar}
         </button>
       )}
     </div>
@@ -44,9 +45,19 @@ export function AvisoMock() {
   return (
     <div className="bg-[var(--amber-soft)] border border-[color:color-mix(in_srgb,var(--amber)_30%,transparent)] rounded-2xl px-5 py-3 flex items-center gap-3">
       <FlaskConical className="w-4 h-4 text-[var(--amber)] shrink-0" aria-hidden="true" />
+      {/* Um destaque só na frase, e o dicionário diz qual é: quem o pinta
+          de âmbar é esta tela. */}
       <p className="text-[13px] text-[var(--text)]">
-        <strong className="font-bold text-[var(--amber)]">Dados de demonstração.</strong>{" "}
-        Os números abaixo são fictícios e não refletem resultados reais do grupo.
+        {T.mock().map((parte, i) =>
+          typeof parte === "string" ? (
+            parte
+          ) : (
+            // biome-ignore lint/suspicious/noArrayIndexKey: a frase é fixa
+            <strong key={i} className="font-bold text-[var(--amber)]">
+              {parte.forte}
+            </strong>
+          )
+        )}
       </p>
     </div>
   );

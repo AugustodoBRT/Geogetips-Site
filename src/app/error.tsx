@@ -4,6 +4,9 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowLeft, RotateCcw } from "lucide-react";
 import { LinkPlanilha } from "@/components/LinkPlanilha";
+import { textoDoErro } from "@/texto/erro";
+
+const T = textoDoErro();
 
 /**
  * O que a pessoa vê quando uma tela quebra.
@@ -36,16 +39,13 @@ export default function Erro({
       >
         <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[var(--amber-soft)] text-[var(--amber)] text-[11px] font-bold uppercase tracking-wider">
           <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
-          Algo deu errado
+          {T.selo}
         </span>
 
         <h1 className="font-serif text-3xl sm:text-4xl text-[var(--text)] tracking-tight mt-4">
-          Esta tela não carregou.
+          {T.titulo}
         </h1>
-        <p className="text-sm text-[var(--text-2)] mt-2 leading-relaxed">
-          Foi um problema do site, não dos números: eles continuam todos na planilha, do
-          jeito que o bot registrou. Tentar de novo costuma resolver.
-        </p>
+        <p className="text-sm text-[var(--text-2)] mt-2 leading-relaxed">{T.texto}</p>
 
         <div className="flex flex-wrap items-center gap-2 mt-6">
           <button
@@ -54,14 +54,14 @@ export default function Erro({
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--sobre-cor)] text-xs font-bold hover:bg-[var(--accent-hover)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            Tentar de novo
+            {T.tentar}
           </button>
           <Link
             href="/"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-tinta/[0.1] bg-[var(--bg-card)] text-[var(--text)] text-xs font-bold hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            Voltar para o início
+            {T.inicio}
           </Link>
         </div>
 

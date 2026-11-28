@@ -3,6 +3,9 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { CHAVE_TEMA, ehTema, resolverTema, type Tema } from "@/lib/tema";
+import { textoDaMoldura } from "@/texto/moldura";
+
+const T = textoDaMoldura().tema;
 
 function temaNaTela(): Tema {
   return document.documentElement.dataset.tema === "escuro" ? "escuro" : "claro";
@@ -103,9 +106,9 @@ export function BotaoTema({ className = "" }: { className?: string }) {
     <button
       type="button"
       onClick={alternar}
-      aria-label="Tema escuro"
+      aria-label={T.rotulo}
       aria-pressed={tema === null ? undefined : tema === "escuro"}
-      title="Alternar entre tema claro e escuro"
+      title={T.titulo}
       className={`p-2.5 rounded-full text-[var(--text-2)] hover:text-[var(--text)] hover:bg-tinta/[0.05] focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors ${className}`}
     >
       <Moon className="w-[18px] h-[18px] dark:hidden" aria-hidden="true" />

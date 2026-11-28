@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSemMovimento } from "@/hooks/useSemMovimento";
+import { textoDosAvisos } from "@/texto/avisos";
 
 /**
  * Fio de progresso logo abaixo do topo, enquanto há leitura da planilha em
@@ -40,7 +41,7 @@ export function BarraDeProgresso({ ativo }: { ativo: boolean }) {
   return (
     <div
       role="progressbar"
-      aria-label="Carregando dados da planilha"
+      aria-label={textoDosAvisos().carregando}
       className={`fixed top-16 left-0 right-0 z-40 h-[2px] overflow-hidden bg-[var(--accent-soft)] pointer-events-none transition-opacity duration-200 ${
         ativo ? "opacity-100" : "opacity-0"
       }`}

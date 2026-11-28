@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { textoDaMoldura } from "./moldura";
+import type { Trecho } from "./forma";
 
 /**
  * A trava da moldura (#127).
@@ -9,6 +10,9 @@ import { textoDaMoldura } from "./moldura";
  */
 
 const T = textoDaMoldura();
+
+const corrido = (partes: readonly Trecho[]) =>
+  partes.map((p) => (typeof p === "string" ? p : p.forte)).join("");
 
 describe("texto da moldura", () => {
   it("os nomes curtos são os que já estavam no menu e no rodapé", () => {
@@ -64,5 +68,65 @@ describe("texto da moldura", () => {
     };
     andar(T, "moldura");
     expect(folhas).toBeGreaterThan(10);
+  });
+  it("o botão de tema não muda de rótulo com o tema", () => {
+    // Medido nas seis telas do retrato. O rótulo é fixo e quem diz a posição
+    // é o `aria-pressed`: alternando, o leitor de tela anunciaria a posição
+    // duas vezes e com palavras que se contradizem.
+    expect(T.tema.rotulo).toBe("Tema escuro");
+    expect(T.tema.titulo).toBe("Alternar entre tema claro e escuro");
+  });
+
+  it("as quatro frases sobre a planilha são quatro, e não uma", () => {
+    // Três estão na camada de texto e dizem promessas de tamanhos
+    // diferentes. Se um dia virarem a mesma, que seja por decisão.
+    expect(T.planilha).toBe("Conferir linha a linha na planilha");
+    expect(T.rodape.planilha).toBe("Planilha pública");
+    expect(T.planilha).not.toBe(T.rodape.planilha);
+  });
+
+  it("o rodapé diz a idade mínima, o risco e para onde ligar", () => {
+    expect(T.rodape.aria).toBe("Rodapé");
+    expect(T.rodape.selo18).toBe("18+");
+    expect(corrido(T.rodape.responsavel())).toBe(
+      "Proibido para menores de 18 anos. Apostas envolvem risco de perda " +
+        "financeira. Aposte apenas o que você pode perder e nunca para recuperar " +
+        "prejuízos."
+    );
+    expect(corrido(T.rodape.ajuda())).toBe(
+      "Se o jogo deixou de ser diversão, procure ajuda: Jogadores Anônimos · CVV 188."
+    );
+  });
+
+  it("a frase que separa o site de uma casa de apostas continua inteira", () => {
+    // É o enquadramento legal do site. Perder qualquer das três negações
+    // muda o que ele afirma ser.
+    expect(T.rodape.naoSomos).toBe(
+      "O GeogeTips é uma ferramenta de registro e análise de resultados. Não somos " +
+        "casa de apostas, não intermediamos apostas e não garantimos retorno. " +
+        "Desempenho passado não indica resultado futuro."
+    );
+    expect(T.rodape.naoSomos).toContain("Não somos casa de apostas");
+    expect(T.rodape.naoSomos).toContain("não intermediamos apostas");
+    expect(T.rodape.naoSomos).toContain("não garantimos retorno");
+  });
+
+  it("o trecho marcado de cada frase do rodapé é o que a tela desenha à parte", () => {
+    const marcado = (partes: readonly Trecho[]) =>
+      partes
+        .filter((p) => typeof p !== "string")
+        .map((p) => (p as { forte: string }).forte);
+    expect(marcado(T.rodape.responsavel())).toEqual([
+      "Proibido para menores de 18 anos.",
+    ]);
+    // Este vira o link da entidade, e vem no meio da frase de propósito:
+    // noutro idioma o telefone pode vir antes do nome.
+    expect(marcado(T.rodape.ajuda())).toEqual(["Jogadores Anônimos"]);
+  });
+
+  it("a assinatura fecha a página", () => {
+    expect(T.rodape.assinatura).toBe(
+      "GeogeTips — matemática para ganhar. Feito com dados, não achismo."
+    );
   });
 });

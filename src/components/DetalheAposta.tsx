@@ -5,6 +5,7 @@ import { Dialogo } from "@/components/Dialogo";
 import type { BetItem } from "@/lib/types";
 import { SportBadge } from "@/components/SportBadge";
 import { BookieBadge } from "@/components/BookieBadge";
+import { textoDasApostas } from "@/texto/apostas";
 import {
   corDoValor,
   formatarOddExata,
@@ -12,6 +13,8 @@ import {
   formatarReaisComSinal,
   formatarUnidadesSemSinal,
 } from "@/lib/format";
+
+const T = textoDasApostas().detalhe;
 
 interface DetalheApostaProps {
   bet: BetItem;
@@ -44,7 +47,7 @@ export function DetalheAposta({
   converter,
 }: DetalheApostaProps) {
   return (
-    <Dialogo rotulo={`Detalhe da aposta: ${bet.partida}`} onFechar={onFechar}>
+    <Dialogo rotulo={T.rotulo(bet.partida)} onFechar={onFechar}>
       <div className="flex items-center justify-between pb-3 border-b border-tinta/[0.06]">
         <div className="flex items-center gap-2 min-w-0">
           <span
@@ -61,14 +64,14 @@ export function DetalheAposta({
             {bet.resultado}
           </span>
           <span className="text-xs text-[var(--text-3)] font-mono truncate">
-            ID: {bet.id}
+            {T.id(bet.id)}
           </span>
         </div>
 
         <button
           type="button"
           onClick={onFechar}
-          aria-label="Fechar detalhes"
+          aria-label={T.fechar}
           className="p-[5px] rounded-full text-[var(--text-2)] hover:bg-[var(--bg-tinted)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors shrink-0"
         >
           <X className="w-4 h-4" />
@@ -78,7 +81,7 @@ export function DetalheAposta({
       <div className="space-y-4">
         <div>
           <div className="text-[11px] font-semibold text-[var(--text-3)] uppercase tracking-wider">
-            Partida / Confronto
+            {T.partida}
           </div>
           <h2
             id="titulo-detalhe-aposta"
@@ -90,7 +93,7 @@ export function DetalheAposta({
 
         <div>
           <div className="text-[11px] font-semibold text-[var(--text-3)] uppercase tracking-wider">
-            Mercado / Tip
+            {T.tip}
           </div>
           <p className="text-sm font-medium text-[var(--text-2)] mt-0.5 bg-[var(--bg-soft)] p-3 rounded-xl border border-tinta/[0.04]">
             {bet.tip}
@@ -100,7 +103,7 @@ export function DetalheAposta({
         <div className="grid grid-cols-3 gap-3">
           <div className="p-3 bg-[var(--bg)] rounded-xl text-center">
             <div className="text-[10px] uppercase tracking-wider text-[var(--text-3)] font-bold">
-              Odd
+              {T.odd}
             </div>
             <div className="font-mono text-base font-bold text-[var(--text)] mt-0.5">
               {formatarOddExata(bet.odd)}
@@ -109,7 +112,7 @@ export function DetalheAposta({
 
           <div className="p-3 bg-[var(--bg)] rounded-xl text-center">
             <div className="text-[10px] uppercase tracking-wider text-[var(--text-3)] font-bold">
-              Valor
+              {T.valor}
             </div>
             <div className="font-mono text-base font-bold text-[var(--text)] mt-0.5">
               {formatarReais(converter(bet.valor))}
@@ -121,7 +124,7 @@ export function DetalheAposta({
 
           <div className="p-3 bg-[var(--bg)] rounded-xl text-center">
             <div className="text-[10px] uppercase tracking-wider text-[var(--text-3)] font-bold">
-              Lucro / Perda
+              {T.lucro}
             </div>
             <div
               className={`font-mono text-base font-bold mt-0.5 ${
@@ -137,7 +140,7 @@ export function DetalheAposta({
                     unidade do visitante, e anulada sem lucro a mostrar. Antes o
                     card dizia R$ 62,50 e o modal R$ 125,00 para a mesma aposta. */}
               {bet.resultado === "PENDENTE" || bet.resultado === "VOID"
-                ? "—"
+                ? T.semLucro
                 : formatarReaisComSinal(converter(bet.lucro))}
             </div>
           </div>
@@ -145,18 +148,18 @@ export function DetalheAposta({
 
         <div className="flex flex-wrap items-center justify-between text-xs text-[var(--text-2)] pt-2 gap-2">
           <div className="flex items-center gap-2">
-            <span>Esporte:</span>
+            <span>{T.esporte}</span>
             <SportBadge sport={bet.esporte} />
           </div>
           <div className="flex items-center gap-2">
-            <span>Casa:</span>
+            <span>{T.casa}</span>
             <BookieBadge bookie={bet.casa} />
           </div>
           <span>
-            Adm: <strong className="text-[var(--text)]">{bet.tipster}</strong>
+            {T.adm} <strong className="text-[var(--text)]">{bet.tipster}</strong>
           </span>
           <span>
-            Data: <strong className="text-[var(--text)]">{bet.data}</strong>
+            {T.data} <strong className="text-[var(--text)]">{bet.data}</strong>
           </span>
         </div>
       </div>
@@ -172,7 +175,7 @@ export function DetalheAposta({
           ) : (
             <Copy className="w-3.5 h-3.5" />
           )}
-          <span>{copiado ? "Copiado!" : "Copiar tip"}</span>
+          <span>{copiado ? T.copiado : T.copiar}</span>
         </button>
 
         <button
@@ -180,7 +183,7 @@ export function DetalheAposta({
           onClick={onFechar}
           className="px-5 py-2 bg-[var(--text)] text-[var(--bg-card)] text-xs font-semibold rounded-full hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all"
         >
-          Fechar
+          {T.fecharBotao}
         </button>
       </div>
     </Dialogo>

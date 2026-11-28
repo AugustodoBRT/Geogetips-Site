@@ -323,6 +323,59 @@ const APOSTAS = {
     quantos: (d: { exibindo: string; total: string }) =>
       `Exibindo ${d.exibindo} de ${d.total} apostas`,
   },
+
+  /**
+   * O diálogo de detalhe, que é o que o cartão existe para abrir.
+   *
+   * Dezesseis entradas, tiradas das 188 linhas de
+   * `src/components/DetalheAposta.tsx`. O componente é só desta tela — nenhuma
+   * outra o abre —, então entra aqui, e não em arquivo próprio. A tabela no
+   * topo deste arquivo já o listava como pendente.
+   *
+   * ## Três rótulos que repetem os da tabela, e ficam separados
+   *
+   * "Odd" e "Valor" existem também em `tabela`, e "Lucro / Perda" é o que o
+   * diálogo escreve onde a tabela escreve "Lucro". São cabeçalho de coluna e
+   * rótulo de campo: cabem palavras diferentes no espaço de cada um, e a
+   * terceira já diverge hoje. Separados de propósito, como `esportes.linha` e
+   * `ranking.linha` no Painel.
+   *
+   * ## O resultado cru não é texto
+   *
+   * O selo do topo escreve `bet.resultado` como vem da planilha — `GREEN`,
+   * `RED`, `VOID`, `PENDENTE`, em caixa alta. É dado, e fica no componente. O
+   * Painel escreve "Green" e "Red" com inicial maiúscula no rodapé de um
+   * cartão, e **essas** são texto; `painel.ts` registra o par. Os dois lados
+   * da mesma armadilha agora estão escritos.
+   */
+  detalhe: {
+    /** O nome do diálogo, que o leitor de tela anuncia ao abrir. */
+    rotulo: (partida: string) => `Detalhe da aposta: ${partida}`,
+    /** O identificador da linha na planilha, para quem for conferir lá. */
+    id: (id: string) => `ID: ${id}`,
+    fechar: "Fechar detalhes",
+
+    partida: "Partida / Confronto",
+    tip: "Mercado / Tip",
+
+    odd: "Odd",
+    valor: "Valor",
+    lucro: "Lucro / Perda",
+    /** Pendente e anulada não têm lucro para mostrar. Travessão, como o resto. */
+    semLucro: "—",
+
+    esporte: "Esporte:",
+    casa: "Casa:",
+    adm: "Adm:",
+    data: "Data:",
+
+    /** O botão de copiar e o que ele vira por dois segundos depois do clique. */
+    copiar: "Copiar tip",
+    copiado: "Copiado!",
+
+    /** O botão de fechar lá embaixo, que é escrito; o de cima é só ícone. */
+    fecharBotao: "Fechar",
+  },
 } as const;
 
 /** O acessador. É a única linha desta seção que a #128 vai mexer. */

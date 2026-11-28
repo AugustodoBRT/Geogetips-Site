@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ResumoMes } from "@/app/api/resumo/route";
 import { useReleituraAutomatica } from "@/hooks/useReleituraAutomatica";
 import { GRUPO_PADRAO, GRUPOS, type Grupo, type IdGrupo } from "@/lib/grupos";
+import { textoDosAvisos } from "@/texto/avisos";
 
 export interface UseResumoMensal {
   meses: ResumoMes[];
@@ -98,7 +99,7 @@ export function useResumoMensal(): UseResumoMensal {
       } catch (err) {
         if ((err as Error)?.name === "AbortError") return;
         if (silenciosa) return;
-        setErro("Não foi possível falar com o servidor. Verifique sua conexão.");
+        setErro(textoDosAvisos().erro.semServidor);
         setMeses([]);
         setConsolidado(null);
       } finally {

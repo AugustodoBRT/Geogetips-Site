@@ -201,6 +201,22 @@ const HOME = {
 
     link: "Outras dúvidas frequentes",
   },
+
+  /**
+   * O contador do carrossel: "01 / 05".
+   *
+   * Uma entrada, e é a única coisa que `CarrosselProfundidade` escreve — as
+   * 275 linhas dele são rolagem, desfoque e escala. O componente é só desta
+   * tela, então entra aqui.
+   *
+   * Recebe os dois números **já com o zero à esquerda**: a casa decimal é
+   * desenho, e quem a escolheu foi o componente. Daqui sai a barra e os
+   * espaços ao redor dela, que é o que muda de um idioma para outro — há
+   * quem escreva "01 de 05".
+   */
+  carrossel: {
+    contador: (d: { atual: string; total: string }) => `${d.atual} / ${d.total}`,
+  },
 } as const;
 
 /** O acessador. É a única linha desta seção que a #128 vai mexer. */

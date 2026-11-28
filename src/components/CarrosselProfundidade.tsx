@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { textoDaHome } from "@/texto/home";
 import {
   motion,
   useScroll,
@@ -132,7 +133,10 @@ function Card({ item, indice, total, progresso }: CardProps) {
         {item.texto}
       </p>
       <div className="mt-6 pt-4 border-t border-tinta/[0.06] font-mono text-[11px] text-[var(--text-3)]">
-        {String(indice + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+        {textoDaHome().carrossel.contador({
+          atual: String(indice + 1).padStart(2, "0"),
+          total: String(total).padStart(2, "0"),
+        })}
       </div>
     </motion.article>
   );
