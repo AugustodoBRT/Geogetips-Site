@@ -1,0 +1,61 @@
+/**
+ * O texto da imagem que aparece quando alguém manda o link do site.
+ *
+ * Cinco entradas, tiradas das 216 linhas de `src/app/opengraph-image.tsx`.
+ *
+ * É a primeira coisa que alguém vê de um link mandado no grupo, e a única
+ * "tela" do site que não é HTML: o Satori desenha tudo em PNG. Isso muda duas
+ * coisas nesta seção.
+ *
+ * ## Os rótulos vêm em caixa alta de verdade
+ *
+ * "APOSTAS", "TAXA DE ACERTO" e "RESULTADO" estão em maiúsculas **na string**,
+ * e não por CSS como os rótulos equivalentes do Painel. No desenho da imagem
+ * não há `text-transform` em que confiar, então a caixa é do texto.
+ *
+ * Quem traduzir precisa manter isso: minúscula aqui sai minúscula na imagem.
+ *
+ * ## O recorte da fonte depende do que está escrito
+ *
+ * A imagem pede ao Google Fonts só os caracteres que vai desenhar, para baixar
+ * alguns KB em vez da família inteira. O componente monta esse recorte a
+ * partir destas entradas — então acrescentar uma letra que nenhuma outra tem,
+ * num idioma novo, continua funcionando sozinho, desde que a entrada nova
+ * entre na mesma conta.
+ *
+ * ## O que não entra
+ *
+ * **O título.** "Suas apostas merecem / matemática de verdade." continua em
+ * `TITULO_DA_HOME`, em `src/lib/constants.ts`, porque sai aqui **e** no
+ * `<h1>` da home. `home.ts` registra o mesmo, e a decisão sobre ele é da
+ * #151, junto com os outros arquivos de `src/lib` que guardam texto.
+ *
+ * **A marca.** "Geoge" e "Tips" saem em dois pedaços para receberem cores
+ * diferentes, e são nome próprio: mesma razão pela qual os 99 nomes de casa
+ * ficaram fora de `selos.ts`.
+ */
+
+const COMPARTILHAMENTO = {
+  /**
+   * O texto alternativo da imagem, que o Next publica em `og:image:alt`.
+   *
+   * É o que um leitor de tela anuncia no lugar do cartão, e o que aparece
+   * quando a imagem não carrega.
+   */
+  alt: "GeogeTips — análise e resultados de apostas esportivas",
+
+  /** A linha de baixo, que resume o site numa frase. */
+  rodape: "Registro, análise e controle de banca — em dados, não achismo.",
+
+  /** Os rótulos das três métricas. Em caixa alta de verdade — ver o topo. */
+  metricas: {
+    apostas: "APOSTAS",
+    acerto: "TAXA DE ACERTO",
+    resultado: "RESULTADO",
+  },
+} as const;
+
+/** O acessador. É a única linha desta seção que a #128 vai mexer. */
+export function textoDoCompartilhamento() {
+  return COMPARTILHAMENTO;
+}

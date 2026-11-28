@@ -213,4 +213,46 @@ describe("texto das apostas", () => {
       "ROI do Filtro",
     ]);
   });
+  // O diálogo de detalhe. Os textos foram lidos do diálogo aberto no site
+  // rodando, na aposta Barcelona x Real Madrid.
+
+  it("o diálogo se anuncia pela partida e numera a linha da planilha", () => {
+    const D = T.detalhe;
+    expect(D.rotulo("Barcelona x Real Madrid")).toBe(
+      "Detalhe da aposta: Barcelona x Real Madrid"
+    );
+    expect(D.id("bet-1")).toBe("ID: bet-1");
+    expect(D.fechar).toBe("Fechar detalhes");
+  });
+
+  it("os rótulos dos campos saem como o diálogo escrevia", () => {
+    const D = T.detalhe;
+    expect(D.partida).toBe("Partida / Confronto");
+    expect(D.tip).toBe("Mercado / Tip");
+    expect(D.odd).toBe("Odd");
+    expect(D.valor).toBe("Valor");
+    expect(D.lucro).toBe("Lucro / Perda");
+    expect(D.semLucro).toBe("—");
+    expect(D.esporte).toBe("Esporte:");
+    expect(D.casa).toBe("Casa:");
+    expect(D.adm).toBe("Adm:");
+    expect(D.data).toBe("Data:");
+  });
+
+  it("os rótulos do diálogo não são os da tabela, mesmo quando a palavra é a mesma", () => {
+    // Cabeçalho de coluna e rótulo de campo cabem palavras diferentes, e um
+    // dos três já diverge hoje. Separados de propósito.
+    expect(T.detalhe.odd).toBe(T.tabela.odd);
+    expect(T.detalhe.valor).toBe(T.tabela.valor);
+    expect(T.detalhe.lucro).not.toBe(T.tabela.lucro);
+    expect(T.tabela.lucro).toBe("Lucro");
+  });
+
+  it("os dois botões do rodapé do diálogo, e o que o de copiar vira", () => {
+    expect(T.detalhe.copiar).toBe("Copiar tip");
+    expect(T.detalhe.copiado).toBe("Copiado!");
+    expect(T.detalhe.fecharBotao).toBe("Fechar");
+    // O de cima é só ícone e tem nome acessível; o de baixo é escrito.
+    expect(T.detalhe.fecharBotao).not.toBe(T.detalhe.fechar);
+  });
 });

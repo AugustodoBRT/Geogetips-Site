@@ -6,10 +6,13 @@ import { computeStatsFromBets } from "@/lib/stats";
 import { MOCK_BETS } from "@/lib/data";
 import { ABA_TODOS, TITULO_DA_HOME } from "@/lib/constants";
 import { ehZero, formatarInteiro, formatarTaxa, formatarUnidades } from "@/lib/format";
+import { textoDoCompartilhamento } from "@/texto/compartilhamento";
+
+const T = textoDoCompartilhamento();
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "GeogeTips — análise e resultados de apostas esportivas";
+export const alt = T.alt;
 
 // Cinco minutos, e não o minuto da home: cada geração busca quatro fontes no
 // Google, e o app de mensagem guarda o preview do link por conta própria. O
@@ -18,7 +21,7 @@ export const revalidate = 300;
 
 const TITULO_1 = TITULO_DA_HOME.primeira;
 const TITULO_2 = TITULO_DA_HOME.segunda;
-const RODAPE = "Registro, análise e controle de banca — em dados, não achismo.";
+const RODAPE = T.rodape;
 
 /**
  * Busca uma fonte do Google Fonts como arquivo, só com os caracteres usados.
@@ -67,17 +70,17 @@ export default async function OpenGraphImage() {
     temNumeros && stats
       ? [
           {
-            rotulo: "APOSTAS",
+            rotulo: T.metricas.apostas,
             valor: formatarInteiro(stats.totalBets),
             cor: CORES.text,
           },
           {
-            rotulo: "TAXA DE ACERTO",
+            rotulo: T.metricas.acerto,
             valor: formatarTaxa(stats.taxaAcerto),
             cor: CORES.text,
           },
           {
-            rotulo: "RESULTADO",
+            rotulo: T.metricas.resultado,
             valor: formatarUnidades(stats.totalUnidades),
             // Hex do CORES, e não corDoValor: o Satori não resolve var(). O
             // grupo empatado, e o recorte só com aposta pendente, escreviam

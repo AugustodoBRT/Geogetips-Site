@@ -4,6 +4,9 @@ import { LinkPlanilha } from "@/components/LinkPlanilha";
 import { SecaoTelegram } from "@/components/Telegram";
 import { metadadosDaPagina } from "@/lib/metadados";
 import { textoDasRotas } from "@/texto/rotas";
+import { textoDasPerguntas } from "@/texto/perguntas";
+
+const T = textoDasPerguntas();
 import {
   type Acao,
   dadosEstruturados,
@@ -57,8 +60,7 @@ export default function PerguntasPage() {
           {textoDasRotas().perguntas.titulo}
         </h1>
         <p className="text-sm text-[var(--text-2)] mt-2 leading-relaxed max-w-2xl">
-          Como cada número do site é calculado, e o que costumam perguntar antes de entrar
-          no grupo. Tudo sai da planilha pública, que continua aberta para conferência.
+          {T.descricao}
         </p>
         <LinkPlanilha className="mt-3" />
       </header>
@@ -69,11 +71,9 @@ export default function PerguntasPage() {
             id="titulo-metodo"
             className="font-serif text-2xl text-[var(--text)] tracking-tight"
           >
-            Como os números são calculados
+            {T.metodo.titulo}
           </h2>
-          <p className="text-xs text-[var(--text-3)] mt-1">
-            As mesmas contas que a planilha faz, para os números baterem linha a linha.
-          </p>
+          <p className="text-xs text-[var(--text-3)] mt-1">{T.metodo.descricao}</p>
         </div>
 
         <dl className="grid sm:grid-cols-2 gap-3">
@@ -103,7 +103,7 @@ export default function PerguntasPage() {
           id="titulo-grupo"
           className="font-serif text-2xl text-[var(--text)] tracking-tight"
         >
-          Sobre o grupo
+          {T.grupo.titulo}
         </h2>
 
         <div className="bg-[var(--bg-card)] border border-tinta/[0.07] rounded-2xl shadow-sm divide-y divide-tinta/[0.06]">

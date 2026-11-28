@@ -6,6 +6,7 @@ import type { BetStats } from "@/lib/stats";
 import { abaDoMesAtual, abasRecentes } from "@/lib/constants";
 import { GRUPO_PADRAO, GRUPOS, type Grupo, type IdGrupo } from "@/lib/grupos";
 import { useReleituraAutomatica } from "@/hooks/useReleituraAutomatica";
+import { textoDosAvisos } from "@/texto/avisos";
 
 interface UseBetsOptions {
   /** Não baixa o array de apostas — para telas que só mostram agregados. */
@@ -191,7 +192,7 @@ export function useBets({ onlyStats = false }: UseBetsOptions = {}): UseBetsResu
       } catch (err) {
         if ((err as Error)?.name === "AbortError") return;
         if (silenciosa) return;
-        setErro("Não foi possível falar com o servidor. Verifique sua conexão.");
+        setErro(textoDosAvisos().erro.semServidor);
         setBets([]);
         setStats(null);
         setLidoEm(null);
