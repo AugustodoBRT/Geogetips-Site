@@ -1,3 +1,4 @@
+import type { Intervalo } from "@/lib/date";
 import { formatarInteiro } from "@/lib/format";
 
 /**
@@ -8,7 +9,9 @@ import { formatarInteiro } from "@/lib/format";
  * está certa — ela proíbe inventar estrutura antes de existir quem a use.
  *
  * `contagem` nasceu no Histórico, o `Trecho` em Adms, e o `Periodo` subiu para
- * cá quando a segunda tela precisou do mesmo tipo.
+ * cá quando a segunda tela precisou do mesmo tipo. `mesEAno` e
+ * `intervaloEmPalavras` chegaram na #151, pela mesma regra: duas telas
+ * precisavam das mesmas palavras, que até então estavam em `src/lib`.
  */
 
 /**
@@ -175,4 +178,48 @@ const MESES = {
 /** `{ ano: 2026, mes: 9 }` → "setembro de 2026". Era `nomeDoMes`, no `lib`. */
 export function mesEAno({ ano, mes }: MesEAno): string {
   return `${MESES[mes as MesDoAno]} de ${ano}`;
+}
+
+/**
+ * O intervalo de datas em palavras: "dia 24/08/2026", "24/08/2026 a
+ * 26/08/2026", "a partir de 24/08/2026", "até 26/08/2026".
+ *
+ * Eram as quatro preposições de `rotuloDoPeriodo`, em `lib/date.ts`, que
+ * devolvia a frase pronta. Vieram para cá na #151, e a biblioteca passou a
+ * devolver qual dos quatro casos é — `intervaloDeDatas`. As datas continuam
+ * formatadas lá, porque número com separador não é rótulo.
+ *
+ * ## Por que aqui, e não no dicionário de uma tela
+ *
+ * Porque duas precisam das mesmas palavras, em três lugares: o subtítulo do
+ * Painel, o selo da janela do gráfico dele, e o subtítulo de `/apostas`. É a
+ * regra escrita no topo deste arquivo, a mesma que trouxe os doze meses.
+ *
+ * ## Vazio quando não há intervalo, e isso é contrato
+ *
+ * `rotuloDoPeriodo` devolvia `""` nesse caso, e o `Recorte` de `painel.ts` tem
+ * docblock que se apoia nisso para explicar por que `comIntervalo` vem separado
+ * de `intervalo`. Devolver `""` aqui mantém aquela afirmação verdadeira.
+ *
+ * ## Por que o tipo é importado, ao contrário de `MesEAno` e `Periodo`
+ *
+ * Aqueles dois são registros de campos simples: a tipagem estrutural casa os
+ * dois lados e declarar à mão não custa garantia nenhuma. `Intervalo` é união
+ * discriminada, e aí importar **compra** uma: o `switch` abaixo cobre a união
+ * inteira, então um quinto caso em `lib/date.ts` deixa esta função sem retorno
+ * em todos os caminhos e o `tsc` vermelho **aqui**, onde o conserto mora. Uma
+ * cópia escrita à mão só ficaria vermelha no ponto de chamada.
+ */
+export function intervaloEmPalavras(intervalo: Intervalo | null): string {
+  if (!intervalo) return "";
+  switch (intervalo.tipo) {
+    case "dia":
+      return `dia ${intervalo.dia}`;
+    case "deAte":
+      return `${intervalo.de} a ${intervalo.ate}`;
+    case "desde":
+      return `a partir de ${intervalo.de}`;
+    case "ate":
+      return `até ${intervalo.ate}`;
+  }
 }

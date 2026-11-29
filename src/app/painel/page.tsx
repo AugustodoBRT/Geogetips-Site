@@ -25,7 +25,7 @@ import {
   MS_POR_DIA,
   paraISO,
   parseDateTimestamp,
-  rotuloDoPeriodo,
+  intervaloDeDatas,
   timestampDoISO,
 } from "@/lib/date";
 import { ABA_TODOS, rotuloDaAba, trechoDaAba } from "@/lib/constants";
@@ -50,7 +50,7 @@ import {
   formatarReaisComSinal,
   formatarUnidades,
   tamanhoDoValor,
-  tempoRelativo,
+  tempoDecorrido,
   varDoValor,
   formatarDecimal,
   formatarTaxa,
@@ -68,6 +68,7 @@ import {
   Minus,
 } from "lucide-react";
 import Link from "next/link";
+import { intervaloEmPalavras } from "@/texto/forma";
 import { textoDoPainel } from "@/texto/painel";
 import { textoDasRotas } from "@/texto/rotas";
 import { SEM_DATA } from "@/lib/padroes";
@@ -142,7 +143,7 @@ export default function PainelPage() {
   }, [activeTab]);
 
   const periodoAtivo = de !== "" || ate !== "";
-  const periodo = rotuloDoPeriodo(de, ate);
+  const periodo = intervaloEmPalavras(intervaloDeDatas(de, ate));
 
   // Extract unique available days for the current tab
   const availableDays = useMemo(() => {
@@ -553,7 +554,7 @@ export default function PainelPage() {
                 }
               >
                 {T.selo.rotulo}
-                {lidoEm ? T.selo.desde(tempoRelativo(lidoEm, agora)) : ""}
+                {lidoEm ? T.selo.desde(tempoDecorrido(lidoEm, agora)) : ""}
               </span>
             )}
           </div>

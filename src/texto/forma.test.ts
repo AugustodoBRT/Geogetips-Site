@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contagem, mesEAno } from "./forma";
+import { contagem, intervaloEmPalavras, mesEAno } from "./forma";
 
 /**
  * A trava dos primitivos da camada de texto.
@@ -14,6 +14,12 @@ import { contagem, mesEAno } from "./forma";
  *
  * `contagem` já era travada de dentro das seções que a usam; ganhou teste
  * próprio junto, porque é o outro primitivo de texto do arquivo.
+ *
+ * As quatro frases de `intervaloEmPalavras` vieram de `rotuloDoPeriodo`, em
+ * `lib/date.ts`, no mesmo lote. Essas **aparecem** em retrato: a suíte de tela
+ * passa `?de=` e `?ate=` em onze estados, e os quatro casos saem na tela. O que
+ * se trava aqui é a frase em si, para a mudança não precisar do retrato para
+ * ficar vermelha.
  */
 
 describe("mesEAno", () => {
@@ -71,5 +77,43 @@ describe("contagem", () => {
 
   it("acima de mil, o número vem com separador de milhar", () => {
     expect(contagem(7500, "aposta", "apostas")).toBe("7.500 apostas");
+  });
+});
+
+describe("intervaloEmPalavras", () => {
+  it("escreve os quatro casos", () => {
+    expect(intervaloEmPalavras({ tipo: "dia", dia: "14/09/2026" })).toBe(
+      "dia 14/09/2026"
+    );
+    expect(
+      intervaloEmPalavras({ tipo: "deAte", de: "01/09/2026", ate: "15/09/2026" })
+    ).toBe("01/09/2026 a 15/09/2026");
+    expect(intervaloEmPalavras({ tipo: "desde", de: "14/09/2026" })).toBe(
+      "a partir de 14/09/2026"
+    );
+    expect(intervaloEmPalavras({ tipo: "ate", ate: "14/09/2026" })).toBe(
+      "até 14/09/2026"
+    );
+  });
+
+  it("devolve vazio sem intervalo, e isso é contrato", () => {
+    // O `Recorte` de `painel.ts` tem docblock que se apoia nisto para explicar
+    // por que `comIntervalo` vem separado de `intervalo`: os dois dizem a mesma
+    // coisa hoje porque esta função devolve vazio exatamente no `null`.
+    expect(intervaloEmPalavras(null)).toBe("");
+  });
+
+  it("nenhuma das quatro tem espaço sobrando nas pontas", () => {
+    // Entram no meio de frase — "Quem mais gerou retorno a partir de
+    // 24/08/2026", "(24/08/2026 a 26/08/2026)" —, então espaço na ponta
+    // aparece na tela. A varredura de `painel.test.ts` não pega estas, porque
+    // não olha o que vem de função.
+    const todas = [
+      intervaloEmPalavras({ tipo: "dia", dia: "14/09/2026" }),
+      intervaloEmPalavras({ tipo: "deAte", de: "01/09/2026", ate: "15/09/2026" }),
+      intervaloEmPalavras({ tipo: "desde", de: "14/09/2026" }),
+      intervaloEmPalavras({ tipo: "ate", ate: "14/09/2026" }),
+    ];
+    for (const frase of todas) expect(frase).toBe(frase.trim());
   });
 });
