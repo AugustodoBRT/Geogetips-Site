@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  compacto,
-  mesDaAba,
-  mesesComAposta,
-  mesmoMes,
-  montarMes,
-  nomeDoMes,
-} from "./calendario";
+import { compacto, mesDaAba, mesesComAposta, mesmoMes, montarMes } from "./calendario";
 import type { BetItem, BetResult } from "./types";
 
 /** "Hoje" é 21/09/2026. */
@@ -102,10 +95,8 @@ describe("mesesComAposta", () => {
 });
 
 describe("nomes e abas", () => {
-  it("escreve o mês por extenso", () => {
-    expect(nomeDoMes({ ano: 2026, mes: 3 })).toBe("março de 2026");
-  });
-
+  // O nome do mês por extenso saiu daqui na #151: é texto, e a trava dele está
+  // em `src/texto/forma.test.ts`, com os doze nomes.
   it("tira o mês do nome da aba", () => {
     expect(mesDaAba("Setembro26")).toEqual({ ano: 2026, mes: 9 });
     expect(mesDaAba("TODOS")).toBeNull();

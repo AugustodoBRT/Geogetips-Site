@@ -34,14 +34,22 @@ describe("periodoDoHistorico", () => {
         ],
         REF
       )
-    ).toEqual({ primeiroDia: "02/04/2026", desde: "abril de 2026", diasComAposta: 3 });
+    ).toEqual({
+      primeiroDia: "02/04/2026",
+      desde: { ano: 2026, mes: 4 },
+      diasComAposta: 3,
+    });
   });
 
   // Campeão do campeonato é lançado com a data do evento, meses à frente.
   it("não conta aposta de longo prazo nem data ilegível", () => {
     expect(
       periodoDoHistorico([aposta("30/12/2026"), aposta("—"), aposta("21/09/2026")], REF)
-    ).toEqual({ primeiroDia: "21/09/2026", desde: "setembro de 2026", diasComAposta: 1 });
+    ).toEqual({
+      primeiroDia: "21/09/2026",
+      desde: { ano: 2026, mes: 9 },
+      diasComAposta: 1,
+    });
   });
 
   it("sem aposta com data, não afirma período nenhum", () => {

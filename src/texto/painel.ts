@@ -344,8 +344,9 @@ const PAINEL = {
    * listas obrigaria a tradução a casar sete abreviações com sete nomes pela
    * ordem, de memória.
    *
-   * Os nomes dos **meses** não estão aqui: saem de `nomeDoMes`, em
-   * `lib/calendario.ts`, junto da conta que monta a grade. São da #151.
+   * Os nomes dos **meses** não estão aqui, e também não estão mais no `lib`:
+   * saem de `mesEAno`, em `forma.ts`, porque o calendário e a home precisam
+   * dos mesmos doze (#151).
    *
    * ## "Sem apostas com data neste período." aparece duas vezes
    *

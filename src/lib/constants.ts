@@ -4,6 +4,16 @@
  */
 export const VALOR_UNIDADE = 100.0;
 
+/**
+ * Os doze meses **capitalizados**, que formam o nome da aba da planilha
+ * ("Agosto26") e que `ordemDaAba` lê de volta.
+ *
+ * Não são os doze de `src/texto/forma.ts`, que estão em minúscula e vão à tela.
+ * Mesmas doze palavras, dois papéis sem relação: estes são vocabulário da
+ * planilha e **não se traduzem** — traduzidos, o site pede uma aba que não
+ * existe, a ordenação zera e nada fica vermelho. O porquê completo está no
+ * mapa de `forma.ts` e em `padroes.ts`.
+ */
 const MESES = [
   "Janeiro",
   "Fevereiro",

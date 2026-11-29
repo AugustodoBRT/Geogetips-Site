@@ -10,6 +10,10 @@ import type { BetItem } from "./types";
  * texto curto que cabe numa célula de 45 px no celular.
  */
 
+/**
+ * Mês e ano. O nome por extenso **não** sai daqui: é texto, e mora em
+ * `src/texto/forma.ts`, num mapa indexado por este `mes` (#151).
+ */
 export interface Mes {
   ano: number;
   /** De 1 a 12. */
@@ -34,26 +38,6 @@ export interface MesDoCalendario extends Mes {
   lucro: number;
   apostas: number;
   diasComAposta: number;
-}
-
-const NOMES = [
-  "janeiro",
-  "fevereiro",
-  "março",
-  "abril",
-  "maio",
-  "junho",
-  "julho",
-  "agosto",
-  "setembro",
-  "outubro",
-  "novembro",
-  "dezembro",
-];
-
-/** { ano: 2026, mes: 9 } → "setembro de 2026" */
-export function nomeDoMes({ ano, mes }: Mes): string {
-  return `${NOMES[mes - 1]} de ${ano}`;
 }
 
 /** "Setembro26" → { ano: 2026, mes: 9 }; `null` para o agregado e para nome fora do padrão. */

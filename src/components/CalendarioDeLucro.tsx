@@ -22,8 +22,8 @@ import {
   mesesComAposta,
   mesmoMes,
   montarMes,
-  nomeDoMes,
 } from "@/lib/calendario";
+import { mesEAno } from "@/texto/forma";
 import { textoDoPainel } from "@/texto/painel";
 import type { BetItem } from "@/lib/types";
 
@@ -150,7 +150,7 @@ export function CalendarioDeLucro({
                 meses.length > 1 ? "min-w-[9.5rem] text-center" : ""
               }`}
             >
-              {nomeDoMes(mes)}
+              {mesEAno(mes)}
             </span>
             {meses.length > 1 && (
               <button
@@ -178,7 +178,7 @@ export function CalendarioDeLucro({
           {/* Tabela, e não grade de divs: é o que dá a quem usa leitor de tela
               o dia da semana de cada célula, andando pelas colunas. */}
           <table className="w-full table-fixed border-separate border-spacing-1 sm:border-spacing-1.5">
-            <caption className="sr-only">{T.legenda(nomeDoMes(mes))}</caption>
+            <caption className="sr-only">{T.legenda(mesEAno(mes))}</caption>
             <thead>
               <tr>
                 {T.semana.map((d) => (
@@ -290,7 +290,7 @@ export function CalendarioDeLucro({
               do resultado do mês. */}
           <p className="text-xs text-[var(--text-2)]">
             {T.total({
-              mes: nomeDoMes(mes),
+              mes: mesEAno(mes),
               reais: formatarReaisComSinal(converter(mes.lucro)),
               unidades: emUnidades(mes.lucro),
               apostas: mes.apostas,
