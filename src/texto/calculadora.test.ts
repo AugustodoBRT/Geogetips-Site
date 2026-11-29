@@ -52,6 +52,35 @@ describe("texto da calculadora", () => {
     expect(T.stake.kelly("inteiro")).toBe("Kelly inteiro");
   });
 
+  it("as quatro frações do Kelly trazem duas formas, e só 'Inteiro' difere", () => {
+    // Vieram de `lib/calculadora.ts`, onde eram o campo `rotulo` de cada
+    // fração (#151). Os quatro rótulos e as quatro frases "Kelly …" estão no
+    // retrato da tela, nos dois estados de cada botão.
+    expect(T.stake.fracoes[0.125]).toEqual({ sozinho: "1/8", naFrase: "1/8" });
+    expect(T.stake.fracoes[0.25]).toEqual({ sozinho: "1/4", naFrase: "1/4" });
+    expect(T.stake.fracoes[0.5]).toEqual({ sozinho: "1/2", naFrase: "1/2" });
+    expect(T.stake.fracoes[1]).toEqual({ sozinho: "Inteiro", naFrase: "inteiro" });
+
+    // A frase sai da forma `naFrase`, que é a única em que a maiúscula cai.
+    expect(T.stake.kelly(T.stake.fracoes[1].naFrase)).toBe("Kelly inteiro");
+    expect(T.stake.kelly(T.stake.fracoes[0.25].naFrase)).toBe("Kelly 1/4");
+
+    // O `satisfies` pega fração sem rótulo; isto pega rótulo que sobrou de uma
+    // fração apagada. Ordenado porque `Object.keys` de chave numérica não sai
+    // na ordem escrita: "1" é chave de índice de array e vem primeiro.
+    expect(Object.keys(T.stake.fracoes).sort()).toEqual(["0.125", "0.25", "0.5", "1"]);
+  });
+
+  it("os três arredondamentos são o nome do passo, não a quantia", () => {
+    expect(T.surebet.passos[0.01]).toBe("Centavo");
+    expect(T.surebet.passos[1]).toBe("R$ 1");
+    expect(T.surebet.passos[5]).toBe("R$ 5");
+    // E não "R$ 1,00", que é o que `formatarReais(1)` devolveria: estes três
+    // são o nome de um arredondamento, não três quantias de dinheiro.
+    expect(T.surebet.passos[1]).not.toContain(",");
+    expect(Object.keys(T.surebet.passos).sort()).toEqual(["0.01", "1", "5"]);
+  });
+
   it("a frase da odd que falta troca só o nome do campo", () => {
     expect(
       corrido(T.faltaAOdd.frase({ campo: T.faltaAOdd.aEncontrada, oddJusta: "2,000" }))

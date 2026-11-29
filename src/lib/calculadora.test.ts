@@ -4,6 +4,9 @@ import {
   calcularOddJusta,
   calcularPorHold,
   calcularSurebet,
+  ehFracaoDeKelly,
+  FRACAO_DE_KELLY_PADRAO,
+  FRACOES_DE_KELLY,
   kelly,
   lerOdd,
   lerPorcentagem,
@@ -12,6 +15,24 @@ import {
   stakeDeKelly,
   valorEsperado,
 } from "./calculadora";
+
+describe("ehFracaoDeKelly", () => {
+  // É a guarda que protege o mapa de rótulos de `texto/calculadora.ts` e, de
+  // carona, o que o navegador devolve do `localStorage`: fração desconhecida
+  // faz a tela abrir no padrão, em vez de escrever "Kelly " sem fração (#151).
+  it("aceita as quatro frações da tela, inclusive o padrão", () => {
+    for (const f of FRACOES_DE_KELLY) expect(ehFracaoDeKelly(f)).toBe(true);
+    expect(ehFracaoDeKelly(FRACAO_DE_KELLY_PADRAO)).toBe(true);
+  });
+
+  it("recusa o resto, incluindo a fração em texto", () => {
+    expect(ehFracaoDeKelly(0.3)).toBe(false);
+    expect(ehFracaoDeKelly(0)).toBe(false);
+    expect(ehFracaoDeKelly("0.25")).toBe(false);
+    expect(ehFracaoDeKelly(null)).toBe(false);
+    expect(ehFracaoDeKelly(undefined)).toBe(false);
+  });
+});
 
 describe("lerOdd", () => {
   it("aceita vírgula e ponto como decimal", () => {
