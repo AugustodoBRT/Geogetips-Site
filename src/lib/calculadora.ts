@@ -96,15 +96,36 @@ export function kelly(odd: number, probabilidade: number): number {
  * As frações de Kelly que a tela oferece. Um quarto é o padrão: Kelly inteiro
  * com probabilidade estimada faz a banca oscilar demais, e meio erro na
  * estimativa já transforma a stake certa em excesso.
+ *
+ * Só os valores. Os rótulos — "1/8", "1/4", "1/2", "Inteiro" — são texto de
+ * interface, e moram em `src/texto/calculadora.ts`, num mapa indexado por este
+ * valor (#151). A ordem é desta lista: é ela que a tela percorre, e é por isso
+ * que o mapa de rótulos não tem ordem nenhuma.
+ *
+ * Acrescentar valor aqui sem acrescentar o rótulo não compila. Trocar um valor
+ * por outro é que quebra calado: `ehFracaoDeKelly` passa a devolver `false`
+ * para a fração que já estava guardada no navegador, a tela abre no padrão, e
+ * não há erro nem teste vermelho. Valor novo entra; valor existente não muda.
  */
-export const FRACOES_DE_KELLY = [
-  { valor: 0.125, rotulo: "1/8" },
-  { valor: 0.25, rotulo: "1/4" },
-  { valor: 0.5, rotulo: "1/2" },
-  { valor: 1, rotulo: "Inteiro" },
-] as const;
+export const FRACOES_DE_KELLY = [0.125, 0.25, 0.5, 1] as const;
 
-export const FRACAO_DE_KELLY_PADRAO = 0.25;
+/** Uma das frações que a tela oferece. É a chave do mapa de rótulos. */
+export type FracaoDeKelly = (typeof FRACOES_DE_KELLY)[number];
+
+/**
+ * O que veio do navegador é uma das frações que a tela oferece?
+ *
+ * Era um `some` escrito no componente, sobre o que o `localStorage` devolve.
+ * Virou guarda de tipo porque a fração agora **indexa** o mapa de rótulos:
+ * fração desconhecida não passa daqui, e quem cobra é o compilador. De carona,
+ * morre o `?? ""` do ponto de chamada, que escrevia "Kelly " sem fração
+ * nenhuma se a lista e o valor guardado discordassem.
+ */
+export function ehFracaoDeKelly(valor: unknown): valor is FracaoDeKelly {
+  return (FRACOES_DE_KELLY as readonly unknown[]).includes(valor);
+}
+
+export const FRACAO_DE_KELLY_PADRAO: FracaoDeKelly = 0.25;
 
 /** Banca de 100 unidades: 1u é 1% da banca, e a stake em unidades é a porcentagem. */
 export const BANCA_PADRAO_EM_UNIDADES = 100;
@@ -225,12 +246,18 @@ export interface ResultadoSurebet {
  * Os arredondamentos que a tela oferece para as apostas da surebet. Aposta
  * quebrada em centavos é o sinal mais óbvio de surebet para a casa; em reais
  * redondos, ela passa por aposta comum, e o lucro encolhe um pouco.
+ *
+ * Só os valores, como em `FRACOES_DE_KELLY`: "Centavo", "R$ 1" e "R$ 5" são
+ * rótulos, e estão no dicionário (#151).
+ *
+ * O `passo` de `calcularSurebet` continua `number` de propósito: a conta
+ * arredonda a qualquer passo, e esta lista é só a dos três que a tela oferece.
+ * Estreitar o parâmetro misturaria a oferta da tela com a capacidade da conta.
  */
-export const PASSOS_DA_SUREBET = [
-  { valor: 0.01, rotulo: "Centavo" },
-  { valor: 1, rotulo: "R$ 1" },
-  { valor: 5, rotulo: "R$ 5" },
-] as const;
+export const PASSOS_DA_SUREBET = [0.01, 1, 5] as const;
+
+/** Um dos arredondamentos que a tela oferece. É a chave do mapa de rótulos. */
+export type PassoDaSurebet = (typeof PASSOS_DA_SUREBET)[number];
 
 /**
  * Modo "Surebet": divide o investimento entre todos os resultados, cada um em

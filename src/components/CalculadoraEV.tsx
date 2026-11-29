@@ -27,12 +27,15 @@ import {
   calcularOddJusta,
   calcularPorHold,
   calcularSurebet,
+  ehFracaoDeKelly,
   FRACAO_DE_KELLY_PADRAO,
+  type FracaoDeKelly,
   FRACOES_DE_KELLY,
   lerOdd,
   lerPorcentagem,
   margem,
   PASSOS_DA_SUREBET,
+  type PassoDaSurebet,
   probabilidadesJustas,
   STAKE_ALTA,
   stakeDeKelly,
@@ -97,7 +100,7 @@ const JUSTA_VAZIA = { ...SELECAO_VAZIA, encontrada: "" };
 const HOLD_VAZIO = { base: "", margem: "", encontrada: "" };
 const SUREBET_VAZIA = {
   investimento: "100,00",
-  passo: 0.01 as number,
+  passo: 0.01 as PassoDaSurebet,
   resultados: 2,
   odds: Array(MAXIMO_DE_RESULTADOS_NA_SUREBET).fill("") as string[],
 };
@@ -517,7 +520,7 @@ function Veredito({
 
 /** Como o visitante quer dimensionar a stake: a fração do Kelly e a banca em unidades. */
 interface Gestao {
-  fracao: number;
+  fracao: FracaoDeKelly;
   /** Banca em unidades, como está digitada. */
   banca: string;
 }
@@ -561,7 +564,6 @@ function StakeRecomendada({
   const banca = useDigitacao("unidades", gestao.banca, (v) =>
     onGestao({ ...gestao, banca: v })
   );
-  const fracao = FRACOES_DE_KELLY.find((f) => f.valor === gestao.fracao);
 
   return (
     <div className="rounded-xl border border-tinta/[0.07] bg-[var(--bg-soft)] p-4 space-y-3">
@@ -570,7 +572,7 @@ function StakeRecomendada({
           {T.stake.titulo}
         </h3>
         <span className="text-[10.5px] font-bold text-[var(--text-3)]">
-          {T.stake.kelly(fracao?.rotulo.toLowerCase() ?? "")}
+          {T.stake.kelly(T.stake.fracoes[gestao.fracao].naFrase)}
         </span>
       </div>
 
@@ -621,17 +623,17 @@ function StakeRecomendada({
           >
             {FRACOES_DE_KELLY.map((f) => (
               <button
-                key={f.valor}
+                key={f}
                 type="button"
-                aria-pressed={gestao.fracao === f.valor}
-                onClick={() => onGestao({ ...gestao, fracao: f.valor })}
+                aria-pressed={gestao.fracao === f}
+                onClick={() => onGestao({ ...gestao, fracao: f })}
                 className={`px-2.5 py-1 min-h-[24px] text-xs font-semibold rounded-full transition-colors ${
-                  gestao.fracao === f.valor
+                  gestao.fracao === f
                     ? "bg-[var(--accent)] text-[var(--sobre-cor)] font-bold"
                     : "text-[var(--text-2)] hover:text-[var(--accent)]"
                 }`}
               >
-                {f.rotulo}
+                {T.stake.fracoes[f].sozinho}
               </button>
             ))}
           </div>
@@ -908,12 +910,9 @@ export function CalculadoraEV() {
   useEffect(() => {
     try {
       const salva = JSON.parse(window.localStorage.getItem(CHAVE_GESTAO) ?? "null");
-      if (
-        salva &&
-        FRACOES_DE_KELLY.some((f) => f.valor === salva.fracao) &&
-        typeof salva.banca === "string"
-      ) {
-        setGestao({ fracao: salva.fracao, banca: salva.banca });
+      const fracao = salva?.fracao;
+      if (ehFracaoDeKelly(fracao) && typeof salva.banca === "string") {
+        setGestao({ fracao, banca: salva.banca });
       }
     } catch {
       // Armazenamento bloqueado ou valor estragado: fica o padrão.
@@ -1207,17 +1206,17 @@ export function CalculadoraEV() {
               >
                 {PASSOS_DA_SUREBET.map((p) => (
                   <button
-                    key={p.valor}
+                    key={p}
                     type="button"
-                    aria-pressed={surebet.passo === p.valor}
-                    onClick={() => setSurebet({ ...surebet, passo: p.valor })}
+                    aria-pressed={surebet.passo === p}
+                    onClick={() => setSurebet({ ...surebet, passo: p })}
                     className={`px-3 py-1.5 min-h-[28px] text-xs font-semibold rounded-full transition-colors ${
-                      surebet.passo === p.valor
+                      surebet.passo === p
                         ? "bg-[var(--accent)] text-[var(--sobre-cor)] font-bold"
                         : "text-[var(--text-2)] hover:text-[var(--accent)]"
                     }`}
                   >
-                    {p.rotulo}
+                    {T.surebet.passos[p]}
                   </button>
                 ))}
               </div>

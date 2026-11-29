@@ -1,11 +1,17 @@
+import type { FracaoDeKelly, PassoDaSurebet } from "@/lib/calculadora";
 import type { Trecho } from "./forma";
 
 /**
  * O texto da calculadora de valor esperado (#71).
  *
- * A maior tela do site e a última da #127: noventa e oito entradas — chaves que
+ * A maior tela do site e a última da #127: cento e onze entradas — chaves que
  * carregam texto, sem contar os grupos —, doze frases com trecho destacado no
  * meio e quatro modos que compartilham dois blocos de campos.
+ *
+ * Eram **cem** antes dos sete rótulos da #151, e não noventa e oito: o número
+ * antigo saiu de um contador de expressão regular que perdia duas chaves. Estas
+ * foram contadas percorrendo o objeto montado — string, função e lista contam
+ * uma; objeto é grupo —, que é o jeito que confirma `selos.ts` em doze.
  *
  * ## Rótulo que também é valor, outra vez
  *
@@ -15,14 +21,27 @@ import type { Trecho } from "./forma";
  * e `rotulo` lado a lado); o que mudou é que só o rótulo saiu, e o mapa é
  * indexado pelo próprio tipo `Modo`, então modo sem rótulo não compila.
  *
- * ## O que ficou de fora, e por quê
+ * ## Os sete rótulos de `lib/calculadora.ts`, e a forma dos catorze (#151)
  *
- * `FRACOES_DE_KELLY` e `PASSOS_DA_SUREBET`, em `lib/calculadora.ts`, carregam
- * um `rotulo` cada: "1/8", "1/4", "1/2", "Inteiro", "Centavo", "R$ 1", "R$ 5".
- * São texto de interface morando numa biblioteca de contas, e **não** saíram
- * daqui. Tirá-los pede mudar o tipo das duas constantes, que é mudança de
- * código e não de texto, e `src/lib` tem catorze arquivos no mesmo caso — vale
- * decidir a forma uma vez, para os catorze. Está na #151.
+ * `FRACOES_DE_KELLY` e `PASSOS_DA_SUREBET` carregavam um `rotulo` cada — "1/8",
+ * "1/4", "1/2", "Inteiro", "Centavo", "R$ 1", "R$ 5". Vieram para cá, e com
+ * eles a forma que os outros treze arquivos de `src/lib` seguem:
+ *
+ * **O valor fica em `src/lib` e o rótulo em `src/texto`, num mapa indexado pelo
+ * tipo do valor que o `lib` exporta; frase que o `lib` montava vira estrutura
+ * devolvida por ele e montada aqui; e a seta é sempre `src/texto` → `src/lib`,
+ * nunca o contrário.**
+ *
+ * Os quatro números e os três passos continuam no `lib`, porque são lógica: o
+ * padrão sai deles, o `localStorage` é conferido contra eles
+ * (`ehFracaoDeKelly`) e a conta usa o passo. Deles sai a união que indexa
+ * `stake.fracoes` e `surebet.passos` — valor sem rótulo não compila.
+ *
+ * A terceira cláusula é a que mais importa. `src/lib/padroes.test.ts` proíbe
+ * quatro arquivos de importar `@/texto`; esta forma **nunca** faz essa
+ * importação, então vale igual dentro e fora da cerca, e a cerca não precisa de
+ * exceção. Quem já importava no sentido certo é `apostas.ts`, que traz
+ * `BetResult` de `@/lib/types` para indexar os rótulos do filtro.
  *
  * ## Duas repetições de propósito
  *
@@ -120,13 +139,28 @@ const CALCULADORA = {
     titulo: "Stake recomendada",
 
     /**
-     * "Kelly 1/4", "Kelly inteiro".
+     * O rótulo de cada fração do Kelly: mapa de **valor para rótulo**, indexado
+     * pela união que `lib/calculadora.ts` exporta. Fração sem rótulo não
+     * compila.
      *
-     * A fração chega em minúscula porque o ponto de chamada a rebaixa — o
-     * rótulo "Inteiro" vira "inteiro" no meio da frase. Enquanto os rótulos
-     * estiverem em `lib/calculadora.ts` (ver o topo), é lá que essa maiúscula
-     * mora.
+     * Duas formas cada, porque a fração aparece em dois lugares: `sozinho` no
+     * botão e `naFrase` dentro de "Kelly …". Só "Inteiro" difere entre as duas,
+     * e é por isso que elas existem. O rebaixamento era um `.toLowerCase()` no
+     * ponto de chamada, isto é, código decidindo ortografia por todos os
+     * idiomas de uma vez; o alemão não rebaixa substantivo, e escreveria as
+     * duas iguais.
+     *
+     * Sem ordem, como em `selos.ts`: a ordem dos botões é a da lista do `lib`,
+     * que é quem a tela percorre.
      */
+    fracoes: {
+      0.125: { sozinho: "1/8", naFrase: "1/8" },
+      0.25: { sozinho: "1/4", naFrase: "1/4" },
+      0.5: { sozinho: "1/2", naFrase: "1/2" },
+      1: { sozinho: "Inteiro", naFrase: "inteiro" },
+    } as const satisfies Record<FracaoDeKelly, { sozinho: string; naFrase: string }>,
+
+    /** "Kelly 1/4", "Kelly inteiro". A fração entra na forma `naFrase`. */
     kelly: (fracao: string) => `Kelly ${fracao}`,
 
     semBanca: "Informe o tamanho da banca em unidades para ver a stake.",
@@ -246,6 +280,24 @@ const CALCULADORA = {
     },
     investimento: "Investimento total (R$)",
     arredondar: "Arredondar apostas",
+
+    /**
+     * O rótulo de cada arredondamento: mapa de **valor para rótulo**, indexado
+     * pela união de `lib/calculadora.ts`. Passo sem rótulo não compila.
+     *
+     * O "R$" destes dois é rótulo, e não dinheiro formatado. `formatarReais(1)`
+     * devolve "R$ 1,00", que é outra coisa na tela, e "Centavo" nenhum
+     * formatador de moeda produz: os três botões não são três quantias, são o
+     * nome de um arredondamento. Vale o mesmo para o "u" de `stake.sufixoDaBanca`
+     * e o "(R$)" de `investimento`, aqui acima — símbolo dentro de rótulo é
+     * texto; símbolo em volta de número que o código calculou é de
+     * `lib/format.ts`.
+     */
+    passos: {
+      0.01: "Centavo",
+      1: "R$ 1",
+      5: "R$ 5",
+    } as const satisfies Record<PassoDaSurebet, string>,
 
     selo: {
       existe: "Surebet",
