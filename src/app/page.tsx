@@ -30,6 +30,7 @@ import {
 import { BotaoTelegram, SecaoTelegram } from "@/components/Telegram";
 import { TextoQueCai, Revelar, EntradaSequencial } from "@/components/animacoes";
 import { CarrosselProfundidade } from "@/components/CarrosselProfundidade";
+import { mesEAno } from "@/texto/forma";
 import { textoDaHome } from "@/texto/home";
 
 // Página de captação: renderizada no servidor para que os números apareçam no
@@ -157,7 +158,9 @@ export default async function HomePage() {
             <span className="font-mono font-bold text-[var(--text-2)] text-sm">
               {formatarInteiro(stats.totalBets)}
             </span>
-            {periodo ? T.numeros.apostas(periodo.desde) : T.numeros.apostasSemPeriodo}
+            {periodo
+              ? T.numeros.apostas(mesEAno(periodo.desde))
+              : T.numeros.apostasSemPeriodo}
           </div>
           {periodo && (
             <>

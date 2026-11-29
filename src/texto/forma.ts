@@ -105,3 +105,74 @@ export type Trecho =
  * dele, em vez de virar a terceira cópia do mesmo par de campos.
  */
 export type Periodo = { prefixo: string; nome: string };
+
+/**
+ * Mês e ano, do jeito que `lib/calendario.ts` e `lib/periodo.ts` os devolvem.
+ *
+ * Declarado aqui e não importado, pelo mesmo motivo de `Periodo`: a tipagem
+ * estrutural casa os dois lados, e a camada de texto não passa a depender da
+ * biblioteca de contas. A seta da #151 é `src/texto` → `src/lib`, e o jeito
+ * mais barato de obedecê-la é não ter seta nenhuma.
+ *
+ * Não é exportado: ninguém de fora precisa nomear o tipo, e este arquivo tem
+ * regra escrita contra export sem consumidor — ver o topo.
+ */
+type MesEAno = { ano: number; mes: number };
+
+/** Os doze meses, como chave do mapa de nomes. */
+type MesDoAno = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+
+/**
+ * O nome de cada mês: mapa de **número para rótulo**, indexado pelo 1-12 que o
+ * `lib` usa. Eram duas cópias idênticas, em `lib/periodo.ts` e
+ * `lib/calendario.ts`, e vieram para cá na #151.
+ *
+ * ## Em minúscula, e isso é requisito
+ *
+ * O nome entra no meio de frase — "desde abril de 2026", "Total de agosto de
+ * 2026" — e o cabeçalho do calendário só **parece** capitalizado: quem põe a
+ * maiúscula lá é o CSS, com `first-letter:uppercase`. Capitalizar aqui
+ * duplicaria a maiúscula no cabeçalho e estragaria as frases.
+ *
+ * ## Os doze **maiúsculos** de `lib/constants.ts` não são estes
+ *
+ * Lá eles montam o nome da aba da planilha — "Agosto26" — e `ordemDaAba` os lê
+ * de volta. Mesmas doze palavras, dois papéis sem relação: traduzir os de lá
+ * faz o site pedir "August26" a uma planilha que só tem "Agosto26", a leitura
+ * cai no caminho de reserva, a ordenação zera e **nada fica vermelho**. É a
+ * mesma fronteira que `selos.ts` descreve para "Futebol" e que `lib/padroes.ts`
+ * registra do outro lado.
+ *
+ * As duas aparecem na mesma tela: o Painel escreve "Agosto26" no seletor de
+ * aba e "agosto de 2026" no calendário, uma do lado da outra.
+ *
+ * ## Por que o índice leva um `as`, e por que ele não é dívida nova
+ *
+ * O `satisfies` cobra as doze chaves: mês sem nome não compila, e nome que
+ * sobrou de uma chave apagada também não. O preço é que `MesEAno["mes"]` é
+ * `number`, e indexar um registro de doze chaves com `number` não passa.
+ *
+ * Estreitar `mes` para a união empurraria três conversões para dentro de
+ * `src/lib` — `ordem % 100`, `c % 100` e o `split("/")` do primeiro dia —, que
+ * é pior. E a exposição é exatamente a que `NOMES[mes - 1]` já tinha antes
+ * desta mudança: `MesEAno` só nasce de data lida, nunca de número digitado.
+ */
+const MESES = {
+  1: "janeiro",
+  2: "fevereiro",
+  3: "março",
+  4: "abril",
+  5: "maio",
+  6: "junho",
+  7: "julho",
+  8: "agosto",
+  9: "setembro",
+  10: "outubro",
+  11: "novembro",
+  12: "dezembro",
+} as const satisfies Record<MesDoAno, string>;
+
+/** `{ ano: 2026, mes: 9 }` → "setembro de 2026". Era `nomeDoMes`, no `lib`. */
+export function mesEAno({ ano, mes }: MesEAno): string {
+  return `${MESES[mes as MesDoAno]} de ${ano}`;
+}

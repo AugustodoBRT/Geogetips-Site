@@ -10,26 +10,17 @@ import type { BetItem } from "./types";
  * sozinha.
  */
 
-const MESES = [
-  "janeiro",
-  "fevereiro",
-  "março",
-  "abril",
-  "maio",
-  "junho",
-  "julho",
-  "agosto",
-  "setembro",
-  "outubro",
-  "novembro",
-  "dezembro",
-];
-
 export interface PeriodoDoHistorico {
   /** Primeiro dia com aposta, "DD/MM/YYYY". */
   primeiroDia: string;
-  /** "abril de 2026" */
-  desde: string;
+  /**
+   * Mês e ano do primeiro dia: `{ ano: 2026, mes: 4 }`.
+   *
+   * Era a frase pronta, "abril de 2026". Virou estrutura porque o nome do mês
+   * é texto, e quem escreve a frase agora é `mesEAno`, em
+   * `src/texto/forma.ts` (#151).
+   */
+  desde: { ano: number; mes: number };
   /** Dias distintos com aposta, até hoje. */
   diasComAposta: number;
 }
@@ -64,7 +55,7 @@ export function periodoDoHistorico(
   const [, mes, ano] = primeiroDia.split("/").map(Number);
   return {
     primeiroDia,
-    desde: `${MESES[mes - 1]} de ${ano}`,
+    desde: { ano, mes },
     diasComAposta: dias.size,
   };
 }
