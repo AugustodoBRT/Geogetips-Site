@@ -244,7 +244,17 @@ describe("texto do painel", () => {
 
   it("o selo de leitura diz de quando é o dado", () => {
     expect(T.selo.rotulo).toBe("Atualizado");
-    expect(T.selo.desde("agora")).toBe(" · agora");
+    // Os quatro degraus. As palavras eram de `tempoRelativo`, em
+    // `lib/format.ts`, e vieram para cá na #151.
+    //
+    // **Nenhuma delas aparece em retrato**, e não por descuido: o selo só sai
+    // com `!isMock`, e a suíte de tela roda com `NEXT_PUBLIC_USE_MOCK=1`.
+    // Conferido por ausência — "Atualizado" não está em nenhum dos onze
+    // estados do retrato da #151. Então esta é a única trava que elas têm.
+    expect(T.selo.desde({ degrau: "agora" })).toBe(" · agora");
+    expect(T.selo.desde({ degrau: "minutos", quanto: 5 })).toBe(" · há 5 min");
+    expect(T.selo.desde({ degrau: "horas", quanto: 3 })).toBe(" · há 3 h");
+    expect(T.selo.desde({ degrau: "dias", quanto: 2 })).toBe(" · há 2 d");
     expect(T.selo.titulo("26/11/2026, 23:10:00")).toBe(
       "Leitura da planilha em 26/11/2026, 23:10:00"
     );

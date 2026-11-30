@@ -104,17 +104,46 @@ export function inicioDeHoje(ref: Date = new Date()): number {
 }
 
 /**
- * Descreve um intervalo em palavras, para o cabeçalho dizer o que está na tela.
+ * O intervalo que a tela está mostrando, **classificado** — não escrito.
  *
- * Vazio quando não há intervalo — quem chama decide se mostra algo no lugar. Os
- * dois lados são independentes: só `de` é "a partir de", só `até` é "até", e os
- * dois iguais são um dia só.
+ * Os quatro casos são os que o cabeçalho precisa distinguir: as duas pontas
+ * diferentes, as duas iguais (que se lê como um dia só, e é o que substituiu o
+ * antigo seletor de dia do painel), e cada ponta sozinha. `null` quer dizer
+ * "sem intervalo": quem chama decide o que mostrar no lugar, e a função não
+ * inventa texto.
+ *
+ * ## Por que estrutura, e não a frase pronta
+ *
+ * Era `rotuloDoPeriodo`, e devolvia "a partir de 24/08/2026" — texto de tela
+ * escrito dentro da biblioteca de contas. Este arquivo está na cerca de
+ * `padroes.test.ts`, que **proíbe por teste** que ele importe `@/texto`, com o
+ * motivo escrito lá: quem lê a planilha não pode depender do que a pessoa lê.
+ * Então a saída não podia virar uma entrada de dicionário lida daqui — tinha de
+ * virar estrutura, e as quatro palavras subiram para `src/texto/forma.ts`, onde
+ * `intervaloEmPalavras` as escreve (#151).
+ *
+ * ## As datas continuam formatadas aqui, de propósito
+ *
+ * "24/08/2026" é número com separador, da mesma família de `formatarReais`, e
+ * não rótulo que alguém traduza. A regra que a #151 decidiu: símbolo em volta
+ * de número que o código calculou é da biblioteca; palavra que a pessoa lê é da
+ * camada de texto. O corte fica entre `doISO` e as quatro preposições.
  */
-export function rotuloDoPeriodo(de: string, ate: string): string {
-  if (de && ate) return de === ate ? `dia ${doISO(de)}` : `${doISO(de)} a ${doISO(ate)}`;
-  if (de) return `a partir de ${doISO(de)}`;
-  if (ate) return `até ${doISO(ate)}`;
-  return "";
+export type Intervalo =
+  | { tipo: "dia"; dia: string }
+  | { tipo: "deAte"; de: string; ate: string }
+  | { tipo: "desde"; de: string }
+  | { tipo: "ate"; ate: string };
+
+export function intervaloDeDatas(de: string, ate: string): Intervalo | null {
+  if (de && ate) {
+    return de === ate
+      ? { tipo: "dia", dia: doISO(de) }
+      : { tipo: "deAte", de: doISO(de), ate: doISO(ate) };
+  }
+  if (de) return { tipo: "desde", de: doISO(de) };
+  if (ate) return { tipo: "ate", ate: doISO(ate) };
+  return null;
 }
 
 /** "YYYY-MM-DD" -> "DD/MM/YYYY", para exibir no padrão do grupo. */

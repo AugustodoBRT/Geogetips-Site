@@ -322,20 +322,38 @@ export function tamanhoDoValor(texto: string, compacto = false): string {
 }
 
 /**
- * "há 3 min" a partir de um ISO. Usado no selo de frescura do painel.
+ * Quanto tempo passou desde um ISO, em **degraus** — não em palavras. Alimenta
+ * o selo de frescura do painel.
  *
  * A precisão é limitada pelo cache da API: o carimbo marca quando o servidor
- * montou a resposta, e ela vale até a leitura da planilha expirar (60 s). Por isso o menor
- * degrau é "agora" em vez de contar segundos, que daria falsa precisão.
+ * montou a resposta, e ela vale até a leitura da planilha expirar (60 s). Por
+ * isso o menor degrau é "agora" em vez de contar segundos, que daria falsa
+ * precisão — e por isso "agora" não leva número.
+ *
+ * ## Por que degrau, e não a frase pronta
+ *
+ * Era `tempoRelativo`, e devolvia "há 3 min". Este arquivo **não** está na cerca
+ * de `padroes.test.ts` e poderia importar `@/texto`, mas a seta que a #151
+ * decidiu é `src/texto` → `src/lib` e nunca o contrário: a forma vale igual
+ * dentro e fora da cerca justamente porque nunca escreve aquela importação.
+ * As quatro palavras estão em `src/texto/painel.ts`, no `selo.desde`.
+ *
+ * O número sai cru, sem `formatarInteiro`, que é o que a tela já mostrava: os
+ * minutos param em 59 e as horas em 23, e só os dias passariam de mil — depois
+ * de quase três anos sem leitura, quando o selo já não é o problema.
  */
-export function tempoRelativo(iso: string, agora: Date = new Date()): string {
+export type TempoDecorrido =
+  | { degrau: "agora" }
+  | { degrau: "minutos" | "horas" | "dias"; quanto: number };
+
+export function tempoDecorrido(iso: string, agora: Date = new Date()): TempoDecorrido {
   const seg = Math.max(0, Math.floor((agora.getTime() - new Date(iso).getTime()) / 1000));
-  if (seg < 90) return "agora";
+  if (seg < 90) return { degrau: "agora" };
   const min = Math.floor(seg / 60);
-  if (min < 60) return `há ${min} min`;
+  if (min < 60) return { degrau: "minutos", quanto: min };
   const horas = Math.floor(min / 60);
-  if (horas < 24) return `há ${horas} h`;
-  return `há ${Math.floor(horas / 24)} d`;
+  if (horas < 24) return { degrau: "horas", quanto: horas };
+  return { degrau: "dias", quanto: Math.floor(horas / 24) };
 }
 
 /**

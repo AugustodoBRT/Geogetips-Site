@@ -6,7 +6,7 @@ import {
   MS_POR_DIA,
   paraISO,
   parseDateTimestamp,
-  rotuloDoPeriodo,
+  intervaloDeDatas,
   timestampDoISO,
 } from "./date";
 
@@ -178,23 +178,61 @@ describe("a convenção de meia-noite UTC", () => {
   });
 });
 
-describe("rotuloDoPeriodo", () => {
-  it("descreve o intervalo fechado", () => {
-    expect(rotuloDoPeriodo("2026-09-01", "2026-09-15")).toBe("01/09/2026 a 15/09/2026");
+describe("intervaloDeDatas", () => {
+  // Era `rotuloDoPeriodo`, e devolvia a frase pronta. As quatro preposições
+  // foram para `src/texto/forma.ts` na #151, e as frases estão travadas lá; o
+  // que se confere aqui é a classificação e o formato das datas.
+  it("classifica o intervalo fechado, com as duas datas formatadas", () => {
+    expect(intervaloDeDatas("2026-09-01", "2026-09-15")).toEqual({
+      tipo: "deAte",
+      de: "01/09/2026",
+      ate: "15/09/2026",
+    });
   });
 
   it("chama de dia quando as pontas são iguais", () => {
-    // É o que substitui o antigo seletor de dia do painel.
-    expect(rotuloDoPeriodo("2026-09-14", "2026-09-14")).toBe("dia 14/09/2026");
+    // É o que substitui o antigo seletor de dia do painel. Devolve **uma**
+    // data, e não duas iguais: quem escreve a frase não precisa comparar nada.
+    expect(intervaloDeDatas("2026-09-14", "2026-09-14")).toEqual({
+      tipo: "dia",
+      dia: "14/09/2026",
+    });
   });
 
   it("aceita intervalo aberto de um lado só", () => {
-    expect(rotuloDoPeriodo("2026-09-14", "")).toBe("a partir de 14/09/2026");
-    expect(rotuloDoPeriodo("", "2026-09-14")).toBe("até 14/09/2026");
+    expect(intervaloDeDatas("2026-09-14", "")).toEqual({
+      tipo: "desde",
+      de: "14/09/2026",
+    });
+    expect(intervaloDeDatas("", "2026-09-14")).toEqual({
+      tipo: "ate",
+      ate: "14/09/2026",
+    });
   });
 
-  it("devolve vazio quando não há intervalo", () => {
-    // Quem chama decide o que mostrar no lugar; a função não inventa texto.
-    expect(rotuloDoPeriodo("", "")).toBe("");
+  it("devolve nulo quando não há intervalo", () => {
+    // Quem chama decide o que mostrar no lugar; a função não inventa texto —
+    // e agora não teria como, porque não devolve texto nenhum.
+    expect(intervaloDeDatas("", "")).toBeNull();
+  });
+
+  it("não devolve palavra nenhuma, só data", () => {
+    // A cerca da #151 deste lado. O nome do caso (`tipo`) é estrutura, não
+    // texto; o que chega à tela são os campos de data, e eles têm só dígito e
+    // barra. Escrever `de: ` + a preposição aqui deixa isto vermelho antes de
+    // qualquer retrato.
+    for (const [de, ate] of [
+      ["2026-09-01", "2026-09-15"],
+      ["2026-09-14", "2026-09-14"],
+      ["2026-09-14", ""],
+      ["", "2026-09-14"],
+    ]) {
+      const intervalo = intervaloDeDatas(de, ate);
+      const datas = Object.entries(intervalo ?? {})
+        .filter(([chave]) => chave !== "tipo")
+        .map(([, valor]) => valor);
+      expect(datas.length).toBeGreaterThan(0);
+      for (const data of datas) expect(data).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
+    }
   });
 });

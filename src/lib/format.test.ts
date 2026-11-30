@@ -19,7 +19,7 @@ import {
   formatarUnidadesSemSinal,
   lerNumeroBR,
   tamanhoDoValor,
-  tempoRelativo,
+  tempoDecorrido,
   varDoValor,
 } from "./format";
 
@@ -171,26 +171,78 @@ describe("tamanhoDoValor", () => {
   });
 });
 
-describe("tempoRelativo", () => {
+describe("tempoDecorrido", () => {
   const agora = new Date("2026-09-14T12:00:00Z");
 
+  // Era `tempoRelativo`, e devolvia "há 5 min". As quatro palavras foram para
+  // `src/texto/painel.ts` na #151, no `selo.desde`, e estão travadas lá. Aqui
+  // se confere o degrau e o número.
   it("não conta segundo, porque o cache não permite essa precisão", () => {
     // O carimbo diz quando o servidor montou a resposta, e ela vale até a
-    // leitura expirar. Dizer "há 12 s" seria falsa precisão.
-    expect(tempoRelativo("2026-09-14T11:59:30Z", agora)).toBe("agora");
-    expect(tempoRelativo("2026-09-14T11:59:00Z", agora)).toBe("agora");
+    // leitura expirar. Dizer "há 12 s" seria falsa precisão — e é por isso que
+    // o degrau "agora" não leva número, o que agora está dito no tipo.
+    expect(tempoDecorrido("2026-09-14T11:59:30Z", agora)).toEqual({ degrau: "agora" });
+    expect(tempoDecorrido("2026-09-14T11:59:00Z", agora)).toEqual({ degrau: "agora" });
   });
 
   it("sobe os degraus de minuto, hora e dia", () => {
-    expect(tempoRelativo("2026-09-14T11:55:00Z", agora)).toBe("há 5 min");
-    expect(tempoRelativo("2026-09-14T09:00:00Z", agora)).toBe("há 3 h");
-    expect(tempoRelativo("2026-09-12T12:00:00Z", agora)).toBe("há 2 d");
+    expect(tempoDecorrido("2026-09-14T11:55:00Z", agora)).toEqual({
+      degrau: "minutos",
+      quanto: 5,
+    });
+    expect(tempoDecorrido("2026-09-14T09:00:00Z", agora)).toEqual({
+      degrau: "horas",
+      quanto: 3,
+    });
+    expect(tempoDecorrido("2026-09-12T12:00:00Z", agora)).toEqual({
+      degrau: "dias",
+      quanto: 2,
+    });
+  });
+
+  it("as três fronteiras de degrau são as de antes", () => {
+    // Medidas contra o que `tempoRelativo` fazia: 90 s para sair de "agora",
+    // 60 min para virar hora, 24 h para virar dia. É o que prova que a troca
+    // de tipo não mexeu em conta nenhuma.
+    expect(tempoDecorrido("2026-09-14T11:58:31Z", agora)).toEqual({ degrau: "agora" });
+    expect(tempoDecorrido("2026-09-14T11:58:30Z", agora)).toEqual({
+      degrau: "minutos",
+      quanto: 1,
+    });
+    expect(tempoDecorrido("2026-09-14T11:01:00Z", agora)).toEqual({
+      degrau: "minutos",
+      quanto: 59,
+    });
+    expect(tempoDecorrido("2026-09-14T11:00:00Z", agora)).toEqual({
+      degrau: "horas",
+      quanto: 1,
+    });
+    expect(tempoDecorrido("2026-09-13T13:00:00Z", agora)).toEqual({
+      degrau: "horas",
+      quanto: 23,
+    });
+    expect(tempoDecorrido("2026-09-13T12:00:00Z", agora)).toEqual({
+      degrau: "dias",
+      quanto: 1,
+    });
   });
 
   it("não volta no tempo quando o relógio do cliente está atrasado", () => {
     // O carimbo vem do servidor e o relógio é o do visitante: os dois podem
     // divergir. "há -2 min" seria absurdo na tela.
-    expect(tempoRelativo("2026-09-14T12:05:00Z", agora)).toBe("agora");
+    expect(tempoDecorrido("2026-09-14T12:05:00Z", agora)).toEqual({ degrau: "agora" });
+  });
+
+  it("não devolve palavra nenhuma", () => {
+    // A cerca da #151 deste lado: sobram o nome do degrau e um número, e mais
+    // nada. O "há" e as abreviações estão no dicionário.
+    expect(Object.keys(tempoDecorrido("2026-09-14T11:55:00Z", agora)).sort()).toEqual([
+      "degrau",
+      "quanto",
+    ]);
+    expect(Object.keys(tempoDecorrido("2026-09-14T11:59:30Z", agora))).toEqual([
+      "degrau",
+    ]);
   });
 });
 
@@ -290,7 +342,7 @@ describe("a convenção de formatação", () => {
     UNIDADE_MINIMA: "não formata",
     UNIDADE_MAXIMA: "não formata",
     tamanhoDoValor: "não formata",
-    tempoRelativo: "não formata",
+    tempoDecorrido: "não formata",
     percentuaisRedondos: "não formata",
   } as const;
 

@@ -1,3 +1,4 @@
+import type { TempoDecorrido } from "@/lib/format";
 import { contagem, type Periodo, type Trecho } from "./forma";
 
 /**
@@ -73,8 +74,9 @@ import { contagem, type Periodo, type Trecho } from "./forma";
  * O recorte que vale para a tela inteira: a aba, e o intervalo quando há um.
  *
  * `comIntervalo` vem separado de `intervalo` de propósito. Hoje os dois dizem a
- * mesma coisa — `rotuloDoPeriodo` devolve string vazia exatamente quando `de` e
- * `ate` estão vazios (`lib/date.ts`) —, e dava para inferir um do outro. Mas o
+ * mesma coisa — `intervaloEmPalavras` devolve string vazia exatamente quando
+ * `intervaloDeDatas` devolve `null`, que é quando `de` e `ate` estão vazios —, e
+ * dava para inferir um do outro. Mas o
  * JSX decidia por `periodoAtivo`, e esta extração promete não mudar saída
  * nenhuma: manter o mesmo booleano deixa a promessa conferível, em vez de
  * apoiá-la numa equivalência que pode deixar de valer.
@@ -88,7 +90,7 @@ type Recorte = {
   todasAsAbas: boolean;
   /** O `periodoAtivo` do JSX: há intervalo de datas na tela. */
   comIntervalo: boolean;
-  /** O intervalo em palavras, ou vazio. É o `rotuloDoPeriodo`, de `lib/date.ts`. */
+  /** O intervalo em palavras, ou vazio. É o `intervaloEmPalavras`, de `forma.ts`. */
   intervalo: string;
 };
 
@@ -102,11 +104,42 @@ type Recorte = {
 const DIA_DE_HOJE = ", hoje";
 const FORA_DO_PERIODO = ", fora do período escolhido";
 
+/**
+ * As unidades do selo de frescura, abreviadas como a tela as mostra: "há 5
+ * min", "há 3 h", "há 2 d".
+ *
+ * Fica fora do dicionário por motivo **diferente** dos dois acima: não é que
+ * duas entradas a usem — é que quem a indexa é o próprio `selo.desde`, e não a
+ * tela. A tela recebe o degrau de `tempoDecorrido` (`lib/format.ts`) e não sabe
+ * que existe abreviação. É a forma que a #151 decidiu, com a indexação do lado
+ * de quem escreve a palavra.
+ *
+ * O `satisfies` cobra os três degraus que levam número, e **só** eles: "agora"
+ * não entra porque não tem unidade, e é o `Exclude` que prova isso em vez de
+ * deixar uma chave sobrando sem ninguém notar.
+ */
+const UNIDADE_DECORRIDA = {
+  minutos: "min",
+  horas: "h",
+  dias: "d",
+} as const satisfies Record<Exclude<TempoDecorrido["degrau"], "agora">, string>;
+
 const PAINEL = {
   /** O selo que só aparece quando a leitura veio mesmo da planilha. */
   selo: {
     rotulo: "Atualizado",
-    desde: (relativo: string) => ` · ${relativo}`,
+    /**
+     * " · agora", " · há 5 min", " · há 3 h", " · há 2 d".
+     *
+     * Recebe o degrau, não a frase: as palavras eram de `tempoRelativo`, em
+     * `lib/format.ts`, e vieram para cá na #151. O espaço nas pontas é emenda
+     * de propósito — a tela escreve `{T.selo.rotulo}{T.selo.desde(...)}` —, e é
+     * por isso que a varredura de espaço sobrando não olha funções.
+     */
+    desde: (decorrido: TempoDecorrido) =>
+      decorrido.degrau === "agora"
+        ? " · agora"
+        : ` · há ${decorrido.quanto} ${UNIDADE_DECORRIDA[decorrido.degrau]}`,
     titulo: (data: string) => `Leitura da planilha em ${data}`,
   },
 

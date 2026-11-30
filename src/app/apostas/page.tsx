@@ -27,7 +27,12 @@ import { SecaoTelegram } from "@/components/Telegram";
 import { LinkPlanilha } from "@/components/LinkPlanilha";
 import { useUnidade } from "@/hooks/useUnidade";
 import { SeletorUnidade } from "@/components/SeletorUnidade";
-import { paraISO, parseDateTimestamp, rotuloDoPeriodo, timestampDoISO } from "@/lib/date";
+import {
+  intervaloDeDatas,
+  paraISO,
+  parseDateTimestamp,
+  timestampDoISO,
+} from "@/lib/date";
 import { SeletorMultiplo } from "@/components/SeletorMultiplo";
 import { FiltroPeriodo } from "@/components/FiltroPeriodo";
 import { calcularRoi, taxaDeAcerto } from "@/lib/stats";
@@ -36,6 +41,7 @@ import { normalizarTexto } from "@/lib/texto";
 import { trechoDaAba, VALOR_UNIDADE } from "@/lib/constants";
 import { apostasParaCsv, nomeDoArquivo } from "@/lib/csv";
 import { textoDasApostas } from "@/texto/apostas";
+import { intervaloEmPalavras } from "@/texto/forma";
 import { textoDasRotas } from "@/texto/rotas";
 import {
   abaDoEndereco,
@@ -403,7 +409,7 @@ export default function ApostasPage() {
   const restantes = filteredBets.length - betsVisiveis.length;
 
   /** Frase curta do recorte de data, para o subtítulo dizer o que está na tela. */
-  const periodo = rotuloDoPeriodo(de, ate);
+  const periodo = intervaloEmPalavras(intervaloDeDatas(de, ate));
 
   const trecho = trechoDaAba(activeTab);
 
