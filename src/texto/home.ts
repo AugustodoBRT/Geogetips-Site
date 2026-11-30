@@ -10,13 +10,6 @@
  *
  * ## O que esta seção não cobre
  *
- * **O título do hero.** "Suas apostas merecem / matemática de verdade." mora em
- * `TITULO_DA_HOME`, em `src/lib/constants.ts`, porque sai em dois lugares: aqui
- * e na imagem de preview de link (`src/app/opengraph-image.tsx`). É o mesmo
- * caso que `src/lib/perguntas.ts` já era antes desta issue — texto que ficou
- * fora do componente por ter dois consumidores —, e a decisão sobre ele é da
- * #151, junto com os outros catorze arquivos de `src/lib`.
- *
  * **Três componentes**, que trazem texto próprio e não recebem literal nenhum
  * da página: `Telegram` (o bloco de conversão inteiro, que é o maior pedaço de
  * texto desta tela), `CarrosselProfundidade` (o contador "01 / 05") e
@@ -65,6 +58,41 @@
  */
 
 const HOME = {
+  /**
+   * O título do hero, em duas partes.
+   *
+   * Era `TITULO_DA_HOME`, em `src/lib/constants.ts`, e veio para cá na #151.
+   * Ficava fora do componente porque sai em **dois lugares** — o `<h1>` desta
+   * tela e a imagem de preview de link (`src/app/opengraph-image.tsx`) —, e
+   * esse continua sendo o motivo de ser entrada de dicionário e não literal no
+   * JSX. Traduzir um lado e esquecer o outro faria o cartão do WhatsApp
+   * discordar da página que ele abre.
+   *
+   * ## As duas partes não podem virar uma
+   *
+   * Têm papéis diferentes na tela: a segunda cai depois na animação, sai em
+   * itálico e leva a cor de destaque.
+   *
+   * E têm papéis diferentes na imagem, que é o lado perigoso. O gerador pede
+   * ao Google Fonts **só os caracteres que vai desenhar**, e faz uma chamada
+   * por face: a romana recebe `"GeogeTips" + primeira`, a itálica recebe
+   * `segunda`. Juntar as duas numa string daria à romana glifos que ela não
+   * desenha e tiraria da itálica a conta própria dela.
+   *
+   * ## Quem traduzir mexe nas duas, e o acento entra na conta sozinho
+   *
+   * O recorte sai destas entradas, então uma letra nova num idioma novo já
+   * chega à fonte sem ninguém ajustar nada — o "á" de "matemática" existe hoje
+   * só por causa desta entrada, e só na face itálica. O que **não** pode é a
+   * imagem passar a ler uma das partes e não a outra: aí o glifo some do PNG,
+   * sem erro e sem teste vermelho. `home.test.ts` trava as duas, e a #151
+   * mediu o PNG byte a byte.
+   */
+  hero: {
+    primeira: "Suas apostas merecem",
+    segunda: "matemática de verdade.",
+  },
+
   /** O selo acima do título, com os quatro assuntos separados por ponto médio. */
   selo: "Análise · Dados · Apostas · Resultados",
 

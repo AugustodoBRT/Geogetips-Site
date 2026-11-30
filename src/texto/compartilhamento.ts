@@ -25,10 +25,13 @@
  *
  * ## O que não entra
  *
- * **O título.** "Suas apostas merecem / matemática de verdade." continua em
- * `TITULO_DA_HOME`, em `src/lib/constants.ts`, porque sai aqui **e** no
- * `<h1>` da home. `home.ts` registra o mesmo, e a decisão sobre ele é da
- * #151, junto com os outros arquivos de `src/lib` que guardam texto.
+ * **O título.** "Suas apostas merecem / matemática de verdade." está em
+ * `home.ts`, no `hero`, porque sai aqui **e** no `<h1>` da home — e a home é
+ * a dona dele; esta imagem o cita. Saiu de `src/lib/constants.ts` na #151.
+ *
+ * As duas metades entram no recorte da fonte em chamadas **separadas**: a
+ * romana recebe `"GeogeTips" + hero.primeira`, a itálica recebe
+ * `hero.segunda`. O docblock de `hero` guarda o porquê.
  *
  * **A marca.** "Geoge" e "Tips" saem em dois pedaços para receberem cores
  * diferentes, e são nome próprio: mesma razão pela qual os 99 nomes de casa

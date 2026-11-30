@@ -4,11 +4,14 @@ import { MarcaG } from "@/components/MarcaG";
 import { getBetsFromTab, USANDO_MOCK } from "@/lib/sheets";
 import { computeStatsFromBets } from "@/lib/stats";
 import { MOCK_BETS } from "@/lib/data";
-import { ABA_TODOS, TITULO_DA_HOME } from "@/lib/constants";
+import { ABA_TODOS } from "@/lib/constants";
 import { ehZero, formatarInteiro, formatarTaxa, formatarUnidades } from "@/lib/format";
 import { textoDoCompartilhamento } from "@/texto/compartilhamento";
+import { textoDaHome } from "@/texto/home";
 
 const T = textoDoCompartilhamento();
+// O título sai aqui e no `<h1>` da home, e por isso mora no dicionário dela.
+const HERO = textoDaHome().hero;
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -19,8 +22,8 @@ export const alt = T.alt;
 // número velho aqui dura no máximo esse tempo.
 export const revalidate = 300;
 
-const TITULO_1 = TITULO_DA_HOME.primeira;
-const TITULO_2 = TITULO_DA_HOME.segunda;
+const TITULO_1 = HERO.primeira;
+const TITULO_2 = HERO.segunda;
 const RODAPE = T.rodape;
 
 /**

@@ -9,8 +9,9 @@
  * `src/lib/perguntas.ts`, e continuam lá. Não é descuido: eles saem **em dois
  * lugares** — nesta tela e no JSON-LD de `FAQPage` que o metadado publica
  * para os buscadores —, e por isso ficaram fora do componente desde antes
- * desta issue. É o mesmo caso de `TITULO_DA_HOME`, e a decisão sobre os dois
- * é da #151.
+ * desta issue. Era o mesmo caso do título do hero da home, que a #151 já
+ * resolveu — ele saiu de `src/lib/constants.ts` para o `hero` de `home.ts`
+ * no PR 5. Este é o que falta, e é o mais caro do lote.
  *
  * O que sobrou para cá é a moldura da página: a frase de abertura e os
  * títulos das duas seções. Ou seja, as quatro frases que a tela escreve

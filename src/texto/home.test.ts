@@ -18,6 +18,44 @@ import { textoDaHome } from "./home";
 
 const T = textoDaHome();
 
+describe("título do hero", () => {
+  // Era `TITULO_DA_HOME`, em `src/lib/constants.ts`, e **não tinha teste
+  // nenhum** antes da #151: as duas strings mais vistas do site, a primeira
+  // coisa que alguém lê na home e no cartão de link, sem trava.
+  it("as duas metades são as que a home e a imagem escreviam", () => {
+    expect(T.hero.primeira).toBe("Suas apostas merecem");
+    expect(T.hero.segunda).toBe("matemática de verdade.");
+  });
+
+  it("só a segunda metade tem ponto final, e ela fecha a frase", () => {
+    // As duas são uma frase só, partida em duas linhas: a primeira não fecha.
+    expect(T.hero.primeira).not.toMatch(/[.!?]$/);
+    expect(T.hero.segunda).toMatch(/\.$/);
+  });
+
+  it("nenhuma das duas tem espaço sobrando nas pontas", () => {
+    // Entram no recorte da fonte e na animação letra a letra: espaço na ponta
+    // vira um passo de animação vazio e um caractere a mais no pedido.
+    expect(T.hero.primeira).toBe(T.hero.primeira.trim());
+    expect(T.hero.segunda).toBe(T.hero.segunda.trim());
+  });
+
+  it("a segunda metade tem letra que a primeira não tem, e por isso as duas chamadas de fonte", () => {
+    // O gerador da imagem pede a fonte ao Google **recortada** pelos
+    // caracteres que vai desenhar, e faz uma chamada por face: a romana recebe
+    // "GeogeTips" + a primeira metade, a itálica recebe a segunda.
+    //
+    // Este teste mostra por que as duas chamadas não são intercambiáveis: o
+    // "á" de "matemática" existe só na segunda, e só a face itálica o desenha.
+    // Apontar as duas chamadas para a mesma metade tiraria o glifo do PNG —
+    // sem erro e sem teste vermelho. O guarda contra isso está em
+    // `compartilhamento.test.ts`, que lê o código do gerador.
+    const romana = new Set(`GeogeTips${T.hero.primeira}`);
+    const faltando = [...new Set(T.hero.segunda)].filter((c) => !romana.has(c));
+    expect(faltando).toContain("á");
+  });
+});
+
 describe("texto da home", () => {
   it("o hero sai como a tela escrevia", () => {
     expect(T.selo).toBe("Análise · Dados · Apostas · Resultados");
