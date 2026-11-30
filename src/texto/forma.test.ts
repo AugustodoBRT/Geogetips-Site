@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contagem, intervaloEmPalavras, mesEAno } from "./forma";
+import { contagem, intervaloEmPalavras, mesEAno, periodoDaAba } from "./forma";
 
 /**
  * A trava dos primitivos da camada de texto.
@@ -20,6 +20,10 @@ import { contagem, intervaloEmPalavras, mesEAno } from "./forma";
  * passa `?de=` e `?ate=` em onze estados, e os quatro casos saem na tela. O que
  * se trava aqui é a frase em si, para a mudança não precisar do retrato para
  * ficar vermelha.
+ *
+ * As duas de `periodoDaAba` vieram de `trechoDaAba`, em `lib/constants.ts`, e
+ * também aparecem: `?aba=TODOS` e `?aba=Agosto26` nas quatro telas que a
+ * chamam, oito estados de retrato.
  */
 
 describe("mesEAno", () => {
@@ -115,5 +119,38 @@ describe("intervaloEmPalavras", () => {
       intervaloEmPalavras({ tipo: "ate", ate: "14/09/2026" }),
     ];
     for (const frase of todas) expect(frase).toBe(frase.trim());
+  });
+});
+
+describe("periodoDaAba", () => {
+  it("escreve os dois casos", () => {
+    expect(periodoDaAba({ tipo: "todas" })).toEqual({
+      prefixo: "de",
+      nome: "todos os meses",
+    });
+    expect(periodoDaAba({ tipo: "mes", nome: "Agosto26" })).toEqual({
+      prefixo: "de",
+      nome: "Agosto26",
+    });
+  });
+
+  it("o nome do mês sai igual ao que entrou", () => {
+    // É o nome da aba da planilha, montado pelos doze capitalizados de
+    // `lib/constants.ts`. Esta função não o traduz nem o reescreve: traduzir
+    // faria o site pedir uma aba que não existe.
+    for (const nome of ["Janeiro26", "Agosto26", "Dezembro27"]) {
+      expect(periodoDaAba({ tipo: "mes", nome })).toEqual({ prefixo: "de", nome });
+    }
+  });
+
+  it("as duas partes entram em frase sem espaço sobrando", () => {
+    // Os quinze lugares dos quatro dicionários escrevem
+    // `${p.prefixo} ${p.nome}`, e emendam o espaço eles mesmos. Espaço aqui
+    // sairia dobrado na tela.
+    for (const aba of [{ tipo: "todas" }, { tipo: "mes", nome: "Agosto26" }] as const) {
+      const p = periodoDaAba(aba);
+      expect(p.prefixo).toBe(p.prefixo.trim());
+      expect(p.nome).toBe(p.nome.trim());
+    }
   });
 });

@@ -1,3 +1,4 @@
+import type { Aba } from "@/lib/constants";
 import type { Intervalo } from "@/lib/date";
 import { formatarInteiro } from "@/lib/format";
 
@@ -98,7 +99,7 @@ export type Trecho =
   | { forte: string; papel?: "recorte" | "valor" | "perda" | "aviso" };
 
 /**
- * O período que a tela está olhando, do jeito que `trechoDaAba` o devolve.
+ * O período que a tela está olhando, do jeito que `periodoDaAba` o monta.
  *
  * Duas partes, e não uma frase pronta, porque o agregado não é um mês: o
  * consolidado vira "de todos os meses" e um mês vira "de Novembro26". Quem
@@ -222,4 +223,42 @@ export function intervaloEmPalavras(intervalo: Intervalo | null): string {
     case "ate":
       return `até ${intervalo.ate}`;
   }
+}
+
+/**
+ * O período em palavras, a partir da aba: "de todos os meses" ou "de
+ * Agosto26", já partido nas duas partes que o `Periodo` tem.
+ *
+ * As duas palavras — o `"de"` e o `"todos os meses"` — eram de `trechoDaAba`,
+ * em `lib/constants.ts`, e vieram para cá na #151. A biblioteca passou a
+ * devolver qual aba é, e não a frase.
+ *
+ * ## Por que aqui, e não no dicionário de uma tela
+ *
+ * Porque **quatro** telas chamam isto: `/painel`, `/apostas`, `/estatisticas` e
+ * `/adms`. É a regra escrita no topo deste arquivo, e `Periodo` já tinha subido
+ * para cá pelo mesmo motivo.
+ *
+ * ## O nome do mês não passa por tradução
+ *
+ * No caso `mes`, o nome entra e sai igual: é "Agosto26", o nome da aba da
+ * planilha, e `ordemDaAba` o lê de volta. Só o caso `todas` tem palavra escrita
+ * aqui. É a mesma fronteira dos doze meses capitalizados de `lib/constants.ts`,
+ * que o docblock de `MESES` descreve do outro lado.
+ *
+ * ## O `prefixo` continua existindo, e isso é decisão de outra issue
+ *
+ * Pelo princípio escrito no docblock de `Trecho`, logo acima, ele não deveria:
+ * partir a frase em "antes" e "depois" trava a ordem das palavras, e os quinze
+ * lugares que escrevem `${p.prefixo} ${p.nome}` nos quatro dicionários obrigam
+ * a preposição a vir antes do nome.
+ *
+ * Matá-lo é mudança de forma nos quinze, e a #151 pede um PR por decisão: aqui
+ * as duas palavras só mudam de camada, e a saída fica idêntica. A contradição
+ * está registrada em issue própria.
+ */
+export function periodoDaAba(aba: Aba): Periodo {
+  return aba.tipo === "todas"
+    ? { prefixo: "de", nome: "todos os meses" }
+    : { prefixo: "de", nome: aba.nome };
 }

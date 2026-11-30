@@ -82,7 +82,7 @@ import { contagem, type Periodo, type Trecho } from "./forma";
  * apoiá-la numa equivalência que pode deixar de valer.
  */
 type Recorte = {
-  /** A aba dentro de uma frase. É o `trechoDaAba`, de `lib/constants.ts`. */
+  /** A aba dentro de uma frase. É o `periodoDaAba`, de `forma.ts`. */
   aba: Periodo;
   /** O rótulo curto da aba, para título entre parênteses: "Geral" ou "Agosto26". */
   rotulo: string;

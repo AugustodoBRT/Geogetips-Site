@@ -38,10 +38,10 @@ import { FiltroPeriodo } from "@/components/FiltroPeriodo";
 import { calcularRoi, taxaDeAcerto } from "@/lib/stats";
 import { agruparPorDia, diasAbertosDeSaida } from "@/lib/dias";
 import { normalizarTexto } from "@/lib/texto";
-import { trechoDaAba, VALOR_UNIDADE } from "@/lib/constants";
+import { classificarAba, VALOR_UNIDADE } from "@/lib/constants";
 import { apostasParaCsv, nomeDoArquivo } from "@/lib/csv";
 import { textoDasApostas } from "@/texto/apostas";
-import { intervaloEmPalavras } from "@/texto/forma";
+import { intervaloEmPalavras, periodoDaAba } from "@/texto/forma";
 import { textoDasRotas } from "@/texto/rotas";
 import {
   abaDoEndereco,
@@ -411,7 +411,7 @@ export default function ApostasPage() {
   /** Frase curta do recorte de data, para o subtítulo dizer o que está na tela. */
   const periodo = intervaloEmPalavras(intervaloDeDatas(de, ate));
 
-  const trecho = trechoDaAba(activeTab);
+  const trecho = periodoDaAba(classificarAba(activeTab));
 
   const T = textoDasApostas();
 

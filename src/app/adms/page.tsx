@@ -27,10 +27,11 @@ import {
   formatarTaxa,
 } from "@/lib/format";
 import { useUnidade } from "@/hooks/useUnidade";
-import { trechoDaAba } from "@/lib/constants";
+import { classificarAba } from "@/lib/constants";
 import { abaDoEndereco, abaParaEndereco } from "@/lib/endereco";
 import type { RecorteDoAdm } from "@/lib/types";
 import { textoDosAdms } from "@/texto/adms";
+import { periodoDaAba } from "@/texto/forma";
 import { textoDasRotas } from "@/texto/rotas";
 
 export default function AdmsPage() {
@@ -68,7 +69,7 @@ export default function AdmsPage() {
   /** Adm cujo detalhe está aberto, se algum. */
   const [aberto, setAberto] = useState<string | null>(null);
   const detalhe = adms.find((a) => a.nome === aberto) ?? null;
-  const trecho = trechoDaAba(activeTab);
+  const trecho = periodoDaAba(classificarAba(activeTab));
 
   const T = textoDosAdms();
 

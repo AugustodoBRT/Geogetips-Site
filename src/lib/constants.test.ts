@@ -8,7 +8,7 @@ import {
   ordemDaAba,
   reaisParaUnidades,
   rotuloDaAba,
-  trechoDaAba,
+  classificarAba,
 } from "./constants";
 
 /**
@@ -93,15 +93,26 @@ describe("rótulos de aba", () => {
     expect(rotuloDaAba("Setembro26")).toBe("Setembro26");
   });
 
-  it("monta a frase certa para cada caso", () => {
-    expect(trechoDaAba(ABA_TODOS)).toEqual({
-      prefixo: "de",
-      nome: "todos os meses",
-    });
-    expect(trechoDaAba("Setembro26")).toEqual({
-      prefixo: "de",
+  it("classifica a aba, sem escrever palavra nenhuma", () => {
+    // Era `trechoDaAba`, e devolvia `{ prefixo: "de", nome: "todos os meses" }`.
+    // As duas palavras foram para `src/texto/forma.ts` na #151, e as frases
+    // estão travadas lá; aqui se confere só a classificação.
+    expect(classificarAba(ABA_TODOS)).toEqual({ tipo: "todas" });
+    expect(classificarAba("Setembro26")).toEqual({
+      tipo: "mes",
       nome: "Setembro26",
     });
+  });
+
+  it("o nome do mês atravessa cru, porque é nome de aba da planilha", () => {
+    // "Setembro26" é montado pelos doze capitalizados deste arquivo e
+    // `ordemDaAba` o lê de volta. Entra no `nome` e sai no `nome`, sem passar
+    // pelo dicionário: escrever "mês de " aqui deixa isto vermelho.
+    for (const aba of ["Janeiro26", "Setembro26", "Dezembro27"]) {
+      expect(classificarAba(aba)).toEqual({ tipo: "mes", nome: aba });
+    }
+    // E o agregado não carrega nome: não há nome de planilha para carregar.
+    expect(Object.keys(classificarAba(ABA_TODOS))).toEqual(["tipo"]);
   });
 
   it("encurta o nome do mês", () => {
