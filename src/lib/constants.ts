@@ -143,14 +143,28 @@ export function abaValida(nome: string): boolean {
 }
 
 /**
- * A aba dentro de uma frase: "atividades de Setembro26". O agregado não é um
- * mês: sem isto a tela dizia "atividades de TODOS". A palavra "aba" fica de
- * fora; é o nome na planilha, e quem visita escolhe um mês.
+ * Qual aba a tela está olhando: o agregado, ou um mês da planilha.
+ *
+ * Era `trechoDaAba`, e devolvia `{ prefixo: "de", nome: "todos os meses" }` —
+ * duas palavras de tela escritas dentro da biblioteca. Agora devolve só qual
+ * dos dois casos é, e quem escreve as palavras é `periodoDaAba`, em
+ * `src/texto/forma.ts` (#151). O agregado não é um mês: sem a distinção, a
+ * tela dizia "atividades de TODOS".
+ *
+ * ## O nome do mês atravessa cru, e isso é requisito
+ *
+ * "Agosto26" é o nome da aba **na planilha**, montado pelos doze capitalizados
+ * deste arquivo, e `ordemDaAba` o lê de volta. Não se traduz: quem traduzir o
+ * dicionário não encosta nele, porque ele nunca passa por lá — entra no `nome`
+ * e sai no `nome`. É a mesma fronteira que o docblock de `MESES` registra.
+ *
+ * A palavra "aba" fica de fora da frase de propósito: é vocabulário da
+ * planilha, e quem visita escolhe um mês.
  */
-export function trechoDaAba(nome: string): { prefixo: string; nome: string } {
-  return nome === ABA_TODOS
-    ? { prefixo: "de", nome: "todos os meses" }
-    : { prefixo: "de", nome };
+export type Aba = { tipo: "todas" } | { tipo: "mes"; nome: string };
+
+export function classificarAba(nome: string): Aba {
+  return nome === ABA_TODOS ? { tipo: "todas" } : { tipo: "mes", nome };
 }
 
 /** Rótulo curto, para títulos entre parênteses: "Geral" ou "Agosto26". */

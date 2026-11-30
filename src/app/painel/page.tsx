@@ -28,7 +28,7 @@ import {
   intervaloDeDatas,
   timestampDoISO,
 } from "@/lib/date";
-import { ABA_TODOS, rotuloDaAba, trechoDaAba } from "@/lib/constants";
+import { ABA_TODOS, classificarAba, rotuloDaAba } from "@/lib/constants";
 import {
   abaDoEndereco,
   abaParaEndereco,
@@ -68,7 +68,7 @@ import {
   Minus,
 } from "lucide-react";
 import Link from "next/link";
-import { intervaloEmPalavras } from "@/texto/forma";
+import { intervaloEmPalavras, periodoDaAba } from "@/texto/forma";
 import { textoDoPainel } from "@/texto/painel";
 import { textoDasRotas } from "@/texto/rotas";
 import { SEM_DATA } from "@/lib/padroes";
@@ -511,7 +511,7 @@ export default function PainelPage() {
   // rodapé do bloco.
   const casas = (statsDoRecorte?.bookies ?? stats?.bookies ?? []).slice(0, 8);
   const recentBets = scopedBets.slice(0, 6);
-  const trecho = trechoDaAba(activeTab);
+  const trecho = periodoDaAba(classificarAba(activeTab));
 
   const T = textoDoPainel();
   // O recorte que a tela inteira está olhando, montado uma vez: nove frases

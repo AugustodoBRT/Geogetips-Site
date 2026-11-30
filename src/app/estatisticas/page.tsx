@@ -29,9 +29,10 @@ import {
   percentuaisRedondos,
   formatarTaxa,
 } from "@/lib/format";
-import { rotuloDaAba, trechoDaAba } from "@/lib/constants";
+import { classificarAba, rotuloDaAba } from "@/lib/constants";
 import { abaDoEndereco, abaParaEndereco } from "@/lib/endereco";
 import { textoDasEstatisticas } from "@/texto/estatisticas";
+import { periodoDaAba } from "@/texto/forma";
 import { textoDasRotas } from "@/texto/rotas";
 
 const RAIO = 48;
@@ -95,7 +96,7 @@ export default function EstatisticasPage() {
   // inteira. O corte é decisão de desenho, não de cálculo.
   const casas = stats?.bookies ?? [];
   const bookies = casas.slice(0, 8);
-  const trecho = trechoDaAba(activeTab);
+  const trecho = periodoDaAba(classificarAba(activeTab));
 
   const T = textoDasEstatisticas();
 
