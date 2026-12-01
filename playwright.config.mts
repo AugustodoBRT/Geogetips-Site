@@ -10,12 +10,62 @@ import { defineConfig, devices } from "@playwright/test";
  * uma verificação. Testar em desenvolvimento daria resposta que não vale para
  * quem visita o site.
  *
- * Porta 3100 e pasta de build separada de propósito: a 3000 costuma estar
- * ocupada pelo `npm run dev`, e um build na `.next` derrubaria esse servidor.
+ * Porta na faixa dos 3100 e pasta de build separada de propósito: a 3000
+ * costuma estar ocupada pelo `npm run dev`, e um build na `.next` derrubaria
+ * esse servidor.
  */
 
-const PORTA = 3100;
+/**
+ * A porta sai do diretório, e não de uma constante (#182).
+ *
+ * ## O que a constante causava
+ *
+ * Com a porta fixa, duas cópias do repositório disputam a mesma — e
+ * `.claude/worktrees/` cria cópias. O Playwright tem `reuseExistingServer`,
+ * então a segunda **reaproveita o servidor da primeira e pula o build**: a
+ * suíte roda contra código que não é o deste diretório, e passa ou falha sem
+ * dizer por quê.
+ *
+ * Não é hipótese. Um `next start` de uma worktree **já removida** continuava na
+ * 3100 e serviu quatro rodadas minhas; o Next carrega tudo em memória ao subir,
+ * então ele seguia respondendo com um build cujos arquivos não existiam mais em
+ * disco. A conferência que o `AGENTS.md` prescreve — olhar a hora do
+ * `.next-e2e/BUILD_ID` — não alcança esse caso, porque o build servido nunca
+ * foi deste diretório.
+ *
+ * ## Por que determinística, e não livre
+ *
+ * O mesmo diretório recebe sempre a mesma porta. É o que faz
+ * `reuseExistingServer` continuar valendo a pena: o servidor que se reaproveita
+ * é sempre o seu, de uma rodada sua anterior.
+ *
+ * Duas cópias ainda podem cair na mesma porta, porque a faixa tem cem posições
+ * e a conta é um resumo. O que mudou é a ordem de grandeza: de "sempre colidem"
+ * para "colidem se o resumo coincidir".
+ */
+function portaDoDiretorio(): number {
+  // FNV-1a, 32 bits: curta, determinística e sem dependência.
+  let h = 2166136261;
+  for (const letra of process.cwd().replace(/\\/g, "/")) {
+    h ^= letra.charCodeAt(0);
+    h = Math.imul(h, 16777619);
+  }
+  return 3100 + (Math.abs(h) % 100);
+}
+
+const PORTA = portaDoDiretorio();
 const BASE = `http://localhost:${PORTA}`;
+
+// Sem esta linha a porta deixa de ser um número conhecido: quem lê o log, ou
+// quer abrir o servidor no navegador, não tem como adivinhá-la.
+//
+// Só quando é o Playwright que carrega, e não é preciosismo: o `npm run morto`
+// **importa este arquivo** para analisá-lo, e sem a guarda a linha saía no meio
+// da saída do Knip. Efeito colateral em escopo de módulo atinge toda ferramenta
+// que leia a configuração, não só quem roda a suíte.
+if (process.argv.some((a) => a.includes("playwright"))) {
+  console.log(`[e2e] ${BASE} — porta derivada de ${process.cwd()}`);
+}
 
 export default defineConfig({
   testDir: "./e2e",

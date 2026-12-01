@@ -118,9 +118,13 @@ desligada ou silenciada **precisa dizer por quê**, no ponto de uso — nunca s�
 no `biome.jsonc`.
 
 O `npm run e2e` faz o próprio build, numa pasta separada e em modo
-demonstração, e sobe o servidor na 3100. Não encosta na `.next` nem na 3000, e
-devolve `tsconfig.json` e `next-env.d.ts` ao estado anterior (o Next reescreve
-os dois ao mudar a pasta de saída). Para conferir só o build:
+demonstração, e sobe o servidor numa porta **derivada do diretório**, na faixa
+dos 3100 — o começo da rodada imprime qual. É assim porque a porta fixa fazia
+duas cópias do repositório disputarem a mesma, e o Playwright reaproveitava o
+servidor da outra **pulando o build**: a suíte rodava contra código que não era
+o do diretório (#182). Não encosta na `.next` nem na 3000, e devolve
+`tsconfig.json` e `next-env.d.ts` ao estado anterior (o Next reescreve os dois
+ao mudar a pasta de saída). Para conferir só o build:
 
 ```bash
 NEXT_DIST_DIR=.next-verifica npm run build

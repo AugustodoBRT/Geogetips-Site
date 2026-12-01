@@ -168,8 +168,10 @@ O CI roda todas em cada pull request. Detalhes e o porquê de cada escolha em
 Três notas que economizam tempo:
 
 - `npm run e2e` faz o **próprio** build, numa pasta separada e em modo
-  demonstração, e sobe na porta 3100. Não encosta na `.next` nem derruba o
-  `npm run dev`.
+  demonstração, e sobe numa porta derivada do diretório, na faixa dos 3100 — o
+  começo da rodada imprime qual. Duas cópias do repositório não disputam a
+  mesma porta, o que fazia a suíte testar o código da outra (#182). Não encosta
+  na `.next` nem derruba o `npm run dev`.
 - O teste de tela roda contra o build de produção de propósito. O `next dev`
   se comporta diferente no Suspense e na divisão dos pedaços de JavaScript, e
   já escondeu defeito que só aparecia em produção.
