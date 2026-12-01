@@ -1,31 +1,189 @@
-import type { IdDaAcao, IdDoTermo } from "@/lib/perguntas";
+import type {
+  IdDaAcao,
+  IdDoFaq,
+  IdDoTermo,
+  TextoDaPergunta,
+  ValoresDaUnidade,
+} from "@/lib/perguntas";
 
 /**
  * O texto da tela de perguntas frequentes.
  *
- * Quatro entradas vieram das 143 linhas de `src/app/perguntas/page.tsx`, e mais
- * **onze** vieram de `src/lib/perguntas.ts` na #151: os seis nomes curtos do
- * método e os cinco rótulos dos links de resposta.
+ * Quatro entradas vieram das 143 linhas de `src/app/perguntas/page.tsx`, e
+ * **cinquenta e cinco** vieram de `src/lib/perguntas.ts` na #151: as onze do PR
+ * 7a — os seis nomes curtos do método e os cinco rótulos de link — e as
+ * **quarenta e quatro** do 7b, que são as dezessete perguntas e as vinte e sete
+ * respostas.
  *
- * ## O conteúdo não está aqui, e é a maior parte
+ * ## O conteúdo sai em dois lugares, e por isso tem forma própria
  *
- * As **perguntas** e as **respostas** moram em `src/lib/perguntas.ts`, e
- * continuam lá. Não é descuido: elas saem **em dois lugares** — nesta tela e no
- * JSON-LD de `FAQPage` que o metadado publica para os buscadores —, e por isso
- * ficaram fora do componente desde antes desta issue. São o PR 7b da #151, o
- * mais caro do lote, e carregam quatro literais travados por teste e duas regex
- * de conformidade que têm de ser reescritas junto.
+ * Cada pergunta do FAQ aparece na tela **e** no JSON-LD de `FAQPage` que o
+ * Google lê. Era por isso que ela morava na biblioteca desde o #66, longe do
+ * componente. Agora mora aqui, e as duas saídas leem este mapa: a tela indexa
+ * por `id`, e `dadosEstruturados` recebe o mapa inteiro.
  *
- * Os **nomes curtos do método** e os **rótulos dos links** vieram para cá: têm
- * um consumidor só, a tela, e por isso eram as onze strings mais fáceis
- * daquele arquivo.
+ * O que ficou em `src/lib/perguntas.ts` é o catálogo: quais perguntas existem,
+ * em que ordem, qual âncora cada uma tem, para onde o link aponta, e as contas
+ * da unidade. Nada disso é palavra.
  *
- * O resto é a moldura da página: a frase de abertura e os títulos das duas
- * seções.
+ * A `pergunta` dos seis termos do método **não chega à tela**: o cartão escreve
+ * o nome curto no `<dt>`, e a pergunta inteira existe para o `name` do JSON-LD.
+ * Ela está aqui porque é texto, e o que fazer com ela em outro idioma — se o
+ * rich result vai ao ar traduzido — é decisão de produto, não de código.
  *
- * O `<h1>` também não está aqui — é de `rotas.ts`, como o das outras telas,
- * porque o mesmo texto vai ao metadado do título.
+ * O `<h1>` não está aqui — é de `rotas.ts`, como o das outras telas, porque o
+ * mesmo texto vai ao metadado do título.
  */
+
+/**
+ * As dezessete perguntas e as vinte e sete respostas, indexadas pela âncora.
+ *
+ * É função, e não objeto, por causa de duas respostas: a da unidade e a das
+ * travas escrevem valores em reais. Os números vêm prontos de
+ * `valoresDaUnidade()`, que é aritmética e fica na biblioteca; aqui só se monta
+ * a frase, como `intervaloEmPalavras` faz com um `Intervalo`.
+ *
+ * Sendo função, todas as dezessete entradas têm a mesma forma — nenhuma é
+ * "objeto às vezes, função às vezes" —, e o `satisfies` cobra o mapa inteiro
+ * contra o catálogo de verdade: pergunta sem texto não compila, texto sem
+ * pergunta também não.
+ *
+ * As respostas são texto puro, sem marcação, por causa do JSON-LD. Quando uma
+ * precisa de link, ele vai no `acao` do catálogo, e a tela o desenha depois do
+ * texto.
+ *
+ * **Três respostas citam texto que mora em outro dicionário**, entre aspas
+ * curvas, e o teste ao lado prende cada par:
+ *
+ * - `unidade` e `banca` citam o quadro "Quanto vale 1 unidade para você?", que
+ *   é `unidade.titulo` de `controles.ts`;
+ * - `atualizacao` cita o selo "Atualizado", que é `selo.rotulo` de `painel.ts`;
+ * - `como-entrar` cita o canal `@vemproGeogeTips`, que é o fim de
+ *   `TELEGRAM_URL`, em `constants.ts`.
+ *
+ * Não se montam a partir da outra entrada de propósito: são citações dentro de
+ * prosa, e a gramática em volta muda com o idioma. O que não pode é um lado
+ * mudar sozinho — então o teste fica vermelho quando isso acontece.
+ */
+function conteudo(valores: ValoresDaUnidade) {
+  return {
+    // --- os seis termos do método ---
+    lucro: {
+      pergunta: "Como o lucro é calculado?",
+      resposta: [
+        "O lucro de cada aposta vem da própria planilha. Numa green, é o valor apostado vezes a odd, menos o valor apostado. Numa red, é o valor apostado, negativo. Void e pendente valem zero.",
+        "O lucro de um período é a soma do lucro de todas as apostas dele.",
+      ],
+    },
+    unidade: {
+      pergunta: "Quanto vale uma unidade?",
+      resposta: [
+        `Uma unidade (1u) vale ${valores.uma}, então o valor em reais é o número de unidades multiplicado por ${valores.fator}: uma aposta de ${valores.aposta.unidades}u é de ${valores.aposta.reais}, e um lucro de ${valores.lucro.unidades}u é de ${valores.lucro.reais}.`,
+        "O quadro “Quanto vale 1 unidade para você?”, no Painel e em Apostas, refaz as contas em reais para a sua banca. Com a unidade em R$ 20, uma aposta de R$ 100 aparece como R$ 20, e o lucro dela encolhe na mesma proporção.",
+      ],
+    },
+    roi: {
+      pergunta: "Como o ROI é calculado?",
+      resposta: [
+        "ROI é o lucro dividido pelo total apostado. É a medida que diz quanto cada real apostado rendeu, e é a que serve para comparar períodos, adms e grupos.",
+        "O total apostado inclui as apostas anuladas e as pendentes, do mesmo jeito que a planilha calcula. Por isso, enquanto há pendentes, o ROI fica um pouco mais perto de zero do que vai ficar quando elas se resolverem.",
+      ],
+    },
+    "taxa-de-acerto": {
+      pergunta: "Como a taxa de acerto é calculada?",
+      resposta: [
+        "É o número de greens dividido pelo número de apostas decididas, ou seja, greens mais reds. Voids e pendentes ficam de fora.",
+        "Sozinha, ela não diz se um grupo ganha dinheiro. Acertar 35% em odds perto de 4 rende mais do que acertar 60% em odds perto de 1,5. Quem diz isso é o ROI.",
+      ],
+    },
+    "maior-queda": {
+      pergunta: "O que é a maior queda?",
+      resposta: [
+        "É a maior distância entre um ponto alto da curva de lucro acumulado, fechada dia a dia, e o ponto mais baixo que veio depois dele.",
+        "Responde quanto a banca chegou a devolver antes de voltar a subir. Lucro e ROI dizem aonde o grupo chegou; a maior queda diz quanto se sofreu no caminho.",
+      ],
+    },
+    "void-e-pendente": {
+      pergunta: "O que são apostas void e pendentes?",
+      resposta: [
+        "Void é a aposta anulada pela casa, por jogo cancelado ou mercado invalidado. O valor volta, o lucro é zero e ela não conta nem como acerto nem como erro.",
+        "Pendente é a aposta que ainda espera o resultado. Apostas de longo prazo, como campeão de campeonato, ficam pendentes até o evento acontecer e aparecem no fim do feed.",
+      ],
+    },
+
+    // --- as onze perguntas gerais ---
+    "de-onde-vem": {
+      pergunta: "De onde vêm os números?",
+      resposta: [
+        "De uma planilha pública no Google Sheets, que qualquer pessoa pode abrir. Cada aposta enviada no canal é registrada nela automaticamente por um bot, com partida, mercado, casa, odd e valor.",
+        "O site lê essa planilha e faz as contas. Nenhum número é digitado à mão aqui.",
+      ],
+    },
+    atualizacao: {
+      pergunta: "Com que frequência o site atualiza?",
+      resposta: [
+        "As telas releem a planilha sozinhas a cada minuto enquanto estão abertas. Um resultado lançado na planilha costuma aparecer no site em um ou dois minutos.",
+        "O selo “Atualizado”, no Painel, diz há quanto tempo foi a última leitura.",
+      ],
+    },
+    conferir: {
+      pergunta: "Dá para conferir aposta por aposta?",
+      resposta: [
+        "Sim. Toda tela de números tem o link para a planilha original, e o feed de Apostas tem busca e filtros por dia, adm, casa, esporte, resultado e faixa de odd.",
+      ],
+    },
+    adm: {
+      pergunta: "O que é um adm?",
+      resposta: [
+        "É quem envia as entradas no canal. Cada aposta registra o adm que a enviou, e a tela Adms mostra o resultado de cada um separadamente, por casa e por esporte.",
+      ],
+    },
+    travas: {
+      pergunta: "O que são as travas de segurança?",
+      resposta: [
+        `O bot lê o limite informado em cada entrada e sinaliza quando a casa aceita menos do que a unidade recomendada (base 1u = ${valores.uma}).`,
+      ],
+    },
+    "como-entrar": {
+      pergunta: "Como eu entro no grupo?",
+      resposta: [
+        "Pelo Telegram: é só abrir o canal @vemproGeogeTips e entrar. Não existe cadastro no site.",
+      ],
+    },
+    pago: {
+      pergunta: "O grupo é pago?",
+      resposta: [
+        "Hoje a entrada é pelo canal gratuito no Telegram. Um canal pago está em preparação e, quando abrir, vai ser anunciado no canal e aqui no site.",
+      ],
+    },
+    banca: {
+      pergunta: "Preciso de muita banca para acompanhar?",
+      resposta: [
+        "Não existe valor mínimo. O quadro “Quanto vale 1 unidade para você?” mostra o histórico inteiro na escala da sua banca.",
+        "O que importa é a unidade ser uma parte pequena da banca, para ela aguentar as fases ruins. A maior queda, no gráfico do Painel, mostra o tamanho das fases ruins que já aconteceram.",
+      ],
+    },
+    garantia: {
+      pergunta: "Resultado passado garante lucro no futuro?",
+      resposta: [
+        "Não. O histórico mostra o que aconteceu, com os meses negativos incluídos, mas não promete o que vai acontecer. Apostas envolvem risco de perda financeira.",
+        "Aposte apenas o que você pode perder e nunca para recuperar prejuízo.",
+      ],
+    },
+    "casa-de-apostas": {
+      pergunta: "O GeogeTips é uma casa de apostas?",
+      resposta: [
+        "Não. O GeogeTips registra e analisa as entradas enviadas no canal. Não somos casa de apostas, não intermediamos apostas e não garantimos retorno.",
+      ],
+    },
+    ajuda: {
+      pergunta: "E se o jogo deixar de ser diversão?",
+      resposta: [
+        "Procure ajuda. O Jogadores Anônimos tem grupos de apoio gratuitos, e o CVV atende pelo telefone 188, a qualquer hora. Apostas são proibidas para menores de 18 anos.",
+      ],
+    },
+  } as const satisfies Record<IdDoFaq, TextoDaPergunta>;
+}
 
 const PERGUNTAS = {
   /** A frase sob o título, que promete de onde vêm as respostas. */
@@ -93,6 +251,8 @@ const PERGUNTAS = {
     telegram: "Abrir o canal no Telegram",
     ajuda: "Jogadores Anônimos",
   } as const satisfies Record<IdDaAcao, string>,
+
+  conteudo,
 } as const;
 
 /** O acessador. É a única linha desta seção que a #128 vai mexer. */

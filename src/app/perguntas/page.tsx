@@ -13,7 +13,16 @@ import {
   jsonParaScript,
   METODO,
   PERGUNTAS,
+  valoresDaUnidade,
 } from "@/lib/perguntas";
+
+/**
+ * As dezessete perguntas, montadas uma vez para a tela e para o JSON-LD.
+ *
+ * Os valores em reais vêm da biblioteca, que é quem faz a conta; o dicionário
+ * monta a frase. Página do servidor, sem estado: roda uma vez, no build.
+ */
+const CONTEUDO = T.conteudo(valoresDaUnidade());
 
 export const metadata = metadadosDaPagina({
   ...textoDasRotas().perguntas,
@@ -77,19 +86,19 @@ export default function PerguntasPage() {
         </div>
 
         <dl className="grid sm:grid-cols-2 gap-3">
-          {METODO.map((t) => (
+          {METODO.map((id) => (
             // scroll-mt: a barra do topo é fixa e cobriria o título do cartão
             // de quem chega pela âncora.
             <div
-              key={t.id}
-              id={t.id}
+              key={id}
+              id={id}
               className="scroll-mt-24 bg-[var(--bg-card)] border border-tinta/[0.07] rounded-2xl p-5 shadow-sm target:border-[color:color-mix(in_srgb,var(--accent)_45%,transparent)] target:ring-2 target:ring-[var(--accent-soft)]"
             >
               <dt className="text-sm font-bold text-[var(--text)] tracking-tight">
-                {T.termos[t.id]}
+                {T.termos[id]}
               </dt>
               <dd className="mt-2 space-y-2 text-[13px] leading-relaxed text-[var(--text-2)]">
-                {t.resposta.map((paragrafo) => (
+                {CONTEUDO[id].resposta.map((paragrafo) => (
                   <p key={paragrafo}>{paragrafo}</p>
                 ))}
               </dd>
@@ -110,14 +119,14 @@ export default function PerguntasPage() {
           {PERGUNTAS.map((p) => (
             <details key={p.id} id={p.id} className="group scroll-mt-24">
               <summary className="flex items-center justify-between gap-4 px-5 py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-sm font-bold text-[var(--text)] hover:text-[var(--accent)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)] rounded-2xl transition-colors">
-                {p.pergunta}
+                {CONTEUDO[p.id].pergunta}
                 <Plus
                   className="w-4 h-4 shrink-0 text-[var(--text-3)] transition-transform duration-200 group-open:rotate-45"
                   aria-hidden="true"
                 />
               </summary>
               <div className="px-5 pb-5 -mt-1 space-y-2 text-[13px] leading-relaxed text-[var(--text-2)]">
-                {p.resposta.map((paragrafo) => (
+                {CONTEUDO[p.id].resposta.map((paragrafo) => (
                   <p key={paragrafo}>{paragrafo}</p>
                 ))}
                 {p.acao && (
@@ -135,8 +144,8 @@ export default function PerguntasPage() {
 
       <script
         type="application/ld+json"
-        // biome-ignore lint/security/noDangerouslySetInnerHtml: é o jeito de pôr JSON-LD na página; o texto é fixo, sai de lib/perguntas.ts, e jsonParaScript escapa o "<".
-        dangerouslySetInnerHTML={{ __html: jsonParaScript(dadosEstruturados()) }}
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: é o jeito de pôr JSON-LD na página; o texto é fixo, sai de texto/perguntas.ts, e jsonParaScript escapa o "<".
+        dangerouslySetInnerHTML={{ __html: jsonParaScript(dadosEstruturados(CONTEUDO)) }}
       />
     </div>
   );
