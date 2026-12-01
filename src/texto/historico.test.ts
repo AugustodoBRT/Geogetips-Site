@@ -46,15 +46,20 @@ describe("texto do histórico", () => {
     ).toBe("Resultado de 2 meses: ago/26 4,61 unidades, set/26 -1,50 unidades");
   });
 
-  it("o aria das barras continua sem plural, como já era", () => {
-    // Está errado para quem ouve — o cartão diz "1 mês" e isto diz "1 meses" —
-    // e continua errado de propósito: consertar mudaria a saída, e esta issue
-    // promete não mudar nenhuma. A asserção existe para o conserto ser uma
-    // decisão com teste vermelho junto, e não um efeito colateral.
+  // Invertida na #180: cobrava "Resultado de 1 meses", para o conserto ser uma
+  // decisão com vermelho junto. Agora cobra o singular, e o cartão e a tira
+  // falam a mesma coisa.
+  //
+  // Alcançável em `/historico?grupo=sigma`, onde o atraso de três dias deixa
+  // uma aba de mês só.
+  it("o aria das barras concorda com o cartão no singular", () => {
     expect(T.barras.aria.involucro({ meses: 1, lista: "ago/26 4,61 unidades" })).toBe(
-      "Resultado de 1 meses: ago/26 4,61 unidades"
+      "Resultado de 1 mês: ago/26 4,61 unidades"
     );
     expect(contagem(1, "mês", "meses")).toBe("1 mês");
+    // "mês" é o caso que um guarda de plural ingênuo acusaria: o singular
+    // português termina em "s".
+    expect(T.barras.aria.involucro({ meses: 2, lista: "x" })).toContain("2 meses");
   });
 
   it("as entradas fixas são as que já estavam na tela", () => {

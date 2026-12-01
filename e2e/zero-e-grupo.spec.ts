@@ -101,13 +101,32 @@ test("o logo fecha o menu do celular na própria home", async ({ page }) => {
   await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe("");
 });
 
-test("uma aposta só não vira '1 tips' nas listas", async ({ page }) => {
+/**
+ * O plural de uma aposta só, nas três listas do Painel.
+ *
+ * ## A metade negativa estava vazia (#181)
+ *
+ * Até a #180 a asserção procurava `"1 tips"`. Medido: a palavra "tip" **não
+ * existe** em `src/texto/painel.ts` — as três regiões escrevem "aposta" e
+ * "apostas", pela `contagem`, em dez lugares do arquivo. Então o laço procurava,
+ * em três regiões, uma palavra que nenhuma delas pode produzir: colar o plural
+ * em qualquer uma das dez entradas não deixava este teste vermelho.
+ *
+ * O teste nasceu na #93, quando o defeito era literalmente "1 tips". Depois o
+ * texto saiu dos componentes para o dicionário (#127) e a palavra virou
+ * "apostas"; o guarda ficou apontado para a antiga. Passava pela metade
+ * positiva, que é verdadeira, não por guardar coisa nenhuma.
+ *
+ * Agora procura a palavra que a tela escreve, e a bateria de mutação do PR
+ * confere que colar o plural em `painel.ts` deixa isto vermelho.
+ */
+test("uma aposta só não vira '1 apostas' nas listas", async ({ page }) => {
   await page.goto("/painel");
   const casas = page.getByRole("region", { name: "Top Casas" });
   await expect(casas).toContainText("1 aposta ·", { timeout: 15_000 });
   for (const regiao of ["Top Casas", "Top Esportes", "Ranking de Adms"]) {
     await expect(
       page.getByRole("region", { name: new RegExp(regiao) })
-    ).not.toContainText("1 tips");
+    ).not.toContainText("1 apostas");
   }
 });

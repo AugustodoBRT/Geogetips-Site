@@ -82,8 +82,11 @@ const HISTORICO = {
      * intraduzível sem alguém notar que ele estava lá.
      */
     aria: {
+      // O plural de "mês" flexiona pela `contagem`: com uma aba de mês só —
+      // alcançável em `/historico?grupo=sigma`, onde o atraso deixa um mês — a
+      // frase dizia "Resultado de 1 meses". É a #180.
       involucro: (d: { meses: number; lista: string }) =>
-        `Resultado de ${d.meses} meses: ${d.lista}`,
+        `Resultado de ${contagem(d.meses, "mês", "meses")}: ${d.lista}`,
       item: (d: { mes: string; unidades: number }) =>
         `${d.mes} ${formatarDecimal(d.unidades, 2)} unidades`,
       separador: SEPARADOR_DA_LISTA,

@@ -159,8 +159,11 @@ export default async function HomePage() {
               {formatarInteiro(stats.totalBets)}
             </span>
             {periodo
-              ? T.numeros.apostas(mesEAno(periodo.desde))
-              : T.numeros.apostasSemPeriodo}
+              ? T.numeros.apostas({
+                  quantas: stats.totalBets,
+                  desde: mesEAno(periodo.desde),
+                })
+              : T.numeros.apostasSemPeriodo(stats.totalBets)}
           </div>
           {periodo && (
             <>

@@ -58,19 +58,25 @@ describe("texto das apostas", () => {
     expect(destaques(T.escopo(TODAS, ""))).toEqual([{ forte: "todos os meses" }]);
   });
 
-  it("o título do CSV continua sem singular, como a tela media", () => {
-    // Preservado de propósito: este trabalho prometeu não mudar saída. O
-    // conserto é a #156, e este teste é o que vai ficar vermelho quando ele
-    // chegar — é a trava que torna o conserto uma decisão, e não um descuido.
-    expect(T.csv.titulo("1")).toBe(
-      "Baixar as 1 apostas do filtro, para abrir no Excel ou no Google Sheets"
+  // Invertida na #180: cobrava "Baixar as 1 apostas", para o conserto ser uma
+  // decisão com vermelho junto.
+  it("o título do CSV concorda o artigo junto do substantivo", () => {
+    // Uma só: o artigo muda com o substantivo, e é por isso que são duas frases
+    // inteiras em vez de uma com `contagem` no meio.
+    expect(T.csv.titulo(1)).toBe(
+      "Baixar a 1 aposta do filtro, para abrir no Excel ou no Google Sheets"
     );
-    expect(T.csv.titulo("0")).toBe(
+    // Zero vem no plural, e está certo em português do Brasil — é a mesma regra
+    // que `forma.test.ts` fixa para `contagem`.
+    expect(T.csv.titulo(0)).toBe(
       "Baixar as 0 apostas do filtro, para abrir no Excel ou no Google Sheets"
     );
-    expect(T.csv.titulo("7")).toBe(
+    expect(T.csv.titulo(7)).toBe(
       "Baixar as 7 apostas do filtro, para abrir no Excel ou no Google Sheets"
     );
+    // O milhar vem com separador, porque a entrada agora recebe número cru e
+    // formata aqui dentro.
+    expect(T.csv.titulo(1000)).toContain("as 1.000 apostas");
   });
 
   it("o rodapé do Green/Red emenda a anulada com espaço e ponto médio", () => {

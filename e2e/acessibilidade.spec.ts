@@ -186,3 +186,157 @@ for (const rota of ["/painel", "/apostas", "/historico", "/estatisticas", "/adms
     expect(v.pequenos).toEqual([]);
   });
 }
+
+
+/**
+ * Os substantivos que o site conta, no plural.
+ *
+ * Lista, e não `/\b1 \p{L}+s\b/u`, por duas medições sobre o `src/texto/`:
+ *
+ * - **o regex unicode acusa "1 mês"**, que está certo — o singular português
+ *   termina em "s", e a frase é real (`historico.ts`, pinada no teste de
+ *   unidade dele);
+ * - **o regex ASCII (`\w`) não vê plural acentuado nenhum**, então ficaria
+ *   verde pelo motivo errado em "1 análises" ou "1 sessões".
+ *
+ * Fora da lista ficam de propósito: "green" e "red", que são estrangeirismo e
+ * não flexionam ("1 green" está certo); "min", "h" e "d", que são abreviação de
+ * unidade; e qualquer "1 " que não seja contagem — "Top #1 MarceloTips"
+ * (`adms.ts`), "Valor de 1 unidade em reais" (`controles.ts`) e "Fórmula 1"
+ * (`selos.ts`) passariam num regex largo.
+ */
+const CONTADOS = [
+  "apostas",
+  "dias",
+  "meses",
+  "tips",
+  "casas",
+  "esportes",
+  "adms",
+  "unidades",
+  "anuladas",
+  "pendentes",
+  "entradas",
+];
+
+/** Os quatro eixos que a pessoa que não enxerga a tela recebe. */
+const SELETOR_DE_EIXOS = "[aria-label], [title], .sr-only, img[alt]";
+
+/** O rótulo que a varredura planta em si mesma para provar que ainda reprova. */
+const PROVA_DE_PLURAL = "1 apostas __prova-de-plural__";
+
+/** O singular correto: se nenhum aparecer, o estado não tem contagem em 1. */
+const SINGULAR = /\b1 (aposta|anulada|pendente|mês|dia|tip|casa|esporte|adm|unidade)\b/;
+
+/**
+ * Plural colado nos eixos invisíveis, e as provas de que a varredura mediu.
+ *
+ * ## Por que por eixo, e não por texto visível (#180)
+ *
+ * Cinco dos sete plurais colados que a #180 mapeou moravam em `aria-label` e
+ * em `title` — dois deles saindo errados **com o dado de demonstração**, sem
+ * nenhum teste alcançar aquele atributo. O guarda que existia lia só texto
+ * visível, e numa tela só.
+ *
+ * ## Três provas, porque lista vazia não quer dizer nada
+ *
+ * **Contagem independente.** Os elementos são contados por fora, pelo
+ * Playwright, e por dentro, no `evaluate`, antes de plantar a prova.
+ * Discordarem significa que o coletor parou de alcançar a página.
+ *
+ * **Controle positivo.** A varredura planta um `aria-label` com "1 apostas" e
+ * confere que ele saiu na lista de queixas. Sem isso, errar a lista de
+ * substantivos deixaria o teste verde com a lista vazia.
+ *
+ * **Singular presente.** O estado tem de ter alguma contagem em 1 — senão o
+ * teste passa sem exercitar o conserto nenhuma vez. É o que faz as URLs abaixo
+ * terem filtro em vez de serem as rotas nuas.
+ *
+ * `[aria-hidden="true"]` fica de fora: o NumberFlow põe cada algarismo num
+ * elemento próprio, e varrer o `textContent` deles fabricaria um "1 " antes de
+ * qualquer palavra seguinte.
+ */
+async function pluraisColados(page: Page) {
+  const porFora = await page.locator(SELETOR_DE_EIXOS).count();
+
+  const dentro = await page.evaluate(
+    ({ seletor, contados, prova }) => {
+      const candidatos = document.querySelectorAll(seletor).length;
+
+      const plantado = document.createElement("span");
+      plantado.setAttribute("aria-label", prova);
+      document.body.appendChild(plantado);
+
+      const padrao = new RegExp(`\\b1 (${contados.join("|")})\\b`, "i");
+      const queixas: string[] = [];
+      const todos: string[] = [];
+
+      for (const el of Array.from(document.querySelectorAll(seletor))) {
+        if (el.closest('[aria-hidden="true"]')) continue;
+        const textos = [
+          el.getAttribute("aria-label"),
+          el.getAttribute("title"),
+          el.getAttribute("alt"),
+          el.classList.contains("sr-only") ? el.textContent : null,
+        ].filter((t): t is string => t !== null && t.trim() !== "");
+
+        for (const t of textos) {
+          todos.push(t);
+          if (padrao.test(t)) queixas.push(`${el.tagName.toLowerCase()}: ${t.trim()}`);
+        }
+      }
+
+      plantado.remove();
+      return { candidatos, queixas, juntos: todos.join(" \u00b7 ") };
+    },
+    { seletor: SELETOR_DE_EIXOS, contados: CONTADOS, prova: PROVA_DE_PLURAL }
+  );
+
+  return { ...dentro, porFora };
+}
+
+/**
+ * As URLs têm filtro de propósito: cada uma põe alguma contagem em **1**.
+ *
+ * Levantadas do `MOCK_BETS`, que é o dado que a suíte renderiza:
+ *
+ * - `/apostas?odd=alta` — só `bet-10` tem odd acima de 3,0, então o `title` do
+ *   botão de CSV diz "a 1 aposta";
+ * - `/estatisticas` e `/adms` — o mock tem **uma** aposta anulada, e dois adms
+ *   com **uma** pendente cada. Não precisa de filtro: é o estado que já estava
+ *   errado antes deste PR;
+ * - `/historico?grupo=sigma` — o atraso de três dias deixa uma aba de mês só,
+ *   e a tira falada dizia "Resultado de 1 meses";
+ * - `/painel?grupo=sigma&de=2026-08-27&ate=2026-08-27` — um dia com uma aposta.
+ */
+const ESTADOS_COM_UM = [
+  "/apostas?odd=alta",
+  "/estatisticas",
+  "/adms",
+  "/historico?grupo=sigma",
+  "/painel?grupo=sigma&de=2026-08-27&ate=2026-08-27",
+];
+
+for (const rota of ESTADOS_COM_UM) {
+  test(`nenhum plural colado nos eixos invisíveis de ${rota}`, async ({ page }) => {
+    await page.goto(rota);
+    await expect(page.locator(".animate-shimmer")).toHaveCount(0, { timeout: 15_000 });
+
+    const v = await pluraisColados(page);
+
+    expect(
+      v.queixas.some((q) => q.includes(PROVA_DE_PLURAL)),
+      `${rota}: o rótulo plantado "1 apostas" não foi acusado — a varredura parou de medir plural`
+    ).toBe(true);
+    expect(
+      v.candidatos,
+      `${rota}: o Playwright achou ${v.porFora} elementos com eixo e a varredura achou ${v.candidatos} — ela parou de alcançar a página`
+    ).toBe(v.porFora);
+    expect(
+      SINGULAR.test(v.juntos),
+      `${rota}: nenhuma contagem em 1 nos eixos — este estado deixou de exercitar o conserto`
+    ).toBe(true);
+
+    expect(v.queixas.filter((q) => !q.includes(PROVA_DE_PLURAL))).toEqual([]);
+  });
+}

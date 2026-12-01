@@ -58,11 +58,43 @@ describe("texto dos adms", () => {
         adm: "MarceloTips",
         greens: "5",
         reds: "3",
-        anuladas: "1",
-        pendentes: "2",
+        anuladas: 1,
+        pendentes: 2,
         total: 11,
       })
-    ).toBe("MarceloTips: 5 green, 3 red, 1 anuladas e 2 pendentes, de 11 apostas");
+    ).toBe("MarceloTips: 5 green, 3 red, 1 anulada e 2 pendentes, de 11 apostas");
+  });
+
+  // Este caso saía errado **com o dado de demonstração**, não em teoria:
+  // `LucasPicks` tem uma anulada e `DiegoNBA` tem uma pendente no MOCK_BETS, e
+  // nenhum teste de tela lia este `aria-label`. É a #180.
+  it("a barra falada flexiona anulada e pendente no singular", () => {
+    expect(
+      T.cartao.ariaDaBarra({
+        adm: "LucasPicks",
+        greens: "0",
+        reds: "2",
+        anuladas: 1,
+        pendentes: 1,
+        total: 4,
+      })
+    ).toBe("LucasPicks: 0 green, 2 red, 1 anulada e 1 pendente, de 4 apostas");
+  });
+
+  // A mesma composição, na mesma assinatura, que `distribuicao.aria` de
+  // `estatisticas.ts` desenha. As duas telas discordam na ordem — está escrito
+  // nos dois arquivos — mas não mais no plural.
+  it("a barra fala o total no singular, como já fazia", () => {
+    const falada = T.cartao.ariaDaBarra({
+      adm: "X",
+      greens: "1",
+      reds: "0",
+      anuladas: 0,
+      pendentes: 0,
+      total: 1,
+    });
+    expect(falada).toContain("de 1 aposta");
+    expect(falada).not.toContain("de 1 apostas");
   });
 
   it("o selo da fatia pluraliza com um 's' colado, como já fazia", () => {
@@ -79,13 +111,15 @@ describe("texto dos adms", () => {
     // ouve lê a outra. Está errado, e continua errado de propósito —
     // consertar mudaria a saída. A asserção faz do conserto uma decisão com
     // teste vermelho junto.
+    // Duas anuladas de propósito: com uma só a frase diz "1 anulada", e o que
+    // se confere aqui é a escolha da palavra, não o plural dela.
     const falada = T.cartao.ariaDaBarra({
       adm: "X",
       greens: "0",
       reds: "0",
-      anuladas: "1",
-      pendentes: "0",
-      total: 1,
+      anuladas: 2,
+      pendentes: 0,
+      total: 2,
     });
     expect(falada).toContain("anuladas");
     expect(falada).not.toContain("void");

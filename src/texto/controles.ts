@@ -1,4 +1,4 @@
-import type { Trecho } from "./forma";
+import { contagem, type Trecho } from "./forma";
 
 /**
  * O texto dos controles que aparecem em mais de uma tela.
@@ -133,13 +133,20 @@ const CONTROLES = {
      * data limite. Sem este aviso, quem compara o site com o canal acha que
      * está faltando aposta por defeito.
      */
-    atraso: (d: { grupo: string; dias: number; ate: string }): Trecho[] => [
-      { forte: `Resultados do ${d.grupo} com ${d.dias} dias de atraso.` },
-      ` Cada aposta aparece aqui ${d.dias} dias depois da data do jogo, para as ` +
-        "entradas do grupo não circularem de graça. Hoje o site mostra as apostas até ",
-      { forte: d.ate },
-      ".",
-    ],
+    atraso: (d: { grupo: string; dias: number; ate: string }): Trecho[] => {
+      // O mesmo número escrito duas vezes na mesma frase, e as duas flexionam.
+      // Era latente — nenhum grupo tem atraso de um dia hoje —, e bastava
+      // alguém pôr `atrasoDias: 1` para a frase quebrar nos dois lugares de uma
+      // vez. É a #180.
+      const quantos = contagem(d.dias, "dia", "dias");
+      return [
+        { forte: `Resultados do ${d.grupo} com ${quantos} de atraso.` },
+        ` Cada aposta aparece aqui ${quantos} depois da data do jogo, para as ` +
+          "entradas do grupo não circularem de graça. Hoje o site mostra as apostas até ",
+        { forte: d.ate },
+        ".",
+      ];
+    },
   },
 
   unidade: {

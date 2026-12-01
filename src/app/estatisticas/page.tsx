@@ -219,9 +219,9 @@ export default function EstatisticasPage() {
                     aria-label={T.distribuicao.aria({
                       greens: formatarInteiro(greens),
                       reds: formatarInteiro(reds),
-                      pendentes: formatarInteiro(pendings),
-                      anuladas: formatarInteiro(voids),
-                      total: formatarInteiro(totalBets),
+                      pendentes: pendings,
+                      anuladas: voids,
+                      total: totalBets,
                     })}
                   >
                     <circle

@@ -525,7 +525,7 @@ export default function ApostasPage() {
             type="button"
             onClick={baixarCsv}
             disabled={mostrarEsqueleto || Boolean(erro) || filteredBets.length === 0}
-            title={T.csv.titulo(formatarInteiro(filteredBets.length))}
+            title={T.csv.titulo(filteredBets.length)}
             className="flex items-center gap-1.5 px-3 py-1.5 min-h-[30px] bg-[var(--bg-card)] border border-tinta/[0.12] rounded-full shadow-sm text-xs font-semibold text-[var(--text-2)] hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-40 disabled:pointer-events-none transition-colors"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />

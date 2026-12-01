@@ -7,7 +7,7 @@ import { contagem, type Periodo, type Trecho } from "./forma";
  * `src/app/estatisticas/page.tsx`: a rosca de distribuição, as médias de odd,
  * os dois cartões de Top, e os dois diálogos de detalhe com uma tabela cada.
  *
- * ## Três inconsistências preservadas de propósito
+ * ## Duas inconsistências preservadas, e uma consertada
  *
  * **"anuladas" contra "Void (anulada)".** O `aria-label` da rosca diz
  * "anuladas"; a legenda logo ao lado dela diz "Void (anulada)". É a mesma
@@ -20,14 +20,16 @@ import { contagem, type Periodo, type Trecho } from "./forma";
  * e pendente em quarto. Dentro de cada tela está coerente; entre as duas, não.
  * Quem uniformizar muda a saída de uma delas.
  *
- * **A rosca falada não tem singular.** O total sai sempre com "apostas" colado:
- * com uma aposta só, ela diz "de 1 apostas". É audível e só audível, porque o
- * número no meio da rosca é um número solto e o rótulo "Apostas" ali é
- * cabeçalho, não contagem. A barra equivalente de `/adms` faz o singular.
+ * **A rosca falada não tinha singular — consertado na #180.** Dizia "de 1
+ * apostas", e não era só o total: `pendentes` e `anuladas` estavam colados na
+ * mesma frase, e a varredura da #180 achou mais quatro lugares iguais em outros
+ * cinco arquivos. Os três números que flexionam passam pela `contagem`; `green`
+ * e `red` ficam como estão, porque o estrangeirismo não flexiona — "1 green"
+ * está certo.
  *
- * As três ficam como estão: consertar muda a saída, e este trabalho promete não
- * mudar nenhuma. Ficam escritas aqui, onde aparecem, cada uma com um teste que
- * torna o conserto uma decisão com vermelho junto.
+ * As duas primeiras ficam como estão: consertar muda a saída de uma das telas, e
+ * a decisão é de produto. Ficam escritas aqui, onde aparecem, cada uma com um
+ * teste que torna o conserto uma decisão com vermelho junto.
  */
 
 const ESTATISTICAS = {
@@ -56,18 +58,29 @@ const ESTATISTICAS = {
     /**
      * A rosca falada: os quatro números e o total numa frase só.
      *
-     * Diz "anuladas" onde a legenda diz "Void (anulada)", e o total não tem
-     * singular — as duas coisas estão no topo do arquivo.
+     * Diz "anuladas" onde a legenda diz "Void (anulada)" — está no topo do
+     * arquivo.
+     *
+     * Três dos cinco números entram crus e flexionam pela `contagem`:
+     * `pendentes`, `anuladas` e o total. `greens` e `reds` entram formatados e
+     * ficam no singular invariável, porque o site escreve "5 green, 3 red" — o
+     * estrangeirismo não pluraliza, e por isso "1 green" já estava certo.
+     *
+     * A mesma composição é desenhada por `cartao.ariaDaBarra`, em `adms.ts`,
+     * com a mesma assinatura: as duas telas discordavam só na ordem, e agora
+     * concordam também no plural.
      */
     aria: (d: {
       greens: string;
       reds: string;
-      pendentes: string;
-      anuladas: string;
-      total: string;
+      pendentes: number;
+      anuladas: number;
+      total: number;
     }) =>
-      `${d.greens} green, ${d.reds} red, ${d.pendentes} pendentes, ` +
-      `${d.anuladas} anuladas, de ${d.total} apostas`,
+      `${d.greens} green, ${d.reds} red, ` +
+      `${contagem(d.pendentes, "pendente", "pendentes")}, ` +
+      `${contagem(d.anuladas, "anulada", "anuladas")}, ` +
+      `de ${contagem(d.total, "aposta", "apostas")}`,
 
     /** O rótulo sob o número no meio da rosca. Cabeçalho, não contagem. */
     total: "Apostas",

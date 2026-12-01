@@ -76,14 +76,32 @@ describe("texto da home", () => {
     expect(T.numeros.dias(1)).toBe("dia com aposta");
     expect(T.numeros.dias(5)).toBe("dias com aposta");
     expect(T.numeros.dias(0)).toBe("dias com aposta");
-    expect(T.numeros.apostas("agosto de 2026")).toBe(
+    expect(T.numeros.apostas({ quantas: 11, desde: "agosto de 2026" })).toBe(
       "apostas registradas desde agosto de 2026"
     );
-    expect(T.numeros.apostasSemPeriodo).toBe("apostas registradas");
+    expect(T.numeros.apostasSemPeriodo(11)).toBe("apostas registradas");
     expect(T.numeros.acerto).toBe("taxa de acerto");
     expect(T.numeros.roi).toBe("de ROI");
     expect(T.numeros.bot).toBe("24/7");
     expect(T.numeros.botRotulo).toBe("bot automático");
+  });
+
+  // A nota do topo do arquivo dizia que o plural por ternário valia "para
+  // `numeros.dias` e para mais nada nesta tela". Estava errada: `apostas` tem a
+  // mesma estrutura e não escolhia o plural. Com uma aposta só, a faixa dizia
+  // "1 apostas registradas" — e errava **duas** palavras, porque o particípio
+  // concorda junto. É a #180.
+  it("a faixa concorda o particípio junto do substantivo", () => {
+    expect(T.numeros.apostas({ quantas: 1, desde: "agosto de 2026" })).toBe(
+      "aposta registrada desde agosto de 2026"
+    );
+    expect(T.numeros.apostasSemPeriodo(1)).toBe("aposta registrada");
+
+    // Zero no plural, como o resto do site.
+    expect(T.numeros.apostasSemPeriodo(0)).toBe("apostas registradas");
+    expect(T.numeros.apostas({ quantas: 2, desde: "ago/26" })).toBe(
+      "apostas registradas desde ago/26"
+    );
   });
 
   it("a prévia do Painel repete os rótulos dele, de propósito", () => {

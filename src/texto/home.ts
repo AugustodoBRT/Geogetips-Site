@@ -35,7 +35,12 @@
  * peso. É a mesma palavra, o mesmo plural, e a função certa é outra: aqui só o
  * substantivo é texto, e ele escolhe o plural sozinho.
  *
- * Vale para `numeros.dias` e para mais nada nesta tela.
+ * Vale para `numeros.dias` e para `numeros.apostas` — e a segunda só entrou na
+ * #180, porque esta nota dizia "para mais nada nesta tela" e estava errada: a
+ * faixa tem **dois** pares número-palavra medidos, com a mesma estrutura, e só
+ * um deles escolhia o plural. "1 apostas registradas" errava duas palavras de
+ * uma vez, porque o participio concorda junto do substantivo — e é por isso que
+ * a `contagem` não serviria aqui nem se o número estivesse na mesma string.
  *
  * ## O ramo que ninguém vê
  *
@@ -114,9 +119,13 @@ const HOME = {
    * lado dele — ver o topo do arquivo sobre `dias`.
    */
   numeros: {
-    apostas: (desde: string) => `apostas registradas desde ${desde}`,
+    apostas: (d: { quantas: number; desde: string }) =>
+      d.quantas === 1
+        ? `aposta registrada desde ${d.desde}`
+        : `apostas registradas desde ${d.desde}`,
     /** Sem período legível, a frase encurta em vez de inventar uma data. */
-    apostasSemPeriodo: "apostas registradas",
+    apostasSemPeriodo: (quantas: number) =>
+      quantas === 1 ? "aposta registrada" : "apostas registradas",
     dias: (dias: number) => (dias === 1 ? "dia com aposta" : "dias com aposta"),
     acerto: "taxa de acerto",
     roi: "de ROI",

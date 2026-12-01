@@ -277,8 +277,8 @@ export default function AdmsPage() {
                         adm: adm.nome,
                         greens: formatarInteiro(adm.greens),
                         reds: formatarInteiro(adm.reds),
-                        anuladas: formatarInteiro(adm.voids),
-                        pendentes: formatarInteiro(adm.pendentes),
+                        anuladas: adm.voids,
+                        pendentes: adm.pendentes,
                         total: adm.totalApostas,
                       })}
                     >
