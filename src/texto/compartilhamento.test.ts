@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { textoDoCompartilhamento } from "./compartilhamento";
 
@@ -41,5 +42,65 @@ describe("texto da imagem de compartilhamento", () => {
     // entraria no pedido ao Google e o travessão sairia sem desenho.
     expect(T.alt).toContain("—");
     expect(T.rodape).toContain("—");
+  });
+});
+
+/**
+ * O guarda do recorte de fonte, que lê o código do gerador.
+ *
+ * É o único defeito desta tela que nenhum teste de saída pega: o PNG sai, o
+ * tipo é `image/png`, o tamanho passa do mínimo — e um glifo falta. Só se
+ * descobre quando alguém cola o link num grupo.
+ *
+ * O perigo é concreto e está escrito no docblock de `hero`, em `home.ts`: são
+ * **duas** chamadas de fonte, uma por face, e cada uma recebe a sua metade do
+ * título. Apontar as duas para a mesma metade, ou juntar as duas numa string,
+ * tira o "á" de "matemática" do desenho da itálica.
+ *
+ * Ler o código é o que `lib/padroes.test.ts` já faz para proteger a fronteira
+ * da planilha, pelo mesmo motivo: a regra é sobre a **forma** do código, e não
+ * sobre um valor que dê para chamar.
+ */
+describe("o recorte da fonte da imagem", () => {
+  const codigo = readFileSync("src/app/opengraph-image.tsx", "utf8");
+
+  it("as duas metades do título vêm do dicionário da home", () => {
+    expect(codigo).toContain("const TITULO_1 = HERO.primeira;");
+    expect(codigo).toContain("const TITULO_2 = HERO.segunda;");
+  });
+
+  it("a serif é pedida em duas chamadas, e cada uma leva a sua metade", () => {
+    // A romana leva a marca junto, porque o "GeogeTips" do topo da imagem é
+    // desenhado na mesma face.
+    expect(codigo).toMatch(
+      /carregarFonte\(\s*"DM\+Serif\+Display",\s*`GeogeTips\$\{TITULO_1\}`\s*\)/
+    );
+    expect(codigo).toMatch(
+      /carregarFonte\(\s*"DM\+Serif\+Display:ital@1",\s*TITULO_2\s*\)/
+    );
+  });
+
+  it("o recorte da Inter leva tudo que ela desenha, rodapé incluído", () => {
+    // O outro lado do recorte, e o buraco que a bateria da #151 achou: sem
+    // guarda, tirar o `RODAPE` da conta passava despercebido. Ele importa
+    // justamente no caso que ninguém olha — a imagem **sem números**, que o
+    // site mostra quando a planilha não tem aposta. Ali `metricas` é vazio, o
+    // recorte vira string vazia, e a única frase da imagem sai na fonte
+    // genérica.
+    const linha = codigo.match(/const textoInter = .*/)?.[0] ?? "";
+    expect(linha).toContain("metricas");
+    expect(linha).toContain("RODAPE");
+    expect(codigo).toMatch(/carregarFonte\(\s*"Inter:wght@700",\s*textoInter\s*\)/);
+    expect(codigo).toMatch(/carregarFonte\(\s*"Inter:wght@600",\s*textoInter\s*\)/);
+  });
+
+  it("nenhuma das duas chamadas recebe a metade da outra", () => {
+    // O engano que este arquivo existe para pegar: copiar a linha de cima e
+    // esquecer de trocar a variável.
+    const chamadas = [...codigo.matchAll(/carregarFonte\([^)]*\)/g)].map((m) => m[0]);
+    const comTitulo = chamadas.filter((c) => c.includes("TITULO_"));
+    expect(comTitulo).toHaveLength(2);
+    expect(comTitulo.filter((c) => c.includes("TITULO_1"))).toHaveLength(1);
+    expect(comTitulo.filter((c) => c.includes("TITULO_2"))).toHaveLength(1);
   });
 });

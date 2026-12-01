@@ -4,8 +4,9 @@
  * Mora aqui, e não na tela, pelo mesmo motivo que o texto do FAQ mora em
  * `src/lib/perguntas.ts`: **sai em dois lugares**. Cada rota escrevia o próprio
  * título duas vezes — uma no `metadata` do seu `layout.tsx` e outra no `<h1>`
- * da página — e nada ligava as duas. É o mesmo defeito que criou o
- * `TITULO_DA_HOME`, multiplicado por sete.
+ * da página — e nada ligava as duas. É o mesmo defeito que criou o título do
+ * hero da home (hoje `hero`, em `home.ts`; era `TITULO_DA_HOME`, em
+ * `src/lib/constants.ts`, até a #151), multiplicado por sete.
  *
  * ## O que entra aqui, e o que não entra
  *
