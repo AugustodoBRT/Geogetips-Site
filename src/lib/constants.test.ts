@@ -7,7 +7,6 @@ import {
   abasRecentes,
   ordemDaAba,
   reaisParaUnidades,
-  rotuloDaAba,
   classificarAba,
 } from "./constants";
 
@@ -88,11 +87,8 @@ describe("abaValida", () => {
 });
 
 describe("rótulos de aba", () => {
-  it("chama a visão agregada de Geral", () => {
-    expect(rotuloDaAba(ABA_TODOS)).toBe("Geral");
-    expect(rotuloDaAba("Setembro26")).toBe("Setembro26");
-  });
-
+  // O "Geral" do agregado saiu daqui na #151: é texto de tela, e a trava dele
+  // está em `src/texto/forma.test.ts`, junto da do homógrafo.
   it("classifica a aba, sem escrever palavra nenhuma", () => {
     // Era `trechoDaAba`, e devolvia `{ prefixo: "de", nome: "todos os meses" }`.
     // As duas palavras foram para `src/texto/forma.ts` na #151, e as frases

@@ -144,8 +144,3 @@ export type Aba = { tipo: "todas" } | { tipo: "mes"; nome: string };
 export function classificarAba(nome: string): Aba {
   return nome === ABA_TODOS ? { tipo: "todas" } : { tipo: "mes", nome };
 }
-
-/** Rótulo curto, para títulos entre parênteses: "Geral" ou "Agosto26". */
-export function rotuloDaAba(nome: string): string {
-  return nome === ABA_TODOS ? "Geral" : nome;
-}

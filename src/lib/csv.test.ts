@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { apostasParaCsv, celula, nomeDoArquivo, numero } from "./csv";
 import type { BetItem } from "./types";
@@ -114,5 +115,28 @@ describe("nomeDoArquivo", () => {
     expect(nomeDoArquivo("Setembro26", "TODAS", "", "2026-09-03")).toBe(
       "geogetips-setembro26-ate-2026-09-03.csv"
     );
+  });
+
+  it("a fatia da aba é slug, e não o rótulo da tela", () => {
+    // Até a #151 isto saía de `rotuloDaAba(aba).toLowerCase()`, em
+    // `constants.ts` — o nome do arquivo seguia o texto que a tela escreve.
+    // Agora `csv.ts` tem fatia própria, e o rótulo pode ser traduzido sem
+    // pôr espaço, acento ou maiúscula num nome de arquivo.
+    const codigo = readFileSync("src/lib/csv.ts", "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/^[ \t]*\/\/.*$/gm, "");
+    expect(codigo).not.toContain("rotuloDaAba");
+    expect(codigo).not.toMatch(/from ["']@\/texto/);
+  });
+
+  it("todo nome que ele monta passa pelo peneirador do e2e", () => {
+    // `e2e/csv.spec.ts` exige `/^geogetips-[a-z0-9]+-green\.csv$/`: um token
+    // só, sem acento, sem espaço e sem maiúscula. É o que a fatia slug
+    // garante, e o que um rótulo traduzido não garantiria.
+    for (const aba of ["TODOS", "Setembro26", "Agosto26"]) {
+      expect(nomeDoArquivo(aba, "GREEN", "", "")).toMatch(
+        /^geogetips-[a-z0-9]+-green\.csv$/
+      );
+    }
   });
 });

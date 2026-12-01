@@ -44,7 +44,9 @@ describe("texto dos controles", () => {
   it("o seletor de mês tem a opção do agregado e o botão de recarregar", () => {
     expect(T.aba.rotulo).toBe("Selecionar mês");
     // "Todos os Meses (Geral)" aqui, e "Geral" em `rotuloDaAba`, de
-    // `src/lib/constants.ts`: duas palavras para a mesma aba, de propósito.
+    // `src/texto/forma.ts`: duas palavras para a mesma aba, de propósito. As
+    // duas se traduzem; o `ADM_GERAL` de `lib/padroes.ts`, que é a mesma
+    // palavra, não.
     expect(T.aba.todas).toBe("Todos os Meses (Geral)");
     expect(T.aba.recarregar).toBe("Recarregar dados");
   });

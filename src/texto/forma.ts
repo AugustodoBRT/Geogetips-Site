@@ -262,3 +262,35 @@ export function periodoDaAba(aba: Aba): Periodo {
     ? { prefixo: "de", nome: "todos os meses" }
     : { prefixo: "de", nome: aba.nome };
 }
+
+/**
+ * O rótulo curto da aba, para título entre parênteses: "Geral" ou "Agosto26".
+ *
+ * Era `rotuloDaAba`, em `lib/constants.ts`, e veio para cá na #151 — a última
+ * palavra de tela que aquele arquivo guardava.
+ *
+ * ## "Geral" é homógrafo de uma sentinela, e os dois não podem encostar
+ *
+ * `ADM_GERAL`, em `lib/padroes.ts`, também vale "Geral": é o adm que a planilha
+ * não informou, e `/apostas` **compara** contra ele para esconder o selo.
+ * Mesma palavra, papéis sem relação nenhuma.
+ *
+ * Esta aqui se traduz; aquela não. Unificar as duas por parecerem iguais faz o
+ * selo do adm aparecer sempre, sem erro — é o pior defeito pequeno que a #151
+ * mapeou. Por isso este arquivo não importa nada de `padroes.ts`, e há teste
+ * que confere isso.
+ *
+ * ## E não é mais o nome do arquivo baixado
+ *
+ * Até a #151, `csv.ts` fazia `rotuloDaAba(aba).toLowerCase()` e emendava o
+ * resultado no nome do CSV. Um rótulo de tela decidia nome de arquivo: bastava
+ * traduzir para "Resumo Geral" ou "Résumé" para o nome sair com espaço ou
+ * acento, e o e2e peneira com `/^geogetips-[a-z0-9]+-green\.csv$/`.
+ *
+ * Agora o arquivo tem fatia própria, em `csv.ts`, que é slug e não rótulo. As
+ * duas coincidem hoje, em minúscula, e podem divergir amanhã sem quebrar nada:
+ * o arquivo baixado é aberto pelo Excel de quem baixou, não pela página.
+ */
+export function rotuloDaAba(aba: Aba): string {
+  return aba.tipo === "todas" ? "Geral" : aba.nome;
+}
