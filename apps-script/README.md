@@ -56,6 +56,36 @@ Por isso o manifesto pede só `spreadsheets.readonly`. Uma escrita escrita por
 engano não teria permissão de acontecer. Quem edita, edita na planilha, e o
 controle disso continua sendo o compartilhamento do Google.
 
+**A leitura usa o serviço avançado `Sheets`, e não o `SpreadsheetApp`.** O
+`SpreadsheetApp` exige o escopo completo de planilhas — leitura *e* escrita —
+mesmo para só ler:
+
+```
+Specified permissions are not sufficient to call SpreadsheetApp.openById.
+Required permissions: https://www.googleapis.com/auth/spreadsheets
+```
+
+Trocar o escopo para calar esse erro desfaria a garantia acima. O serviço
+avançado respeita o `readonly`, então ele é a forma de ler aqui. Se alguém
+voltar a escrever `SpreadsheetApp` neste projeto, o painel para de funcionar —
+e é melhor assim do que ganhar permissão de escrita sem perceber.
+
+## Armadilhas do template
+
+Duas coisas que **não** podem aparecer em `pagina.html`, nem dentro de
+comentário de JavaScript:
+
+- **Ponto e vírgula dentro de um scriptlet.** `<?!= include('estilo'); ?>`
+  vira `output.append(include('estilo');)` e não compila. Sem o `;`, funciona.
+- **Os delimitadores de scriptlet escritos em texto.** O motor de template não
+  lê comentário de JavaScript: ele vê os símbolos e tenta compilar o que
+  estiver entre eles.
+
+As duas já derrubaram a página, cada uma num comentário que avisava de um
+perigo diferente. O erro aparece como `SyntaxError: Unexpected token`
+apontando para a linha do `.evaluate()` no `Painel.gs` — que é onde o template
+é compilado, e não onde está o defeito.
+
 ## Como publicar
 
 Uma vez, na máquina de quem publica:
