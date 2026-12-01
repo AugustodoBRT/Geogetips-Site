@@ -48,3 +48,9 @@ credenciais*.json
 
 # Cobertura
 /coverage/
+
+# Apps Script: o .clasp.json guarda o scriptId do projeto de QUEM publicou,
+# que é endereço de uma conta e não configuração do repositório. O código do
+# painel está versionado em apps-script/ — ver apps-script/README.md.
+/.clasp.json
+/.clasprc.json

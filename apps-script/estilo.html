@@ -1,0 +1,211 @@
+<!-- ARQUIVO GERADO — não edite aqui.
+
+Sai de src/app/globals.css via scripts/gerar-apps-script.mjs.
+Rode `npm run gerar:contas` depois de mudar a origem. Editar este arquivo
+faz o painel divergir do site, que é exatamente o que ele existe para
+impedir.
+ -->
+<style>
+:root {
+  --bg: #f6f4f8;
+  --bg-card: #ffffff;
+  --bg-tinted: #ece9f1;
+  --bg-alt: #efebf4;
+  --bg-soft: #fcfbfd;
+  --bg-shimmer: #f3f0f7;
+
+  /* Preto da marca, para as faixas escuras. Mais escuro e mais violeta que
+     --text, que é cor de tinta e não de superfície. */
+  --marca: #0a0714;
+
+  --border: rgba(0, 0, 0, 0.07);
+  --border-strong: rgba(0, 0, 0, 0.12);
+
+  --text: #16131f;
+  --text-2: #5d5670;
+  /* #736C82 dava 4,26:1 sobre --bg-alt (o rodapé) e 4,17 sobre --bg-tinted.
+     Este passa nas duas (4,70 e 4,60) e continua distinto de --text-2. */
+  --text-3: #6c667a;
+
+  --accent: #6b3fe4;
+  --accent-hover: #5a2fd0;
+
+  --green: #0e7a50;
+  --red: #c41e3a;
+  --amber: #8a6408;
+
+  /*
+   * Tons suaves, derivados das cores acima em vez de repetir os canais.
+   *
+   * O Tailwind 3 não aplica opacidade a CSS variable: `bg-[var(--green)]/10`
+   * nunca foi gerada, e foi assim que todos os fundos tingidos do site
+   * sumiram — selos de resultado, quadrados dos ícones, avisos, a própria
+   * barra de navegação. Estes tokens substituem aquela sintaxe.
+   *
+   * 6% e não 10%: é o máximo em que o texto verde e o âmbar dos selos ainda
+   * passam de 4,5:1 sobre a própria tinta (4,53 e 4,55). A 10% caíam para 4,29.
+   */
+  --forca-tinta: 6%;
+  --forca-contorno: 15%;
+  --accent-soft: color-mix(in srgb, var(--accent) var(--forca-tinta), transparent);
+  --green-soft: color-mix(in srgb, var(--green) var(--forca-tinta), transparent);
+  --red-soft: color-mix(in srgb, var(--red) var(--forca-tinta), transparent);
+  --amber-soft: color-mix(in srgb, var(--amber) var(--forca-tinta), transparent);
+  --text-soft: color-mix(in srgb, var(--text) 5%, transparent);
+  --text-2-soft: color-mix(in srgb, var(--text-2) 10%, transparent);
+
+  /* Tinta das bordas, divisórias e hovers, em canais: o Tailwind aplica a
+     opacidade por cima (`border-tinta/[0.07]`). Preto no claro, branco no
+     escuro — a mesma sombra de linha nos dois. */
+  --tinta-rgb: 0 0 0;
+
+  /* Texto sobre preenchimento de cor (botão accent, aviso vermelho). No
+     escuro o accent clareia para passar de 4,5:1 como texto, e branco sobre
+     ele cairia para 2,9:1; o texto do botão escurece no lugar. */
+  --sobre-cor: #ffffff;
+
+  /* A faixa da marca é escura nos dois temas. Texto dela não pode sair do
+     --bg, que no escuro também é escuro. */
+  --sobre-marca: #f6f4f8;
+  --marca-borda: transparent;
+
+  /* Superfície do item escolhido (aba do menu, opção marcada). No claro é o
+     branco sobre o cinza do trilho; no escuro precisa clarear, ou o item
+     escolhido afundaria em vez de saltar. */
+  --pilula: #ffffff;
+
+  /* O que flutua por cima do resto: diálogo e lista suspensa. No escuro a
+     sombra não aparece, e é o fundo um pouco mais claro que separa a lista do
+     card de baixo. */
+  --bg-elevado: #ffffff;
+
+  --selecao: color-mix(in srgb, var(--accent) 16%, transparent);
+
+  color-scheme: light;
+}
+:root[data-tema="escuro"] {
+  --bg: #0e0c14;
+  --bg-card: #17141f;
+  --bg-tinted: #221e2c;
+  --bg-alt: #121019;
+  --bg-soft: #1c1926;
+  --bg-shimmer: #2a2536;
+
+  --marca: #07050d;
+  --marca-borda: rgba(255, 255, 255, 0.08);
+
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+
+  --text: #eeebf5;
+  --text-2: #b3acc4;
+  --text-3: #9891a9;
+
+  --accent: #9b7cf6;
+  --accent-hover: #ad92f8;
+
+  --green: #3fcf8e;
+  --red: #ff6b7f;
+  --amber: #e6b54a;
+
+  /* A 6% a tinta some sobre fundo escuro; a 14% o selo ainda passa de
+     4,5:1 (o accent, o mais apertado, fica em 4,71). */
+  --forca-tinta: 14%;
+  --forca-contorno: 28%;
+  --text-soft: color-mix(in srgb, var(--text) 8%, transparent);
+  --text-2-soft: color-mix(in srgb, var(--text-2) 14%, transparent);
+
+  --tinta-rgb: 255 255 255;
+  --sobre-cor: #120d22;
+  --pilula: #2a2536;
+  --bg-elevado: #1f1b29;
+  --selecao: color-mix(in srgb, var(--accent) 32%, transparent);
+
+  color-scheme: dark;
+}
+
+/* Daqui para baixo é do painel, não do site: o site monta isto com Tailwind,
+   que não existe aqui. Os VALORES todos vêm dos tokens acima. */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  padding: 24px 20px 64px;
+}
+
+.faixa { max-width: 1120px; margin: 0 auto; }
+
+h1 {
+  font-family: "DM Serif Display", Georgia, serif;
+  font-weight: 400;
+  font-size: 2rem;
+  letter-spacing: -0.01em;
+}
+
+.sub { color: var(--text-2); font-size: 0.9rem; margin-top: 2px; }
+
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.cartao {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+.rotulo {
+  color: var(--text-3);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.valor {
+  font-family: "JetBrains Mono", "SF Mono", monospace;
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin-top: 6px;
+  letter-spacing: -0.02em;
+}
+
+.verde { color: var(--green); }
+.vermelho { color: var(--red); }
+
+.grafico {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-top: 12px;
+}
+
+.rodape {
+  margin-top: 28px;
+  color: var(--text-3);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.rodape a { color: var(--accent); }
+
+.erro {
+  background: var(--red-soft);
+  border: 1px solid var(--red);
+  border-radius: 12px;
+  padding: 16px 18px;
+  color: var(--red);
+}
+</style>

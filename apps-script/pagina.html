@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top" />
+    <meta charset="utf-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <?!= include('estilo'); ?>
+    <script>
+      // Tema antes da primeira pintura, como o site faz no <head> (lib/tema.ts).
+      // Aqui dentro só vale o <html> do iframe do Apps Script: o wrapper de
+      // fora é do Google e continua claro. É um dos pontos a medir quando a
+      // primeira versão subir.
+      (function () {
+        var d = document.documentElement;
+        var e = null;
+        try {
+          e = localStorage.getItem("geogetips-tema");
+        } catch (_) {}
+        d.dataset.tema =
+          e === "claro" || e === "escuro"
+            ? e
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "escuro"
+              : "claro";
+      })();
+    </script>
+  </head>
+
+  <body>
+    <div class="faixa">
+      <? if (dados.erro) { ?>
+      <h1>GeogeTips</h1>
+      <p class="erro" style="margin-top: 20px">
+        Não foi possível ler a planilha: <?= dados.erro ?>
+      </p>
+      <? } else { ?>
+      <h1>Resultados do GeogeTips</h1>
+      <p class="sub"><?= dados.aba ?> · canal gratuito</p>
+
+      <div class="cartoes">
+        <div class="cartao">
+          <div class="rotulo">Lucro</div>
+          <div class="valor" data-moeda="<?= dados.lucro ?>"></div>
+        </div>
+        <div class="cartao">
+          <div class="rotulo">ROI</div>
+          <div class="valor" data-pct="<?= dados.roi ?>"></div>
+        </div>
+        <div class="cartao">
+          <div class="rotulo">Apostas</div>
+          <div class="valor"><?= dados.apostas ?></div>
+        </div>
+        <div class="cartao">
+          <div class="rotulo">Taxa de acerto</div>
+          <div class="valor" data-pct-neutro="<?= dados.taxaAcerto ?>"></div>
+        </div>
+        <div class="cartao">
+          <div class="rotulo">Pendentes</div>
+          <div class="valor"><?= dados.pendentes ?></div>
+        </div>
+      </div>
+
+      <div class="grafico">
+        <div class="rotulo">Evolução da banca</div>
+        <div id="curva"></div>
+      </div>
+
+      <p class="rodape">
+        Os números saem da
+        <a
+          href="https://docs.google.com/spreadsheets/d/1wIUWUDb4EjV2BfXZgIpYqOwxtjUEpkS46glw0nwdFEc/edit?usp=sharing"
+          target="_blank"
+          rel="noopener"
+          >planilha pública do grupo</a
+        >, em modo somente leitura.
+      </p>
+
+      <script>
+        window.CURVA = <?= JSON.stringify(dados.curva) ?>;
+      </script>
+      <?!= include('cliente'); ?>
+      <? } ?>
+    </div>
+  </body>
+</html>

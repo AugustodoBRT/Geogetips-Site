@@ -1,0 +1,124 @@
+<script>
+  /**
+   * Formatação e a curva da banca, no navegador.
+   *
+   * Nada de conta aqui: os valores chegam prontos do Painel.gs, que os pegou
+   * do Contas.gs. Este arquivo só decide como eles aparecem.
+   */
+  (function () {
+    // Mesmo locale do site (LOCALE_DOS_NUMEROS, em src/lib/format.ts). Quando
+    // o site virar para inglês, este é um dos pontos que acompanha.
+    var LOCALE = "pt-BR";
+
+    var moeda = new Intl.NumberFormat(LOCALE, {
+      style: "currency",
+      currency: "BRL",
+      signDisplay: "always",
+    });
+
+    function cor(elemento, valor) {
+      elemento.classList.add(valor >= 0 ? "verde" : "vermelho");
+    }
+
+    document.querySelectorAll("[data-moeda]").forEach(function (el) {
+      var v = parseFloat(el.dataset.moeda);
+      el.textContent = moeda.format(v);
+      cor(el, v);
+    });
+
+    document.querySelectorAll("[data-pct]").forEach(function (el) {
+      var v = parseFloat(el.dataset.pct);
+      el.textContent = (v >= 0 ? "+" : "") + v.toFixed(2).replace(".", ",") + "%";
+      cor(el, v);
+    });
+
+    // Taxa de acerto não ganha cor: 48% não é "ruim" nem "bom" sem a odd ao
+    // lado, e pintar de vermelho sugere uma leitura que o número não sustenta.
+    document.querySelectorAll("[data-pct-neutro]").forEach(function (el) {
+      el.textContent = parseFloat(el.dataset.pctNeutro).toFixed(1).replace(".", ",") + "%";
+    });
+
+    /* ------------------------------------------------------------- curva */
+
+    var pontos = window.CURVA || [];
+    var alvo = document.getElementById("curva");
+    if (!alvo || pontos.length < 2) return;
+
+    var L = 900;
+    var A = 220;
+    var MARGEM = 8;
+
+    var valores = pontos.map(function (p) {
+      return p.lucro;
+    });
+    var teto = Math.max.apply(null, valores.concat([0]));
+    var piso = Math.min.apply(null, valores.concat([0]));
+    var amplitude = teto - piso || 1;
+
+    function x(i) {
+      return (i / (pontos.length - 1)) * L;
+    }
+    function y(v) {
+      return MARGEM + (1 - (v - piso) / amplitude) * (A - MARGEM * 2);
+    }
+
+    var zero = y(0);
+    var linha = pontos
+      .map(function (p, i) {
+        return (i === 0 ? "M" : "L") + x(i).toFixed(1) + " " + y(p.lucro).toFixed(1);
+      })
+      .join(" ");
+
+    // Verde acima do zero e vermelha abaixo, como no gráfico do site. O truque
+    // é um recorte por metade: a mesma área é pintada duas vezes, cada uma
+    // limitada ao seu lado da linha do zero.
+    var area = linha + " L" + L + " " + zero + " L0 " + zero + " Z";
+
+    alvo.innerHTML =
+      '<svg viewBox="0 0 ' +
+      L +
+      " " +
+      A +
+      '" preserveAspectRatio="none" style="width:100%;height:' +
+      A +
+      'px;display:block;margin-top:10px">' +
+      '<defs><clipPath id="acima"><rect x="0" y="0" width="' +
+      L +
+      '" height="' +
+      zero.toFixed(1) +
+      '"/></clipPath>' +
+      '<clipPath id="abaixo"><rect x="0" y="' +
+      zero.toFixed(1) +
+      '" width="' +
+      L +
+      '" height="' +
+      (A - zero).toFixed(1) +
+      '"/></clipPath></defs>' +
+      '<line x1="0" y1="' +
+      zero.toFixed(1) +
+      '" x2="' +
+      L +
+      '" y2="' +
+      zero.toFixed(1) +
+      '" stroke="var(--border-strong)" stroke-width="1"/>' +
+      '<path d="' +
+      area +
+      '" fill="var(--green)" opacity="0.12" clip-path="url(#acima)"/>' +
+      '<path d="' +
+      area +
+      '" fill="var(--red)" opacity="0.12" clip-path="url(#abaixo)"/>' +
+      '<path d="' +
+      linha +
+      '" fill="none" stroke="var(--green)" stroke-width="2" vector-effect="non-scaling-stroke" clip-path="url(#acima)"/>' +
+      '<path d="' +
+      linha +
+      '" fill="none" stroke="var(--red)" stroke-width="2" vector-effect="non-scaling-stroke" clip-path="url(#abaixo)"/>' +
+      "</svg>" +
+      '<div class="sub" style="display:flex;justify-content:space-between;margin-top:6px">' +
+      "<span>" +
+      pontos[0].data +
+      "</span><span>" +
+      pontos[pontos.length - 1].data +
+      "</span></div>";
+  })();
+</script>
