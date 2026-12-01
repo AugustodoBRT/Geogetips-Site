@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top" />
+    <meta charset="utf-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <?!= include('estilo'); ?>
+    <script>
+      // Tema antes da primeira pintura, como o site faz no <head> (lib/tema.ts).
+      // Aqui dentro só vale o <html> do iframe do Apps Script: o wrapper de
+      // fora é do Google e continua claro. É um dos pontos a medir quando a
+      // primeira versão subir.
+      (function () {
+        var d = document.documentElement;
+        var e = null;
+        try {
+          e = localStorage.getItem("geogetips-tema");
+        } catch (_) {}
+        d.dataset.tema =
+          e === "claro" || e === "escuro"
+            ? e
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "escuro"
+              : "claro";
+      })();
+    </script>
+  </head>
+
+  <body>
+    <div class="faixa">
+      <? if (dados.erro) { ?>
+      <h1>GeogeTips</h1>
+      <p class="erro" style="margin-top: 20px">
+        Não foi possível ler a planilha: <?= dados.erro ?>
+      </p>
+      <? } else { ?>
+      <h1>Resultados do GeogeTips</h1>
+      <p class="sub">Canal gratuito · <span id="resumo-recorte"></span></p>
+
+      <div class="controles">
+        <div class="trilho">
+          <span class="titulo-filtro">Mês</span>
+          <div class="trilho-meses" id="meses" role="group" aria-label="Mês"></div>
+        </div>
+        <div class="trilho trilho-filtro" id="filtros"></div>
+      </div>
+
+      <!-- Tudo daqui para baixo é pintado pelo cliente.html, porque muda a
+           cada filtro. O servidor manda as apostas; quem soma é o navegador,
+           com o mesmo Contas de src/lib. -->
+      <div class="cartoes" id="cartoes"></div>
+
+      <div class="grafico">
+        <div class="rotulo">Evolução da banca</div>
+        <div id="curva"></div>
+      </div>
+
+      <div class="cartao feed" id="feed"></div>
+
+      <p class="rodape">
+        Os números saem da
+        <a
+          href="https://docs.google.com/spreadsheets/d/1wIUWUDb4EjV2BfXZgIpYqOwxtjUEpkS46glw0nwdFEc/edit?usp=sharing"
+          target="_blank"
+          rel="noopener"
+          >planilha pública do grupo</a
+        >, em modo somente leitura.
+      </p>
+
+      <script>
+        // `dadosJson` já sai escapado de jsonParaScript (ver Painel.gs): o
+        // texto vem da planilha, e uma etiqueta de fechamento de script solta
+        // no meio de uma tip fecharia este bloco e devolveria o resto ao
+        // parser como HTML. (Escrever essa etiqueta aqui, mesmo dentro de um
+        // comentário, fecha o bloco do mesmo jeito — o parser de HTML não lê
+        // comentário de JavaScript. Foi o que aconteceu na primeira versão.)
+        //
+        // Por isso `<?!= ?>` aqui — `<?= ?>` escaparia as aspas do JSON e
+        // quebraria o parse antes de a página abrir.
+        window.DADOS = <?!= dadosJson ?>;
+      </script>
+      <?!= include('contas-cliente'); ?>
+      <?!= include('cliente'); ?>
+      <? } ?>
+    </div>
+  </body>
+</html>

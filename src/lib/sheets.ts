@@ -1,14 +1,7 @@
 import path from "node:path";
 import fs from "node:fs";
-import type { BetItem, BetResult } from "./types";
-import {
-  abaDoMesAtual,
-  abasRecentes,
-  ABA_TODOS,
-  ordemDaAba,
-  reaisParaUnidades,
-} from "./constants";
-import { inicioDeHoje, parseDateTimestamp } from "./date";
+import type { BetItem } from "./types";
+import { abaDoMesAtual, abasRecentes, ABA_TODOS, ordemDaAba } from "./constants";
 import { computeStatsFromBets } from "./stats";
 import {
   lerAbaPublica,
@@ -16,9 +9,22 @@ import {
   type MotivoDeFalha,
 } from "./planilhaPublica";
 import { GRUPO_PADRAO, GRUPOS, type Grupo, type IdGrupo } from "./grupos";
-import { SEM_DATA, ESPORTE_PADRAO, ADM_GERAL, SEM_CASA } from "./padroes";
+import { linhasParaBets, ordenarApostas } from "./linhas";
 
 export { computeStatsFromBets };
+
+/**
+ * Parsing e ordenacao moram em linhas.ts, que nao carrega googleapis nem
+ * node:fs — o painel-ponte do Apps Script compila aquele arquivo. Seguem
+ * reexportados aqui porque meio projeto (e o teste) os importa deste caminho.
+ */
+export {
+  parseCurrency,
+  parseOdd,
+  parseResultado,
+  linhasParaBets,
+  ordenarApostas,
+} from "./linhas";
 
 // A planilha do grupo é pública; o ID não é segredo e vai como padrão para
 // que o site funcione sem nenhuma configuração.
@@ -114,46 +120,6 @@ async function getSheetsClient() {
   return google.sheets({ version: "v4", auth: await buildAuth() });
 }
 
-export function parseCurrency(str: string): number {
-  if (!str) return 0;
-  // "-R$ 50,00", "R$ 150,00", "-R$160,00", "R$11.771,29"
-  const cleaned = str
-    .replace(/R\$/g, "")
-    .replace(/\s+/g, "")
-    .replace(/\./g, "")
-    .replace(",", ".");
-  const num = parseFloat(cleaned);
-  return Number.isNaN(num) ? 0 : num;
-}
-
-export function parseOdd(str: string): number {
-  if (!str) return 1.0;
-  const num = parseFloat(str.replace(",", ".").trim());
-  return Number.isNaN(num) ? 1.0 : num;
-}
-
-export function parseResultado(raw: string): BetResult {
-  const r = raw.toUpperCase();
-  // VOID antes de tudo: "ANULADA" e "REEMBOLSADA" não podem cair em GREEN/RED
-  if (
-    r.includes("VOID") ||
-    r.includes("ANULAD") ||
-    r.includes("CANCELAD") ||
-    r.includes("REEMBOLS") ||
-    r.includes("DEVOLVID")
-  ) {
-    return "VOID";
-  }
-  // "HALF LOST" contém LOST e cairia em RED por acidente. Perda/ganho parcial
-  // fica na categoria do sinal, e o lucro real vem da coluna LUCRO da planilha.
-  if (r.includes("HALF")) {
-    return r.includes("WON") || r.includes("WIN") ? "GREEN" : "RED";
-  }
-  if (r.includes("GREEN") || r.includes("WIN") || r.includes("GANHA")) return "GREEN";
-  if (r.includes("RED") || r.includes("LOSS") || r.includes("PERDIDA")) return "RED";
-  return "PENDENTE";
-}
-
 // Cache em memória. Em serverless cada instância tem o seu; a rota de API
 // complementa com revalidate para o cache compartilhado do Next.
 // As duas chaves levam a planilha: cada grupo tem a sua, e o cache de uma não
@@ -173,102 +139,6 @@ const TTL_MES_PASSADO = 5 * 60 * 1000;
  * com o Google por cinco.
  */
 const TTL_LISTA_DE_ABAS = 5 * 60 * 1000;
-
-/**
- * Transforma as linhas B..L em apostas. Igual para API e leitura pública.
- *
- * Exportada — junto dos quatro parsers acima — para o teste alcançar. São as
- * funções onde um engano vira número errado no ar sem quebrar nada, que é
- * exatamente o tipo de defeito que só teste pega.
- */
-export function linhasParaBets(tab: string, rows: string[][]): BetItem[] {
-  const bets: BetItem[] = [];
-
-  rows.forEach((row, index) => {
-    const dataStr = (row[0] || "").trim();
-    const partida = (row[3] || "").trim();
-    if (!dataStr && !partida) return;
-
-    const odd = parseOdd((row[7] || "").trim());
-    const valor = parseCurrency((row[6] || "").trim());
-    const resultado = parseResultado((row[8] || "PENDENTE").trim());
-    const lucroRaw = (row[9] || "").trim();
-
-    let lucro = 0;
-    if (resultado === "VOID") {
-      lucro = 0;
-    } else if (lucroRaw) {
-      lucro = parseCurrency(lucroRaw);
-    } else if (resultado === "GREEN") {
-      lucro = valor * (odd - 1);
-    } else if (resultado === "RED") {
-      lucro = -valor;
-    }
-
-    bets.push({
-      id: (row[10] || "").trim() || `${tab}-${index + 4}`,
-      data: dataStr || SEM_DATA,
-      esporte: (row[1] || "").trim() || ESPORTE_PADRAO,
-      tipster: (row[2] || "").trim() || ADM_GERAL,
-      partida: partida || "Aposta Registrada",
-      tip: (row[4] || "").trim() || "Aposta",
-      casa: (row[5] || "").trim() || SEM_CASA,
-      // Três casas: a planilha tem odds como 2,625, e duas as mostravam
-      // "2,63" no feed, no detalhe e no CSV. A tela escreve a terceira só
-      // quando ela existe (`formatarOddExata`).
-      odd: parseFloat(odd.toFixed(3)),
-      valor: parseFloat(valor.toFixed(2)),
-      unidades: reaisParaUnidades(valor),
-      resultado,
-      lucro: parseFloat(lucro.toFixed(2)),
-    });
-  });
-
-  return ordenarApostas(bets);
-}
-
-/**
- * Ordem do feed: mais recente primeiro, com as de longo prazo no fim.
- *
- * Duas regras, nesta ordem.
- *
- * **Aposta de longo prazo pendente vai para o fim.** Campeão de campeonato,
- * artilheiro e rebaixamento são lançados com a data do evento, meses à frente.
- * Ordenando só por data decrescente, elas ficavam acima das apostas de hoje —
- * e a primeira linha do feed, que qualquer um lê como "a mais recente", era uma
- * aposta que só resolve no ano que vem. Entre elas, a que resolve antes vem
- * primeiro. Quando o resultado sai, a aposta deixa de ser pendente e volta ao
- * lugar cronológico dela.
- *
- * **O resto é do mais recente para o mais antigo, com desempate dentro do
- * mesmo dia.** Ordenar só pela data preservava a ordem da planilha, que é
- * crescente: "Últimas Apostas Registradas" mostrava as PRIMEIRAS do dia. A
- * posição na planilha desempata.
- *
- * Nada aqui muda número: a aposta de longo prazo continua contando no ROI, no
- * investido e nos pendentes exatamente como contava. Isto é ordenação.
- */
-export function ordenarApostas(bets: BetItem[], ref: Date = new Date()): BetItem[] {
-  const hoje = inicioDeHoje(ref);
-
-  return bets
-    .map((bet, posicao) => {
-      const ts = parseDateTimestamp(bet.data);
-      return {
-        bet,
-        posicao,
-        ts,
-        longoPrazo: bet.resultado === "PENDENTE" && ts > hoje,
-      };
-    })
-    .sort((a, b) => {
-      if (a.longoPrazo !== b.longoPrazo) return a.longoPrazo ? 1 : -1;
-      // Entre as de longo prazo, a que resolve antes vem primeiro.
-      if (a.longoPrazo) return a.ts - b.ts || a.posicao - b.posicao;
-      return b.ts - a.ts || b.posicao - a.posicao;
-    })
-    .map((x) => x.bet);
-}
 
 /**
  * Abas via leitura pública. Como o gviz não erra em aba inexistente, cada
