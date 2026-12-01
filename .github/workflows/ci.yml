@@ -58,6 +58,13 @@ jobs:
       - name: Paleta
         run: npm run checar:cores
 
+      # Dois erros de scriptlet derrubam a página do painel-ponte sem aparecer
+      # em lint, tipo ou teste: ponto e vírgula dentro de `<?= ?>`, e os
+      # delimitadores escritos dentro de um comentário de JavaScript (o motor
+      # de template não lê comentário). Os dois já aconteceram.
+      - name: Template do painel-ponte
+        run: npm run checar:template
+
       # As regras de número: ROI com pendentes e anuladas dentro, taxa de
       # acerto com elas fora, VOID, fuso de São Paulo, ordem do feed. A
       # cobertura tem limite mínimo configurado no vitest.config.mts e falha

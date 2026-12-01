@@ -14,6 +14,11 @@
  * manifesto pede só `spreadsheets.readonly`: mesmo uma escrita escrita por
  * engano não teria permissão de acontecer.
  *
+ * E é por isso que a leitura usa o serviço avançado `Sheets`, e não o
+ * `SpreadsheetApp`: este último **exige** o escopo completo de planilhas,
+ * leitura e escrita, mesmo para só ler. Com ele, a garantia acima deixaria
+ * de existir e voltaria a depender de disciplina.
+ *
  * **Nada recalcula.** ROI inclui anuladas e pendentes no investido, taxa de
  * acerto só olha finalizadas, VOID zera o lucro. Essas regras vivem em
  * src/lib/stats.ts e chegam aqui compiladas. Se você está prestes a escrever
@@ -113,11 +118,11 @@ function jsonParaScript(valor) {
  * precisar de lista negra.
  */
 function mesesDisponiveis() {
-  var abas = SpreadsheetApp.openById(PLANILHA_ID).getSheets();
   var meses = [];
 
+  var abas = nomesDasAbas();
   for (var i = 0; i < abas.length; i++) {
-    var nome = abas[i].getName();
+    var nome = abas[i];
     var ordem = Contas.ordemDaAba(nome);
     if (ordem > 0) meses.push({ nome: nome, ordem: ordem });
   }
@@ -184,28 +189,45 @@ function dadosDoPainel(pedido) {
  * entrada paga de graça para quem souber chamá-la.
  */
 function apostasDaAba(aba) {
-  var planilha = SpreadsheetApp.openById(PLANILHA_ID);
-
-  var existe = false;
-  var abas = planilha.getSheets();
-  for (var i = 0; i < abas.length; i++) {
-    if (abas[i].getName() === aba) existe = true;
-  }
-  if (!existe) throw new Error("Mês inexistente.");
+  if (nomesDasAbas().indexOf(aba) === -1) throw new Error("Mês inexistente.");
 
   var chave = "mes-v2-" + aba;
   var guardado = lerDoCache(chave);
   if (guardado) return JSON.parse(guardado);
 
-  // getDisplayValues, e não getValues: devolve o texto como está na tela
+  // FORMATTED_VALUE, e não UNFORMATTED: devolve o texto como está na tela
   // ("R$ 100,00", "03/09/2026", "GREEN"), que é exatamente o que o site
-  // recebe do CSV. getValues devolveria Date e Number, e aí o parsing do
+  // recebe do CSV. Sem formatação viriam número e data crus, e o parsing do
   // linhasParaBets receberia um tipo que ele não espera.
-  var linhas = planilha.getSheetByName(aba).getRange(FAIXA).getDisplayValues();
-  var apostas = Contas.linhasParaBets(aba, linhas);
+  //
+  // O nome da aba vai entre apóstrofos porque a notação A1 exige isso para
+  // nome com espaço; sem eles, uma aba "Setembro 26" quebraria o intervalo.
+  var resposta = Sheets.Spreadsheets.Values.get(PLANILHA_ID, "'" + aba + "'!" + FAIXA, {
+    valueRenderOption: "FORMATTED_VALUE",
+  });
+
+  // A API corta as células vazias do fim de cada linha, então as linhas vêm
+  // de tamanhos diferentes. O `linhasParaBets` lê com `row[i] || ""`, então
+  // coluna ausente vira vazio em vez de quebrar.
+  var apostas = Contas.linhasParaBets(aba, resposta.values || []);
 
   guardarNoCache(chave, JSON.stringify(apostas));
   return apostas;
+}
+
+/**
+ * Os nomes das abas da planilha.
+ *
+ * Pede só `sheets.properties.title` porque o resto da resposta é enorme —
+ * uma planilha com seis meses de apostas traz metadados de toda célula
+ * formatada se ninguém recortar os campos.
+ */
+function nomesDasAbas() {
+  var meta = Sheets.Spreadsheets.get(PLANILHA_ID, { fields: "sheets.properties.title" });
+  var abas = meta.sheets || [];
+  var nomes = [];
+  for (var i = 0; i < abas.length; i++) nomes.push(abas[i].properties.title);
+  return nomes;
 }
 
 /** Texto fatiado em pedaços que cabem numa chave, mais a contagem. */

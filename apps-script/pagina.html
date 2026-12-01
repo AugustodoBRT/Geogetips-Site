@@ -9,7 +9,7 @@
       href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
       rel="stylesheet"
     />
-    <?!= include('estilo'); ?>
+    <?!= include('estilo') ?>
     <script>
       // Tema antes da primeira pintura, como o site faz no <head> (lib/tema.ts).
       // Aqui dentro só vale o <html> do iframe do Apps Script: o wrapper de
@@ -76,16 +76,21 @@
         // `dadosJson` já sai escapado de jsonParaScript (ver Painel.gs): o
         // texto vem da planilha, e uma etiqueta de fechamento de script solta
         // no meio de uma tip fecharia este bloco e devolveria o resto ao
-        // parser como HTML. (Escrever essa etiqueta aqui, mesmo dentro de um
-        // comentário, fecha o bloco do mesmo jeito — o parser de HTML não lê
-        // comentário de JavaScript. Foi o que aconteceu na primeira versão.)
+        // parser como HTML.
         //
-        // Por isso `<?!= ?>` aqui — `<?= ?>` escaparia as aspas do JSON e
-        // quebraria o parse antes de a página abrir.
+        // A saída abaixo é a NÃO escapada, de propósito: a escapada trocaria
+        // as aspas do JSON por entidades HTML e quebraria o parse antes de a
+        // página abrir.
+        //
+        // NENHUM comentário deste arquivo pode escrever uma etiqueta de
+        // fechamento de script nem os delimitadores de scriptlet. Nem o
+        // parser de HTML nem o motor de template leem comentário de
+        // JavaScript: os dois veem o símbolo e agem. As duas coisas já
+        // aconteceram aqui, cada uma num comentário que avisava do perigo.
         window.DADOS = <?!= dadosJson ?>;
       </script>
-      <?!= include('contas-cliente'); ?>
-      <?!= include('cliente'); ?>
+      <?!= include('contas-cliente') ?>
+      <?!= include('cliente') ?>
       <? } ?>
     </div>
   </body>
