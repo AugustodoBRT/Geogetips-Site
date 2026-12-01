@@ -35,12 +35,15 @@ var Contas = (() => {
     calcularRoi: () => calcularRoi,
     computeStatsFromBets: () => computeStatsFromBets,
     linhasParaBets: () => linhasParaBets,
+    localizarCabecalho: () => localizarCabecalho,
+    mapaDeCabecalho: () => mapaDeCabecalho,
     mediaDeOdd: () => mediaDeOdd,
     ordemDaAba: () => ordemDaAba,
     parseCurrency: () => parseCurrency,
     parseDateTimestamp: () => parseDateTimestamp,
     parseOdd: () => parseOdd,
     parseResultado: () => parseResultado,
+    parseUnidades: () => parseUnidades,
     reaisParaUnidades: () => reaisParaUnidades,
     taxaDeAcerto: () => taxaDeAcerto
   });
@@ -319,10 +322,97 @@ var Contas = (() => {
   }
 
   // src/lib/linhas.ts
+  var MAPA_PADRAO = {
+    data: 0,
+    esporte: 1,
+    tipster: 2,
+    partida: 3,
+    tip: 4,
+    casa: 5,
+    valor: 6,
+    odd: 7,
+    resultado: 8,
+    lucro: 9,
+    id: 10,
+    unidades: -1
+  };
+  var NOMES = {
+    data: ["data"],
+    esporte: ["esporte"],
+    tipster: ["tipster", "adm"],
+    partida: ["partida"],
+    tip: ["tip"],
+    casa: ["casa"],
+    valor: ["valor"],
+    unidades: ["unidades", "stake", "stake_u"],
+    odd: ["odd"],
+    resultado: ["resultado"],
+    lucro: ["lucro/perda", "lucro", "lucro_u"],
+    id: ["record_id", "msg_id", "id"]
+  };
+  var OBRIGATORIOS = [
+    "data",
+    "esporte",
+    "tipster",
+    "partida",
+    "tip",
+    "casa",
+    "odd",
+    "resultado"
+  ];
+  function normalizar(texto) {
+    return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
+  }
+  function mapaDeCabecalho(linha) {
+    const indices = /* @__PURE__ */ new Map();
+    linha.forEach((celula, i) => {
+      const nome = normalizar(celula || "");
+      if (nome && !indices.has(nome)) indices.set(nome, i);
+    });
+    const achar = (campo) => {
+      for (const nome of NOMES[campo]) {
+        const i = indices.get(nome);
+        if (i !== void 0) return i;
+      }
+      return -1;
+    };
+    const mapa = {
+      data: achar("data"),
+      esporte: achar("esporte"),
+      tipster: achar("tipster"),
+      partida: achar("partida"),
+      tip: achar("tip"),
+      casa: achar("casa"),
+      odd: achar("odd"),
+      resultado: achar("resultado"),
+      valor: achar("valor"),
+      unidades: achar("unidades"),
+      lucro: achar("lucro"),
+      id: achar("id")
+    };
+    if (OBRIGATORIOS.some((campo) => mapa[campo] < 0)) return null;
+    if (mapa.valor < 0 && mapa.unidades < 0) return null;
+    return mapa;
+  }
+  function localizarCabecalho(linhas, limite = 10) {
+    const ate = Math.min(limite, linhas.length);
+    for (let i = 0; i < ate; i++) {
+      const mapa = mapaDeCabecalho(linhas[i]);
+      if (mapa) return { mapa, primeiraLinha: i + 1 };
+    }
+    return null;
+  }
   function parseCurrency(str) {
     if (!str) return 0;
     const cleaned = str.replace(/R\$/g, "").replace(/\s+/g, "").replace(/\./g, "").replace(",", ".");
     const num = parseFloat(cleaned);
+    return Number.isNaN(num) ? 0 : num;
+  }
+  function parseUnidades(str) {
+    if (!str) return 0;
+    const limpo = str.replace(/[^\d,.-]/g, "");
+    const normalizado = limpo.includes(",") && limpo.includes(".") ? limpo.replace(/\./g, "").replace(",", ".") : limpo.replace(",", ".");
+    const num = parseFloat(normalizado);
     return Number.isNaN(num) ? 0 : num;
   }
   function parseOdd(str) {
@@ -342,34 +432,37 @@ var Contas = (() => {
     if (r.includes("RED") || r.includes("LOSS") || r.includes("PERDIDA")) return "RED";
     return "PENDENTE";
   }
-  function linhasParaBets(tab, rows) {
+  function linhasParaBets(tab, rows, mapa = MAPA_PADRAO) {
     const bets = [];
+    const emUnidades = mapa.unidades >= 0;
     rows.forEach((row, index) => {
-      const dataStr = (row[0] || "").trim();
-      const partida = (row[3] || "").trim();
+      const cel = (coluna) => coluna < 0 ? "" : (row[coluna] || "").trim();
+      const dataStr = cel(mapa.data);
+      const partida = cel(mapa.partida);
       if (!dataStr && !partida) return;
-      const odd = parseOdd((row[7] || "").trim());
-      const valor = parseCurrency((row[6] || "").trim());
-      const resultado = parseResultado((row[8] || "PENDENTE").trim());
-      const lucroRaw = (row[9] || "").trim();
+      const odd = parseOdd(cel(mapa.odd));
+      const resultado = parseResultado(cel(mapa.resultado) || "PENDENTE");
+      const valor = emUnidades ? parseUnidades(cel(mapa.unidades)) * VALOR_UNIDADE : parseCurrency(cel(mapa.valor));
+      const lucroRaw = cel(mapa.lucro);
+      const lucroDeclarado = emUnidades ? parseUnidades(lucroRaw) * VALOR_UNIDADE : parseCurrency(lucroRaw);
       let lucro = 0;
       if (resultado === "VOID") {
         lucro = 0;
       } else if (lucroRaw) {
-        lucro = parseCurrency(lucroRaw);
+        lucro = lucroDeclarado;
       } else if (resultado === "GREEN") {
         lucro = valor * (odd - 1);
       } else if (resultado === "RED") {
         lucro = -valor;
       }
       bets.push({
-        id: (row[10] || "").trim() || `${tab}-${index + 4}`,
+        id: cel(mapa.id) || `${tab}-${index + 4}`,
         data: dataStr || SEM_DATA,
-        esporte: (row[1] || "").trim() || ESPORTE_PADRAO,
-        tipster: (row[2] || "").trim() || ADM_GERAL,
+        esporte: cel(mapa.esporte) || ESPORTE_PADRAO,
+        tipster: cel(mapa.tipster) || ADM_GERAL,
         partida: partida || "Aposta Registrada",
-        tip: (row[4] || "").trim() || "Aposta",
-        casa: (row[5] || "").trim() || SEM_CASA,
+        tip: cel(mapa.tip) || "Aposta",
+        casa: cel(mapa.casa) || SEM_CASA,
         // Três casas: a planilha tem odds como 2,625, e duas as mostravam
         // "2,63" no feed, no detalhe e no CSV. A tela escreve a terceira só
         // quando ela existe (`formatarOddExata`).

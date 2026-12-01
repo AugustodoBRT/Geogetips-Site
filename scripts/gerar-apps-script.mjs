@@ -41,7 +41,7 @@ await mkdir(pasta, { recursive: true });
 const ENTRADA = `
 export { computeStatsFromBets, taxaDeAcerto, calcularRoi, mediaDeOdd } from "./src/lib/stats";
 export { agruparPorDia } from "./src/lib/dias";
-export { linhasParaBets, parseCurrency, parseOdd, parseResultado } from "./src/lib/linhas";
+export { linhasParaBets, parseCurrency, parseOdd, parseResultado, parseUnidades, mapaDeCabecalho, localizarCabecalho } from "./src/lib/linhas";
 export { reaisParaUnidades, abaDoMesAtual, ordemDaAba, VALOR_UNIDADE } from "./src/lib/constants";
 export { parseDateTimestamp } from "./src/lib/date";
 `;
