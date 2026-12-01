@@ -11,13 +11,34 @@ import { formatarReais } from "./format";
  * estruturados. Quando uma resposta precisa de link, ele vai em `acao`, e a
  * tela o desenha depois do texto.
  *
+ * Os **nomes curtos** do método e os **rótulos** dos links saíram daqui na
+ * #151: eram texto de tela, com um consumidor só, e moram em
+ * `src/texto/perguntas.ts`, indexados pelas chaves que este arquivo exporta. O
+ * que ficou — perguntas, respostas e os `href` — ou sai em dois lugares, ou é
+ * destino e não palavra.
+ *
  * As definições do método repetem o que `src/lib/stats.ts` calcula. Mudou a
  * conta lá, muda o texto aqui: o teste ao lado confere as frases que não podem
  * ficar para trás.
  */
 
+/**
+ * As cinco ações que uma resposta pode oferecer: um link, com o rótulo lido do
+ * dicionário pela chave.
+ *
+ * O `rotulo` saiu daqui na #151 — era texto de tela escrito na biblioteca. O
+ * `href` fica: é destino, não palavra.
+ *
+ * **O par `ajuda` não se traduz sozinho.** O rótulo é "Jogadores Anônimos" e o
+ * destino é `jogadoresanonimos.com.br`, que é brasileiro. Trocar o rótulo para
+ * "Gamblers Anonymous" sem trocar o destino manda quem precisa de ajuda para
+ * um site noutro idioma — e nada no código reclamaria. Os dois mudam juntos, e
+ * `src/texto/perguntas.test.ts` confere o par.
+ */
+export type IdDaAcao = "planilha" | "feed" | "adms" | "telegram" | "ajuda";
+
 export interface Acao {
-  rotulo: string;
+  id: IdDaAcao;
   href: string;
 }
 
@@ -30,19 +51,41 @@ export interface Pergunta {
   acao?: Acao;
 }
 
-/** Um termo do método: o nome curto na tela, e a pergunta nos dados estruturados. */
+/**
+ * Os seis termos do método. A união é a chave do mapa de nomes, em
+ * `src/texto/perguntas.ts`, e o `satisfies` de lá cobra as seis nos dois
+ * sentidos: termo sem nome não compila, e nome que sobrou também não.
+ *
+ * Estreitar o `id` aqui, em vez de deixar `string`, é o que faz o mapa poder
+ * ser indexado sem conversão.
+ */
+export type IdDoTermo =
+  | "lucro"
+  | "unidade"
+  | "roi"
+  | "taxa-de-acerto"
+  | "maior-queda"
+  | "void-e-pendente";
+
+/**
+ * Um termo do método: a âncora, a pergunta dos dados estruturados e a resposta.
+ *
+ * O nome curto que a tela escreve no `<dt>` saiu daqui na #151, e agora é
+ * `termos[id]`, no dicionário. A `pergunta` fica: ela **não chega à tela** —
+ * existe para o `name` do JSON-LD que o Google lê, e o que fazer com ela em
+ * outro idioma é decisão de produto, registrada no mapa da #151.
+ */
 export interface Termo extends Pergunta {
-  termo: string;
+  id: IdDoTermo;
 }
 
 const UNIDADE = formatarReais(VALOR_UNIDADE);
 
-const PLANILHA: Acao = { rotulo: "Abrir a planilha pública", href: PLANILHA_URL };
+const PLANILHA: Acao = { id: "planilha", href: PLANILHA_URL };
 
 export const METODO: Termo[] = [
   {
     id: "lucro",
-    termo: "Lucro",
     pergunta: "Como o lucro é calculado?",
     resposta: [
       "O lucro de cada aposta vem da própria planilha. Numa green, é o valor apostado vezes a odd, menos o valor apostado. Numa red, é o valor apostado, negativo. Void e pendente valem zero.",
@@ -51,7 +94,6 @@ export const METODO: Termo[] = [
   },
   {
     id: "unidade",
-    termo: "Unidade",
     pergunta: "Quanto vale uma unidade?",
     resposta: [
       `Uma unidade (1u) vale ${UNIDADE}, então o valor em reais é o número de unidades multiplicado por ${VALOR_UNIDADE.toFixed(0)}: uma aposta de 2u é de ${formatarReais(2 * VALOR_UNIDADE)}, e um lucro de 9,35u é de ${formatarReais(9.35 * VALOR_UNIDADE)}.`,
@@ -60,7 +102,6 @@ export const METODO: Termo[] = [
   },
   {
     id: "roi",
-    termo: "ROI",
     pergunta: "Como o ROI é calculado?",
     resposta: [
       "ROI é o lucro dividido pelo total apostado. É a medida que diz quanto cada real apostado rendeu, e é a que serve para comparar períodos, adms e grupos.",
@@ -69,7 +110,6 @@ export const METODO: Termo[] = [
   },
   {
     id: "taxa-de-acerto",
-    termo: "Taxa de acerto",
     pergunta: "Como a taxa de acerto é calculada?",
     resposta: [
       "É o número de greens dividido pelo número de apostas decididas, ou seja, greens mais reds. Voids e pendentes ficam de fora.",
@@ -78,7 +118,6 @@ export const METODO: Termo[] = [
   },
   {
     id: "maior-queda",
-    termo: "Maior queda",
     pergunta: "O que é a maior queda?",
     resposta: [
       "É a maior distância entre um ponto alto da curva de lucro acumulado, fechada dia a dia, e o ponto mais baixo que veio depois dele.",
@@ -87,7 +126,6 @@ export const METODO: Termo[] = [
   },
   {
     id: "void-e-pendente",
-    termo: "Void e pendente",
     pergunta: "O que são apostas void e pendentes?",
     resposta: [
       "Void é a aposta anulada pela casa, por jogo cancelado ou mercado invalidado. O valor volta, o lucro é zero e ela não conta nem como acerto nem como erro.",
@@ -120,7 +158,7 @@ export const PERGUNTAS: Pergunta[] = [
     resposta: [
       "Sim. Toda tela de números tem o link para a planilha original, e o feed de Apostas tem busca e filtros por dia, adm, casa, esporte, resultado e faixa de odd.",
     ],
-    acao: { rotulo: "Ir para o feed de Apostas", href: "/apostas" },
+    acao: { id: "feed", href: "/apostas" },
   },
   {
     id: "adm",
@@ -128,7 +166,7 @@ export const PERGUNTAS: Pergunta[] = [
     resposta: [
       "É quem envia as entradas no canal. Cada aposta registra o adm que a enviou, e a tela Adms mostra o resultado de cada um separadamente, por casa e por esporte.",
     ],
-    acao: { rotulo: "Ver os adms", href: "/adms" },
+    acao: { id: "adms", href: "/adms" },
   },
   {
     id: "travas",
@@ -143,7 +181,7 @@ export const PERGUNTAS: Pergunta[] = [
     resposta: [
       "Pelo Telegram: é só abrir o canal @vemproGeogeTips e entrar. Não existe cadastro no site.",
     ],
-    acao: { rotulo: "Abrir o canal no Telegram", href: TELEGRAM_URL },
+    acao: { id: "telegram", href: TELEGRAM_URL },
   },
   {
     id: "pago",
@@ -181,7 +219,7 @@ export const PERGUNTAS: Pergunta[] = [
     resposta: [
       "Procure ajuda. O Jogadores Anônimos tem grupos de apoio gratuitos, e o CVV atende pelo telefone 188, a qualquer hora. Apostas são proibidas para menores de 18 anos.",
     ],
-    acao: { rotulo: "Jogadores Anônimos", href: "https://jogadoresanonimos.com.br" },
+    acao: { id: "ajuda", href: "https://jogadoresanonimos.com.br" },
   },
 ];
 

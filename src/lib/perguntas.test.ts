@@ -63,3 +63,37 @@ describe("perguntas", () => {
     expect(JSON.parse(texto)).toEqual({ a: "</script><b>" });
   });
 });
+
+describe("a fronteira com a camada de texto", () => {
+  // Os nomes curtos e os rótulos de link saíram deste arquivo na #151. O que
+  // ficou é ou conteúdo que sai em dois lugares, ou destino.
+  it("nenhuma ação guarda rótulo: só chave e destino", () => {
+    const acoes = [...METODO, ...PERGUNTAS]
+      .map((p) => p.acao)
+      .filter((a) => a !== undefined);
+    expect(acoes).toHaveLength(5);
+    for (const acao of acoes) {
+      expect(Object.keys(acao).sort()).toEqual(["href", "id"]);
+    }
+  });
+
+  it("nenhum termo guarda o nome curto: só a âncora, a pergunta e a resposta", () => {
+    for (const termo of METODO) {
+      expect(Object.keys(termo).sort()).toEqual(["id", "pergunta", "resposta"]);
+    }
+  });
+
+  it("os cinco destinos continuam aqui, e são destino e não palavra", () => {
+    const porId = Object.fromEntries(
+      [...METODO, ...PERGUNTAS]
+        .map((p) => p.acao)
+        .filter((a) => a !== undefined)
+        .map((a) => [a.id, a.href])
+    );
+    expect(porId.feed).toBe("/apostas");
+    expect(porId.adms).toBe("/adms");
+    expect(porId.ajuda).toBe("https://jogadoresanonimos.com.br");
+    expect(porId.telegram).toContain("t.me/");
+    expect(porId.planilha).toContain("docs.google.com");
+  });
+});

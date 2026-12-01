@@ -27,14 +27,14 @@ function LinkDaResposta({ acao }: { acao: Acao }) {
   if (acao.href.startsWith("/")) {
     return (
       <Link href={acao.href} className={classe}>
-        {acao.rotulo}
+        {T.acoes[acao.id]}
         <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
       </Link>
     );
   }
   return (
     <a href={acao.href} target="_blank" rel="noopener noreferrer" className={classe}>
-      {acao.rotulo}
+      {T.acoes[acao.id]}
       <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
     </a>
   );
@@ -86,7 +86,7 @@ export default function PerguntasPage() {
               className="scroll-mt-24 bg-[var(--bg-card)] border border-tinta/[0.07] rounded-2xl p-5 shadow-sm target:border-[color:color-mix(in_srgb,var(--accent)_45%,transparent)] target:ring-2 target:ring-[var(--accent-soft)]"
             >
               <dt className="text-sm font-bold text-[var(--text)] tracking-tight">
-                {t.termo}
+                {T.termos[t.id]}
               </dt>
               <dd className="mt-2 space-y-2 text-[13px] leading-relaxed text-[var(--text-2)]">
                 {t.resposta.map((paragrafo) => (
