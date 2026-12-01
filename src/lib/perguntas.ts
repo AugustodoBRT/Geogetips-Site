@@ -1,25 +1,35 @@
 import { PLANILHA_URL, TELEGRAM_URL, VALOR_UNIDADE } from "./constants";
-import { formatarReais } from "./format";
+import { formatarDecimal, formatarReais } from "./format";
 
 /**
- * O texto da página de perguntas (#66).
+ * O catálogo da página de perguntas (#66).
  *
- * Mora aqui, e não na página, porque sai em dois lugares: na tela e nos dados
- * estruturados que o Google lê. Escrito uma vez só, os dois não se desencontram.
+ * **Não há mais texto aqui.** Este arquivo guarda o que o FAQ *é*: quais
+ * perguntas existem, em que ordem, qual âncora cada uma tem e para onde o link
+ * de cada resposta aponta. As palavras — as dezessete perguntas e as vinte e
+ * sete respostas — saíram para `src/texto/perguntas.ts` no PR 7b da #151, com
+ * os nomes curtos e os rótulos de link que já haviam saído no 7a.
  *
- * As respostas são texto puro, sem marcação, justamente por causa dos dados
- * estruturados. Quando uma resposta precisa de link, ele vai em `acao`, e a
- * tela o desenha depois do texto.
+ * ## Elas saem em dois lugares, e continuam saindo
  *
- * Os **nomes curtos** do método e os **rótulos** dos links saíram daqui na
- * #151: eram texto de tela, com um consumidor só, e moram em
- * `src/texto/perguntas.ts`, indexados pelas chaves que este arquivo exporta. O
- * que ficou — perguntas, respostas e os `href` — ou sai em dois lugares, ou é
- * destino e não palavra.
+ * O motivo de o texto morar fora da página desde o #66 era este: pergunta e
+ * resposta vão à tela **e** ao JSON-LD de `FAQPage` que o Google lê. Isso não
+ * mudou — mudou quem as guarda. Agora as duas saídas leem o mesmo dicionário:
+ * a tela indexa por `id`, e `dadosEstruturados` recebe o mapa inteiro.
+ *
+ * Escrito uma vez só, os dois não se desencontram. E a seta continua apontando
+ * para um lado só: `src/texto` importa daqui, nunca o contrário.
+ *
+ * ## O que ficou, e por quê
+ *
+ * - **as âncoras** (`id`), que não são palavra: outras telas apontam para elas
+ *   (`/perguntas#roi`), e traduzir uma quebraria o link em silêncio;
+ * - **os `href`**, que são destino, não palavra;
+ * - **as contas da unidade**, em `valoresDaUnidade`, porque são aritmética.
  *
  * As definições do método repetem o que `src/lib/stats.ts` calcula. Mudou a
- * conta lá, muda o texto aqui: o teste ao lado confere as frases que não podem
- * ficar para trás.
+ * conta lá, muda o texto no dicionário: o teste ao lado de `src/texto` confere
+ * as frases que não podem ficar para trás.
  */
 
 /**
@@ -42,22 +52,14 @@ export interface Acao {
   href: string;
 }
 
-export interface Pergunta {
-  /** Âncora na página: outras telas apontam para cá (`/perguntas#roi`). */
-  id: string;
-  pergunta: string;
-  /** Um parágrafo por item. */
-  resposta: string[];
-  acao?: Acao;
-}
-
 /**
- * Os seis termos do método. A união é a chave do mapa de nomes, em
- * `src/texto/perguntas.ts`, e o `satisfies` de lá cobra as seis nos dois
- * sentidos: termo sem nome não compila, e nome que sobrou também não.
+ * Os seis termos do método. A união é a chave do mapa de nomes e do mapa de
+ * conteúdo, em `src/texto/perguntas.ts`, e o `satisfies` de lá cobra as seis
+ * nos dois sentidos: termo sem texto não compila, e texto que sobrou também
+ * não.
  *
- * Estreitar o `id` aqui, em vez de deixar `string`, é o que faz o mapa poder
- * ser indexado sem conversão.
+ * Estreitar o `id`, em vez de deixar `string`, é o que faz os mapas poderem
+ * ser indexados sem conversão.
  */
 export type IdDoTermo =
   | "lucro"
@@ -67,176 +69,169 @@ export type IdDoTermo =
   | "maior-queda"
   | "void-e-pendente";
 
+/** As onze perguntas gerais, pela mesma razão que a união acima existe. */
+type IdDaPergunta =
+  | "de-onde-vem"
+  | "atualizacao"
+  | "conferir"
+  | "adm"
+  | "travas"
+  | "como-entrar"
+  | "pago"
+  | "banca"
+  | "garantia"
+  | "casa-de-apostas"
+  | "ajuda";
+
+/** Tudo que o FAQ pergunta, nas duas seções. É a chave dos mapas de texto. */
+export type IdDoFaq = IdDoTermo | IdDaPergunta;
+
 /**
- * Um termo do método: a âncora, a pergunta dos dados estruturados e a resposta.
+ * Uma pergunta geral: a âncora e, se a resposta oferecer um link, a ação.
  *
- * O nome curto que a tela escreve no `<dt>` saiu daqui na #151, e agora é
- * `termos[id]`, no dicionário. A `pergunta` fica: ela **não chega à tela** —
- * existe para o `name` do JSON-LD que o Google lê, e o que fazer com ela em
- * outro idioma é decisão de produto, registrada no mapa da #151.
+ * A `pergunta` e a `resposta` saíram daqui no PR 7b: são palavras, e moram no
+ * dicionário, indexadas por este `id`.
  */
-export interface Termo extends Pergunta {
-  id: IdDoTermo;
+export interface Pergunta {
+  /** Âncora na página: outras telas apontam para cá (`/perguntas#roi`). */
+  id: IdDaPergunta;
+  acao?: Acao;
 }
 
-const UNIDADE = formatarReais(VALOR_UNIDADE);
+/**
+ * O que a camada de texto entrega para cada pergunta do FAQ.
+ *
+ * Declarado aqui de forma **estrutural**, e não importado de `@/texto`: a seta
+ * é sempre `texto` → `lib`. Um registro de dois campos não ganharia nada com a
+ * importação — não há caso novo que o `tsc` possa cobrar, ao contrário de
+ * `Intervalo` ou `TempoDecorrido`, que são uniões e compram exaustividade.
+ */
+export interface TextoDaPergunta {
+  /** O `name` do JSON-LD, e o `<summary>` da sanfona nas perguntas gerais. */
+  pergunta: string;
+  /** Um parágrafo por item. Texto puro, sem marcação, por causa do JSON-LD. */
+  resposta: readonly string[];
+}
+
+/**
+ * Um exemplo de conversão de unidades para reais, com os dois lados juntos.
+ *
+ * **Os dois lados moram no mesmo lugar de propósito.** A frase da unidade
+ * escreve "uma aposta de 2u é de R$ 200,00": se o "2" fosse palavra, no
+ * dicionário, e o "× 2" fosse conta, aqui, trocar o exemplo na tradução
+ * deixaria a conta para trás — a frase diria "3u" e continuaria mostrando o
+ * valor de duas, sem nada ficar vermelho. Antes do PR 7b os dois estavam na
+ * mesma linha de código e não podiam divergir; mover a frase sem mover o par
+ * criaria essa divergência.
+ */
+interface ExemploDeUnidade {
+  /** Quantas unidades, como a frase escreve: "2", "9,35". */
+  unidades: string;
+  /** O mesmo tanto em reais, formatado: "R$ 200,00". */
+  reais: string;
+}
+
+/**
+ * Os números que a resposta da unidade e a das travas escrevem.
+ *
+ * São aritmética sobre `VALOR_UNIDADE`, e por isso ficam na biblioteca. O
+ * dicionário recebe esta estrutura e monta a frase, do mesmo jeito que
+ * `intervaloEmPalavras` recebe um `Intervalo`.
+ */
+export interface ValoresDaUnidade {
+  /** Quanto vale 1u, formatado: a base que as duas respostas citam. */
+  uma: string;
+  /** O mesmo número sem centavos, para a frase "multiplicado por 100". */
+  fator: string;
+  /** Uma aposta de exemplo, em unidades inteiras. */
+  aposta: ExemploDeUnidade;
+  /** Um lucro de exemplo, fracionário, para mostrar que a conta não arredonda. */
+  lucro: ExemploDeUnidade;
+}
+
+/**
+ * Inteiro sem casas, fracionário com duas: é o que as frases já escreviam
+ * ("2u" e "9,35u"), e a regra fica aqui para o dicionário não ter de saber
+ * dela.
+ */
+function exemplo(unidades: number): ExemploDeUnidade {
+  return {
+    unidades: formatarDecimal(unidades, Number.isInteger(unidades) ? 0 : 2),
+    reais: formatarReais(unidades * VALOR_UNIDADE),
+  };
+}
+
+export function valoresDaUnidade(): ValoresDaUnidade {
+  return {
+    uma: formatarReais(VALOR_UNIDADE),
+    fator: VALOR_UNIDADE.toFixed(0),
+    aposta: exemplo(2),
+    lucro: exemplo(9.35),
+  };
+}
 
 const PLANILHA: Acao = { id: "planilha", href: PLANILHA_URL };
 
-export const METODO: Termo[] = [
-  {
-    id: "lucro",
-    pergunta: "Como o lucro é calculado?",
-    resposta: [
-      "O lucro de cada aposta vem da própria planilha. Numa green, é o valor apostado vezes a odd, menos o valor apostado. Numa red, é o valor apostado, negativo. Void e pendente valem zero.",
-      "O lucro de um período é a soma do lucro de todas as apostas dele.",
-    ],
-  },
-  {
-    id: "unidade",
-    pergunta: "Quanto vale uma unidade?",
-    resposta: [
-      `Uma unidade (1u) vale ${UNIDADE}, então o valor em reais é o número de unidades multiplicado por ${VALOR_UNIDADE.toFixed(0)}: uma aposta de 2u é de ${formatarReais(2 * VALOR_UNIDADE)}, e um lucro de 9,35u é de ${formatarReais(9.35 * VALOR_UNIDADE)}.`,
-      "O quadro “Quanto vale 1 unidade para você?”, no Painel e em Apostas, refaz as contas em reais para a sua banca. Com a unidade em R$ 20, uma aposta de R$ 100 aparece como R$ 20, e o lucro dela encolhe na mesma proporção.",
-    ],
-  },
-  {
-    id: "roi",
-    pergunta: "Como o ROI é calculado?",
-    resposta: [
-      "ROI é o lucro dividido pelo total apostado. É a medida que diz quanto cada real apostado rendeu, e é a que serve para comparar períodos, adms e grupos.",
-      "O total apostado inclui as apostas anuladas e as pendentes, do mesmo jeito que a planilha calcula. Por isso, enquanto há pendentes, o ROI fica um pouco mais perto de zero do que vai ficar quando elas se resolverem.",
-    ],
-  },
-  {
-    id: "taxa-de-acerto",
-    pergunta: "Como a taxa de acerto é calculada?",
-    resposta: [
-      "É o número de greens dividido pelo número de apostas decididas, ou seja, greens mais reds. Voids e pendentes ficam de fora.",
-      "Sozinha, ela não diz se um grupo ganha dinheiro. Acertar 35% em odds perto de 4 rende mais do que acertar 60% em odds perto de 1,5. Quem diz isso é o ROI.",
-    ],
-  },
-  {
-    id: "maior-queda",
-    pergunta: "O que é a maior queda?",
-    resposta: [
-      "É a maior distância entre um ponto alto da curva de lucro acumulado, fechada dia a dia, e o ponto mais baixo que veio depois dele.",
-      "Responde quanto a banca chegou a devolver antes de voltar a subir. Lucro e ROI dizem aonde o grupo chegou; a maior queda diz quanto se sofreu no caminho.",
-    ],
-  },
-  {
-    id: "void-e-pendente",
-    pergunta: "O que são apostas void e pendentes?",
-    resposta: [
-      "Void é a aposta anulada pela casa, por jogo cancelado ou mercado invalidado. O valor volta, o lucro é zero e ela não conta nem como acerto nem como erro.",
-      "Pendente é a aposta que ainda espera o resultado. Apostas de longo prazo, como campeão de campeonato, ficam pendentes até o evento acontecer e aparecem no fim do feed.",
-    ],
-  },
+/**
+ * Os seis termos do método, na ordem dos cartões.
+ *
+ * Só as âncoras: nenhum dos seis oferece link, e o nome curto e a resposta
+ * estão no dicionário.
+ */
+export const METODO: IdDoTermo[] = [
+  "lucro",
+  "unidade",
+  "roi",
+  "taxa-de-acerto",
+  "maior-queda",
+  "void-e-pendente",
 ];
 
+/** As onze perguntas gerais, na ordem da sanfona. */
 export const PERGUNTAS: Pergunta[] = [
-  {
-    id: "de-onde-vem",
-    pergunta: "De onde vêm os números?",
-    resposta: [
-      "De uma planilha pública no Google Sheets, que qualquer pessoa pode abrir. Cada aposta enviada no canal é registrada nela automaticamente por um bot, com partida, mercado, casa, odd e valor.",
-      "O site lê essa planilha e faz as contas. Nenhum número é digitado à mão aqui.",
-    ],
-    acao: PLANILHA,
-  },
-  {
-    id: "atualizacao",
-    pergunta: "Com que frequência o site atualiza?",
-    resposta: [
-      "As telas releem a planilha sozinhas a cada minuto enquanto estão abertas. Um resultado lançado na planilha costuma aparecer no site em um ou dois minutos.",
-      "O selo “Atualizado”, no Painel, diz há quanto tempo foi a última leitura.",
-    ],
-  },
-  {
-    id: "conferir",
-    pergunta: "Dá para conferir aposta por aposta?",
-    resposta: [
-      "Sim. Toda tela de números tem o link para a planilha original, e o feed de Apostas tem busca e filtros por dia, adm, casa, esporte, resultado e faixa de odd.",
-    ],
-    acao: { id: "feed", href: "/apostas" },
-  },
-  {
-    id: "adm",
-    pergunta: "O que é um adm?",
-    resposta: [
-      "É quem envia as entradas no canal. Cada aposta registra o adm que a enviou, e a tela Adms mostra o resultado de cada um separadamente, por casa e por esporte.",
-    ],
-    acao: { id: "adms", href: "/adms" },
-  },
-  {
-    id: "travas",
-    pergunta: "O que são as travas de segurança?",
-    resposta: [
-      `O bot lê o limite informado em cada entrada e sinaliza quando a casa aceita menos do que a unidade recomendada (base 1u = ${UNIDADE}).`,
-    ],
-  },
-  {
-    id: "como-entrar",
-    pergunta: "Como eu entro no grupo?",
-    resposta: [
-      "Pelo Telegram: é só abrir o canal @vemproGeogeTips e entrar. Não existe cadastro no site.",
-    ],
-    acao: { id: "telegram", href: TELEGRAM_URL },
-  },
-  {
-    id: "pago",
-    pergunta: "O grupo é pago?",
-    resposta: [
-      "Hoje a entrada é pelo canal gratuito no Telegram. Um canal pago está em preparação e, quando abrir, vai ser anunciado no canal e aqui no site.",
-    ],
-  },
-  {
-    id: "banca",
-    pergunta: "Preciso de muita banca para acompanhar?",
-    resposta: [
-      "Não existe valor mínimo. O quadro “Quanto vale 1 unidade para você?” mostra o histórico inteiro na escala da sua banca.",
-      "O que importa é a unidade ser uma parte pequena da banca, para ela aguentar as fases ruins. A maior queda, no gráfico do Painel, mostra o tamanho das fases ruins que já aconteceram.",
-    ],
-  },
-  {
-    id: "garantia",
-    pergunta: "Resultado passado garante lucro no futuro?",
-    resposta: [
-      "Não. O histórico mostra o que aconteceu, com os meses negativos incluídos, mas não promete o que vai acontecer. Apostas envolvem risco de perda financeira.",
-      "Aposte apenas o que você pode perder e nunca para recuperar prejuízo.",
-    ],
-  },
-  {
-    id: "casa-de-apostas",
-    pergunta: "O GeogeTips é uma casa de apostas?",
-    resposta: [
-      "Não. O GeogeTips registra e analisa as entradas enviadas no canal. Não somos casa de apostas, não intermediamos apostas e não garantimos retorno.",
-    ],
-  },
-  {
-    id: "ajuda",
-    pergunta: "E se o jogo deixar de ser diversão?",
-    resposta: [
-      "Procure ajuda. O Jogadores Anônimos tem grupos de apoio gratuitos, e o CVV atende pelo telefone 188, a qualquer hora. Apostas são proibidas para menores de 18 anos.",
-    ],
-    acao: { id: "ajuda", href: "https://jogadoresanonimos.com.br" },
-  },
+  { id: "de-onde-vem", acao: PLANILHA },
+  { id: "atualizacao" },
+  { id: "conferir", acao: { id: "feed", href: "/apostas" } },
+  { id: "adm", acao: { id: "adms", href: "/adms" } },
+  { id: "travas" },
+  { id: "como-entrar", acao: { id: "telegram", href: TELEGRAM_URL } },
+  { id: "pago" },
+  { id: "banca" },
+  { id: "garantia" },
+  { id: "casa-de-apostas" },
+  { id: "ajuda", acao: { id: "ajuda", href: "https://jogadoresanonimos.com.br" } },
 ];
+
+/**
+ * A ordem em que o FAQ sai, nas duas saídas: o método primeiro, o grupo depois.
+ *
+ * A tela percorre as duas listas separadamente, porque desenha cada seção de um
+ * jeito. O JSON-LD percorre esta, porque para o buscador é uma lista só.
+ */
+export const ORDEM_DO_FAQ: IdDoFaq[] = [...METODO, ...PERGUNTAS.map((p) => p.id)];
 
 /**
  * Os dados estruturados da página, no formato `FAQPage` do schema.org.
  *
  * Método e perguntas entram juntos: para o buscador, "como o ROI é calculado?"
  * é uma pergunta como as outras.
+ *
+ * Recebe o texto em vez de o buscar. É o que mantém a seta no sentido único: o
+ * conteúdo vem de `src/texto/perguntas.ts`, e quem chama — a página, que já
+ * importa o dicionário — passa o mapa. A ordem é a daqui, não a das chaves do
+ * objeto.
  */
-export function dadosEstruturados(): object {
+export function dadosEstruturados(conteudo: Record<IdDoFaq, TextoDaPergunta>): object {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: [...METODO, ...PERGUNTAS].map((p) => ({
+    mainEntity: ORDEM_DO_FAQ.map((id) => ({
       "@type": "Question",
-      name: p.pergunta,
-      acceptedAnswer: { "@type": "Answer", text: p.resposta.join("\n\n") },
+      name: conteudo[id].pergunta,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: conteudo[id].resposta.join("\n\n"),
+      },
     })),
   };
 }
