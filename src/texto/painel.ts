@@ -84,7 +84,7 @@ import { contagem, type Periodo, type Trecho } from "./forma";
 type Recorte = {
   /** A aba dentro de uma frase. É o `periodoDaAba`, de `forma.ts`. */
   aba: Periodo;
-  /** O rótulo curto da aba, para título entre parênteses: "Geral" ou "Agosto26". */
+  /** O rótulo curto da aba. É o `rotuloDaAba`, de `forma.ts`: "Geral" ou "Agosto26". */
   rotulo: string;
   /** Verdadeiro na aba que agrega todos os meses. */
   todasAsAbas: boolean;

@@ -29,10 +29,10 @@ import {
   percentuaisRedondos,
   formatarTaxa,
 } from "@/lib/format";
-import { classificarAba, rotuloDaAba } from "@/lib/constants";
+import { classificarAba } from "@/lib/constants";
 import { abaDoEndereco, abaParaEndereco } from "@/lib/endereco";
 import { textoDasEstatisticas } from "@/texto/estatisticas";
-import { periodoDaAba } from "@/texto/forma";
+import { periodoDaAba, rotuloDaAba } from "@/texto/forma";
 import { textoDasRotas } from "@/texto/rotas";
 
 const RAIO = 48;
@@ -96,7 +96,8 @@ export default function EstatisticasPage() {
   // inteira. O corte é decisão de desenho, não de cálculo.
   const casas = stats?.bookies ?? [];
   const bookies = casas.slice(0, 8);
-  const trecho = periodoDaAba(classificarAba(activeTab));
+  const aba = classificarAba(activeTab);
+  const trecho = periodoDaAba(aba);
 
   const T = textoDasEstatisticas();
 
@@ -198,7 +199,7 @@ export default function EstatisticasPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-bold text-[var(--text)] tracking-tight">
-                    {T.distribuicao.titulo(rotuloDaAba(activeTab))}
+                    {T.distribuicao.titulo(rotuloDaAba(aba))}
                   </h2>
                   <p className="text-xs text-[var(--text-3)]">
                     {T.distribuicao.descricao(voids > 0)}
@@ -326,7 +327,7 @@ export default function EstatisticasPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-bold text-[var(--text)] tracking-tight">
-                    {T.odds.titulo(rotuloDaAba(activeTab))}
+                    {T.odds.titulo(rotuloDaAba(aba))}
                   </h2>
                   <p className="text-xs text-[var(--text-3)]">{T.odds.descricao}</p>
                 </div>

@@ -28,8 +28,11 @@
  *   outros dez é texto de tela, o travessão de "não há valor" que aparece em
  *   "odd média —" e no ROI sem apostas. Só os cinco primeiros são daqui.
  * - `"Geral"` é sentinela quando é o adm que a planilha não informou. Em
- *   `constants.ts`, `rotuloDaAba` devolve "Geral" para o agregado de todos os
- *   meses — mesma palavra, papel sem relação nenhuma, e essa é texto de tela.
+ *   `src/texto/forma.ts`, `rotuloDaAba` devolve "Geral" para o agregado de
+ *   todos os meses — mesma palavra, papel sem relação nenhuma, e essa é texto
+ *   de tela, que se traduz. Unificar as duas faz o selo do adm aparecer
+ *   sempre, sem erro: `forma.test.ts` confere que aquele arquivo não importa
+ *   nada daqui.
  * - `"Futebol"` é sentinela quando é o esporte que a planilha não informou. Em
  *   `SportBadge`, o `rotulo: "Futebol"` do catálogo é o que o selo escreve, e
  *   se traduz.

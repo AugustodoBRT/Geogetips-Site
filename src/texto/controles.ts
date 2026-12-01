@@ -35,10 +35,14 @@ import type { Trecho } from "./forma";
  *
  * **O rótulo da aba agregada tem dois donos, e os dois ficam.** O seletor
  * escreve "Todos os Meses (Geral)" na opção; `rotuloDaAba`, em
- * `src/lib/constants.ts`, devolve "Geral" para a mesma aba, e é esse que vira
- * título de tela e nome de arquivo CSV. Duas palavras para a mesma coisa, em
- * dois lugares, de propósito: uma é opção de menu e a outra é rótulo curto.
- * Quem unificar decide pelos dois.
+ * `src/texto/forma.ts`, devolve "Geral" para a mesma aba, e é esse que vira
+ * título de tela. Duas palavras para a mesma coisa, em dois lugares, de
+ * propósito: uma é opção de menu e a outra é rótulo curto. Quem unificar
+ * decide pelos dois — e são os dois que se traduzem, ao contrário do `Geral`
+ * sentinela de `lib/padroes.ts`, que é o adm sem nome.
+ *
+ * O nome do arquivo CSV **não** sai mais daí: tem fatia própria em `csv.ts`
+ * desde a #151, porque nome de arquivo é slug e não rótulo.
  *
  * ## Dois plurais sem singular, preservados
  *

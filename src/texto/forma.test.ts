@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { contagem, intervaloEmPalavras, mesEAno, periodoDaAba } from "./forma";
+import { readFileSync } from "node:fs";
+import { ADM_GERAL } from "@/lib/padroes";
+import {
+  contagem,
+  intervaloEmPalavras,
+  mesEAno,
+  periodoDaAba,
+  rotuloDaAba,
+} from "./forma";
 
 /**
  * A trava dos primitivos da camada de texto.
@@ -152,5 +160,56 @@ describe("periodoDaAba", () => {
       expect(p.prefixo).toBe(p.prefixo.trim());
       expect(p.nome).toBe(p.nome.trim());
     }
+  });
+});
+
+describe("rotuloDaAba", () => {
+  it("chama a visão agregada de Geral, e o mês pelo nome dele", () => {
+    expect(rotuloDaAba({ tipo: "todas" })).toBe("Geral");
+    expect(rotuloDaAba({ tipo: "mes", nome: "Setembro26" })).toBe("Setembro26");
+  });
+
+  it("o nome do mês sai igual ao que entrou", () => {
+    // Mesma fronteira de `periodoDaAba`: é nome de aba da planilha.
+    for (const nome of ["Janeiro26", "Agosto26", "Dezembro27"]) {
+      expect(rotuloDaAba({ tipo: "mes", nome })).toBe(nome);
+    }
+  });
+});
+
+/**
+ * A trava do homógrafo, que é o pior defeito pequeno que a #151 mapeou.
+ *
+ * "Geral" é duas coisas sem relação nenhuma:
+ *
+ * - aqui, o rótulo da aba agregada — **texto de tela, que se traduz**;
+ * - em `lib/padroes.ts`, o `ADM_GERAL`: o adm que a planilha não informou,
+ *   que `/apostas` **compara** para esconder o selo — e que não se traduz.
+ *
+ * Unificar as duas por parecerem iguais faz o selo do adm aparecer sempre,
+ * sem erro e sem teste vermelho. O que impede isso é não haver caminho entre
+ * os dois arquivos, e é isso que se confere aqui — do mesmo jeito que
+ * `lib/padroes.test.ts` confere a cerca do outro lado.
+ */
+/** Sem comentário: os docblocks citam de propósito o que o código não pode ter. */
+function codigoSemComentario(caminho: string): string {
+  return readFileSync(caminho, "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/^[ \t]*\/\/.*$/gm, "");
+}
+
+describe("o homógrafo de Geral", () => {
+  it("a camada de texto não importa sentinela nenhuma de `padroes.ts`", () => {
+    const codigo = codigoSemComentario("src/texto/forma.ts");
+    expect(codigo).not.toMatch(/from ["'].*padroes["']/);
+    expect(codigo).not.toContain("ADM_GERAL");
+  });
+
+  it("o rótulo é igual à sentinela hoje, e isso é coincidência registrada", () => {
+    // Se alguém traduzir o rótulo, este teste fica vermelho e lembra de **não**
+    // traduzir o `ADM_GERAL` junto. É o aviso, não a proibição: o rótulo pode
+    // mudar, a sentinela não.
+    expect(rotuloDaAba({ tipo: "todas" })).toBe("Geral");
+    expect(ADM_GERAL).toBe("Geral");
   });
 });

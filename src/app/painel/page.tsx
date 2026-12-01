@@ -28,7 +28,7 @@ import {
   intervaloDeDatas,
   timestampDoISO,
 } from "@/lib/date";
-import { ABA_TODOS, classificarAba, rotuloDaAba } from "@/lib/constants";
+import { ABA_TODOS, classificarAba } from "@/lib/constants";
 import {
   abaDoEndereco,
   abaParaEndereco,
@@ -68,7 +68,7 @@ import {
   Minus,
 } from "lucide-react";
 import Link from "next/link";
-import { intervaloEmPalavras, periodoDaAba } from "@/texto/forma";
+import { intervaloEmPalavras, periodoDaAba, rotuloDaAba } from "@/texto/forma";
 import { textoDoPainel } from "@/texto/painel";
 import { textoDasRotas } from "@/texto/rotas";
 import { SEM_DATA } from "@/lib/padroes";
@@ -511,14 +511,15 @@ export default function PainelPage() {
   // rodapé do bloco.
   const casas = (statsDoRecorte?.bookies ?? stats?.bookies ?? []).slice(0, 8);
   const recentBets = scopedBets.slice(0, 6);
-  const trecho = periodoDaAba(classificarAba(activeTab));
+  const aba = classificarAba(activeTab);
+  const trecho = periodoDaAba(aba);
 
   const T = textoDoPainel();
   // O recorte que a tela inteira está olhando, montado uma vez: nove frases
   // mudam com ele, e antes cada uma repetia o mesmo ternário no JSX.
   const recorte = {
     aba: trecho,
-    rotulo: rotuloDaAba(activeTab),
+    rotulo: rotuloDaAba(aba),
     todasAsAbas: activeTab === ABA_TODOS,
     comIntervalo: periodoAtivo,
     intervalo: periodo,
