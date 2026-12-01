@@ -1,3 +1,4 @@
+import { formatarInteiro } from "@/lib/format";
 import type { BetResult } from "@/lib/types";
 import { contagem, type Periodo, type Trecho } from "./forma";
 
@@ -100,10 +101,11 @@ import { contagem, type Periodo, type Trecho } from "./forma";
  *
  * ## Duas inconsistências preservadas de propósito
  *
- * **O título do CSV não tem singular.** Com uma aposta no filtro, a dica do
- * mouse diz "Baixar as 1 apostas do filtro". Medido, não suposto. A entrada
- * fica como está — este trabalho promete não mudar saída — e o conserto é a
- * #156, com `contagem` de `forma.ts` à mão.
+ * **O título do CSV não tinha singular — consertado na #180.** Dizia "Baixar as
+ * 1 apostas do filtro", e a `contagem` de `forma.ts` não bastava: o **artigo**
+ * concorda junto ("as 7 apostas" contra "a 1 aposta"), e ela resolve só o
+ * substantivo. São duas frases inteiras, como `vazio.naAba` e
+ * `vazio.nosFiltros` logo abaixo.
  *
  * **Três grafias de "void" na mesma tela.** O rodapé do cartão Green/Red
  * escreve "void" em minúscula, o botão de filtro "Void", e a pílula "VOID"
@@ -150,13 +152,21 @@ const APOSTAS = {
   csv: {
     rotulo: "Baixar CSV",
     /**
-     * A dica do mouse do botão, com a contagem já formatada.
+     * A dica do mouse do botão.
      *
-     * Sem singular de propósito — ver o topo do arquivo e a #156. "Excel" e
-     * "Google Sheets" são nomes de produto e não se traduzem.
+     * Duas frases inteiras, e não uma com buraco: o artigo concorda junto do
+     * substantivo, e `contagem` resolve só o substantivo. Ver o topo do arquivo.
+     *
+     * O zero cai no ramo plural, e é o certo em português do Brasil — "Baixar
+     * as 0 apostas". `forma.test.ts` fixa a mesma regra para `contagem`.
+     *
+     * "Excel" e "Google Sheets" são nomes de produto e não se traduzem.
      */
-    titulo: (apostas: string) =>
-      `Baixar as ${apostas} apostas do filtro, para abrir no Excel ou no Google Sheets`,
+    titulo: (quantas: number) =>
+      quantas === 1
+        ? "Baixar a 1 aposta do filtro, para abrir no Excel ou no Google Sheets"
+        : `Baixar as ${formatarInteiro(quantas)} apostas do filtro, para abrir ` +
+          "no Excel ou no Google Sheets",
   },
 
   /**

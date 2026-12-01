@@ -56,38 +56,54 @@ describe("texto das estatísticas", () => {
       T.distribuicao.aria({
         greens: "423",
         reds: "280",
-        pendentes: "11",
-        anuladas: "7",
-        total: "721",
+        pendentes: 11,
+        anuladas: 7,
+        total: 721,
       })
     ).toBe("423 green, 280 red, 11 pendentes, 7 anuladas, de 721 apostas");
   });
 
-  it("a rosca falada não tem singular, como já era", () => {
-    // Com uma aposta só ela diz "de 1 apostas". Está errado, e continua errado
-    // de propósito — consertar mudaria a saída. A barra equivalente de /adms
-    // faz o singular, então as duas telas discordam. A asserção faz do conserto
-    // uma decisão com teste vermelho junto.
+  // A trava desta asserção era o inverso dela até a #180: cobrava "de 1
+  // apostas", para o conserto ser uma decisão com vermelho junto. Chegou o
+  // conserto, e ela foi invertida em vez de apagada — agora cobra o singular.
+  it("a rosca falada tem singular nos três números que flexionam", () => {
     const falada = T.distribuicao.aria({
       greens: "1",
       reds: "0",
-      pendentes: "0",
-      anuladas: "0",
-      total: "1",
+      pendentes: 1,
+      anuladas: 1,
+      total: 1,
     });
-    expect(falada).toContain("de 1 apostas");
-    expect(falada).not.toContain("de 1 aposta,");
+    expect(falada).toBe("1 green, 0 red, 1 pendente, 1 anulada, de 1 aposta");
+    expect(falada).not.toContain("1 apostas");
+    expect(falada).not.toContain("1 pendentes");
+    expect(falada).not.toContain("1 anuladas");
+  });
+
+  // "green" e "red" são estrangeirismo e não flexionam: o site escreve
+  // "5 green, 3 red". "1 green" já estava certo, e continua.
+  it("green e red ficam no singular invariável", () => {
+    const falada = T.distribuicao.aria({
+      greens: "1",
+      reds: "1",
+      pendentes: 4,
+      anuladas: 2,
+      total: 8,
+    });
+    expect(falada).toBe("1 green, 1 red, 4 pendentes, 2 anuladas, de 8 apostas");
   });
 
   it("a rosca fala 'anuladas' onde a legenda escreve 'Void (anulada)'", () => {
     // Mesma coisa, duas grafias, na mesma tela: quem enxerga lê uma e quem ouve
     // lê a outra. É a mesma divergência que /adms tem entre a barra e o selo.
+    // Duas anuladas de propósito: com uma só a frase diz "1 anulada", e o que
+    // se confere aqui é a escolha da palavra, não o plural dela.
     const falada = T.distribuicao.aria({
       greens: "0",
       reds: "0",
-      pendentes: "0",
-      anuladas: "1",
-      total: "1",
+      pendentes: 0,
+      anuladas: 2,
+      total: 2,
     });
     expect(falada).toContain("anuladas");
     expect(falada).not.toContain("Void");

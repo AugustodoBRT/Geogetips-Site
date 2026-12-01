@@ -70,13 +70,15 @@ describe("texto dos controles", () => {
     expect(T.grupo.aria).toBe("Grupo");
   });
 
-  it("o aviso de atraso continua sem singular, como a tela media", () => {
-    // Preservado de propósito: hoje o único grupo com atraso tem três dias, e
-    // trocar para `contagem` mudaria a saída no dia em que fosse um. O
-    // conserto é a #159, e este teste é o que fica vermelho quando ele chegar.
+  // Invertida na #180: cobrava "com 1 dias de atraso", para o conserto ser uma
+  // decisão com vermelho junto. Agora cobra o singular — nos **dois** lugares,
+  // porque o mesmo número é escrito duas vezes na mesma frase e bastava
+  // consertar um para o defeito continuar vivo no outro.
+  it("o aviso de atraso flexiona o dia nos dois lugares da frase", () => {
     const umDia = corrido(T.grupo.atraso({ grupo: "Sigma", dias: 1, ate: "24/11/2026" }));
-    expect(umDia).toContain("com 1 dias de atraso");
-    expect(umDia).toContain("aqui 1 dias depois");
+    expect(umDia).toContain("com 1 dia de atraso");
+    expect(umDia).toContain("aqui 1 dia depois");
+    expect(umDia).not.toContain("1 dias");
   });
 
   it("o seletor de unidade explica a troca e nomeia cada campo", () => {

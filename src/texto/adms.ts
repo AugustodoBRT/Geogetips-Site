@@ -52,16 +52,30 @@ const ADMS = {
      *
      * Diz "anuladas" onde o selo abaixo diz "void" — ver o topo do arquivo.
      */
+    /**
+     * A barra falada: os quatro números e o total numa frase só.
+     *
+     * O total já flexionava; `anuladas` e `pendentes` estavam colados, e saíam
+     * errados **com o dado de demonstração** — `LucasPicks` tem uma anulada e
+     * `DiegoNBA` tem uma pendente, então a frase dizia "1 anuladas" e
+     * "1 pendentes" na suíte de tela, sem nenhum teste alcançar o `aria-label`.
+     * É a #180.
+     *
+     * `greens` e `reds` entram formatados e não flexionam: o site escreve
+     * "5 green, 3 red", e o estrangeirismo fica no singular.
+     */
     ariaDaBarra: (d: {
       adm: string;
       greens: string;
       reds: string;
-      anuladas: string;
-      pendentes: string;
+      anuladas: number;
+      pendentes: number;
       total: number;
     }) =>
-      `${d.adm}: ${d.greens} green, ${d.reds} red, ${d.anuladas} anuladas e ` +
-      `${d.pendentes} pendentes, de ${contagem(d.total, "aposta", "apostas")}`,
+      `${d.adm}: ${d.greens} green, ${d.reds} red, ` +
+      `${contagem(d.anuladas, "anulada", "anuladas")} e ` +
+      `${contagem(d.pendentes, "pendente", "pendentes")}, ` +
+      `de ${contagem(d.total, "aposta", "apostas")}`,
 
     /** Os rótulos dos quatro selos, na ordem em que a barra os desenha. */
     fatias: {
