@@ -6,7 +6,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
       rel="stylesheet"
     />
     <?!= include('estilo'); ?>
@@ -40,35 +40,27 @@
       </p>
       <? } else { ?>
       <h1>Resultados do GeogeTips</h1>
-      <p class="sub"><?= dados.aba ?> · canal gratuito</p>
+      <p class="sub">Canal gratuito · <span id="resumo-recorte"></span></p>
 
-      <div class="cartoes">
-        <div class="cartao">
-          <div class="rotulo">Lucro</div>
-          <div class="valor" data-moeda="<?= dados.lucro ?>"></div>
+      <div class="controles">
+        <div class="trilho">
+          <span class="titulo-filtro">Mês</span>
+          <div class="trilho-meses" id="meses" role="group" aria-label="Mês"></div>
         </div>
-        <div class="cartao">
-          <div class="rotulo">ROI</div>
-          <div class="valor" data-pct="<?= dados.roi ?>"></div>
-        </div>
-        <div class="cartao">
-          <div class="rotulo">Apostas</div>
-          <div class="valor"><?= dados.apostas ?></div>
-        </div>
-        <div class="cartao">
-          <div class="rotulo">Taxa de acerto</div>
-          <div class="valor" data-pct-neutro="<?= dados.taxaAcerto ?>"></div>
-        </div>
-        <div class="cartao">
-          <div class="rotulo">Pendentes</div>
-          <div class="valor"><?= dados.pendentes ?></div>
-        </div>
+        <div class="trilho trilho-filtro" id="filtros"></div>
       </div>
+
+      <!-- Tudo daqui para baixo é pintado pelo cliente.html, porque muda a
+           cada filtro. O servidor manda as apostas; quem soma é o navegador,
+           com o mesmo Contas de src/lib. -->
+      <div class="cartoes" id="cartoes"></div>
 
       <div class="grafico">
         <div class="rotulo">Evolução da banca</div>
         <div id="curva"></div>
       </div>
+
+      <div class="cartao feed" id="feed"></div>
 
       <p class="rodape">
         Os números saem da
@@ -81,8 +73,11 @@
       </p>
 
       <script>
-        window.CURVA = <?= JSON.stringify(dados.curva) ?>;
+        // <?!= ?> e não <?= ?>: o segundo escapa HTML e transformaria as aspas
+        // do JSON em &quot;, quebrando o parse antes de a página abrir.
+        window.DADOS = <?!= JSON.stringify(dados) ?>;
       </script>
+      <?!= include('contas-cliente'); ?>
       <?!= include('cliente'); ?>
       <? } ?>
     </div>

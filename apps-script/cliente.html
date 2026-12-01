@@ -1,124 +1,417 @@
 <script>
   /**
-   * Formatação e a curva da banca, no navegador.
+   * Painel-ponte — o que roda no navegador.
    *
-   * Nada de conta aqui: os valores chegam prontos do Painel.gs, que os pegou
-   * do Contas.gs. Este arquivo só decide como eles aparecem.
+   * O servidor manda as apostas do mês e o mesmo Contas de src/lib. Filtrar
+   * recalcula aqui, com `Contas.computeStatsFromBets`, e é por isso que o
+   * total filtrado sempre fecha com o total do mês: é o mesmo código somando,
+   * não uma segunda conta escrita para a tela.
+   *
+   * Trocar de mês é a única ação que volta ao servidor.
    */
   (function () {
+    var D = window.DADOS;
+    if (!D || D.erro) return;
+
     // Mesmo locale do site (LOCALE_DOS_NUMEROS, em src/lib/format.ts). Quando
     // o site virar para inglês, este é um dos pontos que acompanha.
     var LOCALE = "pt-BR";
+    var PAGINA = 50;
 
-    var moeda = new Intl.NumberFormat(LOCALE, {
+    var moedaSinal = new Intl.NumberFormat(LOCALE, {
       style: "currency",
       currency: "BRL",
       signDisplay: "always",
     });
+    var moeda = new Intl.NumberFormat(LOCALE, { style: "currency", currency: "BRL" });
 
-    function cor(elemento, valor) {
-      elemento.classList.add(valor >= 0 ? "verde" : "vermelho");
+    /**
+     * Quantos valores um grupo de filtro mostra antes de "mais N".
+     *
+     * Setembro26 tem 33 casas. Todas abertas, as pílulas de casa ocupavam
+     * quatro linhas e empurravam os KPIs para fora da primeira tela — o
+     * filtro afogava justamente o que a pessoa veio ver.
+     */
+    var FILTROS_VISIVEIS = 10;
+
+    var estado = {
+      aba: D.aba,
+      apostas: D.apostas,
+      filtros: { esporte: [], tipster: [], casa: [], resultado: [] },
+      aberto: {},
+      limite: PAGINA,
+      carregando: false,
+    };
+
+    /**
+     * A planilha é alimentada por bot a partir das mensagens do canal: o texto
+     * de PARTIDA e TIP é de fora e nunca entra em innerHTML sem passar aqui.
+     */
+    function esc(valor) {
+      return String(valor == null ? "" : valor).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
     }
 
-    document.querySelectorAll("[data-moeda]").forEach(function (el) {
-      var v = parseFloat(el.dataset.moeda);
-      el.textContent = moeda.format(v);
-      cor(el, v);
-    });
+    function $(id) {
+      return document.getElementById(id);
+    }
 
-    document.querySelectorAll("[data-pct]").forEach(function (el) {
-      var v = parseFloat(el.dataset.pct);
-      el.textContent = (v >= 0 ? "+" : "") + v.toFixed(2).replace(".", ",") + "%";
-      cor(el, v);
-    });
+    /* ----------------------------------------------------------- filtros */
 
-    // Taxa de acerto não ganha cor: 48% não é "ruim" nem "bom" sem a odd ao
-    // lado, e pintar de vermelho sugere uma leitura que o número não sustenta.
-    document.querySelectorAll("[data-pct-neutro]").forEach(function (el) {
-      el.textContent = parseFloat(el.dataset.pctNeutro).toFixed(1).replace(".", ",") + "%";
-    });
+    /** Os valores presentes no mês, do mais frequente para o menos. */
+    function valoresDe(campo) {
+      var conta = {};
+      estado.apostas.forEach(function (b) {
+        var v = b[campo];
+        if (v) conta[v] = (conta[v] || 0) + 1;
+      });
+      return Object.keys(conta).sort(function (a, b) {
+        return conta[b] - conta[a] || a.localeCompare(b);
+      });
+    }
+
+    /** Filtro vazio não restringe nada — é "todos", não "nenhum". */
+    function passa(bet) {
+      var f = estado.filtros;
+      if (f.esporte.length && f.esporte.indexOf(bet.esporte) === -1) return false;
+      if (f.tipster.length && f.tipster.indexOf(bet.tipster) === -1) return false;
+      if (f.casa.length && f.casa.indexOf(bet.casa) === -1) return false;
+      if (f.resultado.length && f.resultado.indexOf(bet.resultado) === -1) return false;
+      return true;
+    }
+
+    function filtradas() {
+      return estado.apostas.filter(passa);
+    }
+
+    function algumFiltro() {
+      var f = estado.filtros;
+      return (
+        f.esporte.length + f.tipster.length + f.casa.length + f.resultado.length > 0
+      );
+    }
+
+    function alternar(campo, valor) {
+      var lista = estado.filtros[campo];
+      var i = lista.indexOf(valor);
+      if (i === -1) lista.push(valor);
+      else lista.splice(i, 1);
+      estado.limite = PAGINA;
+      pintar();
+    }
+
+    /* ------------------------------------------------------------ pintar */
+
+    function pintarMeses() {
+      var alvo = $("meses");
+      alvo.innerHTML = "";
+      D.meses.forEach(function (mes) {
+        var b = document.createElement("button");
+        b.className = "pilula";
+        b.type = "button";
+        b.textContent = mes;
+        b.setAttribute("aria-pressed", String(mes === estado.aba));
+        b.onclick = function () {
+          if (mes !== estado.aba) trocarMes(mes);
+        };
+        alvo.appendChild(b);
+      });
+    }
+
+    var GRUPOS = [
+      { campo: "resultado", titulo: "Resultado" },
+      { campo: "esporte", titulo: "Esporte" },
+      { campo: "tipster", titulo: "Adm" },
+      { campo: "casa", titulo: "Casa" },
+    ];
+
+    function pintarFiltros() {
+      var alvo = $("filtros");
+      alvo.innerHTML = "";
+
+      GRUPOS.forEach(function (g) {
+        var valores = valoresDe(g.campo);
+        // Filtro de um valor só não filtra nada: esconder evita uma pílula que
+        // não faz diferença nenhuma ao ser clicada.
+        if (valores.length < 2) return;
+
+        var linha = document.createElement("div");
+        linha.className = "trilho trilho-filtro";
+
+        var titulo = document.createElement("span");
+        titulo.className = "titulo-filtro";
+        titulo.textContent = g.titulo;
+        linha.appendChild(titulo);
+
+        // Valor escolhido aparece sempre, mesmo fora dos mais usados: um
+        // filtro ativo que some da tela não tem como ser desmarcado.
+        var escolhidos = estado.filtros[g.campo];
+        var visiveis = estado.aberto[g.campo]
+          ? valores
+          : valores.filter(function (v, i) {
+              return i < FILTROS_VISIVEIS || escolhidos.indexOf(v) !== -1;
+            });
+
+        visiveis.forEach(function (v) {
+          var b = document.createElement("button");
+          b.className = "pilula";
+          b.type = "button";
+          b.textContent = v;
+          b.setAttribute("aria-pressed", String(escolhidos.indexOf(v) !== -1));
+          b.onclick = function () {
+            alternar(g.campo, v);
+          };
+          linha.appendChild(b);
+        });
+
+        var escondidos = valores.length - visiveis.length;
+        if (escondidos > 0 || estado.aberto[g.campo]) {
+          var mais = document.createElement("button");
+          mais.className = "mais-filtro";
+          mais.type = "button";
+          mais.textContent = estado.aberto[g.campo] ? "menos" : "mais " + escondidos;
+          mais.onclick = function () {
+            estado.aberto[g.campo] = !estado.aberto[g.campo];
+            pintarFiltros();
+          };
+          linha.appendChild(mais);
+        }
+
+        alvo.appendChild(linha);
+      });
+
+      if (algumFiltro()) {
+        var limpar = document.createElement("button");
+        limpar.className = "limpar";
+        limpar.type = "button";
+        limpar.textContent = "Limpar filtros";
+        limpar.onclick = function () {
+          estado.filtros = { esporte: [], tipster: [], casa: [], resultado: [] };
+          estado.limite = PAGINA;
+          pintar();
+        };
+        alvo.appendChild(limpar);
+      }
+    }
+
+    /**
+     * Um KPI. `nota` é a linha pequena embaixo do número.
+     *
+     * O tamanho do número é do CSS, por container query (ver `.valor`): ele
+     * se mede pela largura do cartão, e não por um degrau escolhido aqui.
+     */
+    function cartao(rotulo, texto, cor, nota) {
+      return (
+        '<div class="cartao"><div class="rotulo">' +
+        esc(rotulo) +
+        '</div><div class="valor' +
+        (cor ? " " + cor : "") +
+        '">' +
+        esc(texto) +
+        "</div>" +
+        (nota ? '<div class="nota">' + esc(nota) + "</div>" : "") +
+        "</div>"
+      );
+    }
+
+    function pintarCartoes(bets) {
+      var s = Contas.computeStatsFromBets(bets);
+      var sinal = function (v) {
+        return v >= 0 ? "verde" : "vermelho";
+      };
+
+      // Quatro cartões, não cinco: com cinco, o último caía sozinho numa
+      // linha inteira em tela média. Pendentes vira a nota de Apostas, que é
+      // onde ele faz sentido — pendente é aposta que ainda não resolveu.
+      $("cartoes").innerHTML =
+        cartao("Lucro", moedaSinal.format(s.totalLucro), sinal(s.totalLucro)) +
+        cartao(
+          "ROI",
+          (s.roi >= 0 ? "+" : "") + s.roi.toFixed(2).replace(".", ",") + "%",
+          sinal(s.roi)
+        ) +
+        cartao(
+          "Apostas",
+          String(s.totalBets),
+          null,
+          s.pendings === 1 ? "1 pendente" : s.pendings + " pendentes"
+        ) +
+        // Taxa de acerto não ganha cor: 32% não é "ruim" sem a odd ao lado, e
+        // pintar de vermelho sugere uma leitura que o número não sustenta.
+        cartao(
+          "Taxa de acerto",
+          s.taxaAcerto.toFixed(1).replace(".", ",") + "%",
+          null,
+          s.greens + " green · " + s.reds + " red"
+        );
+
+      $("resumo-recorte").textContent =
+        estado.aba +
+        (algumFiltro() ? " · " + bets.length + " de " + estado.apostas.length : "");
+    }
 
     /* ------------------------------------------------------------- curva */
 
-    var pontos = window.CURVA || [];
-    var alvo = document.getElementById("curva");
-    if (!alvo || pontos.length < 2) return;
+    function pintarCurva(bets) {
+      var alvo = $("curva");
 
-    var L = 900;
-    var A = 220;
-    var MARGEM = 8;
+      // agruparPorDia devolve na ordem do feed (recente primeiro, longo prazo
+      // no fim); a curva precisa do contrário. O lucro de cada dia vem pronto
+      // de lá — nenhuma regra nova aqui.
+      var dias = Contas.agruparPorDia(bets).slice();
+      dias.sort(function (a, b) {
+        return Contas.parseDateTimestamp(a.data) - Contas.parseDateTimestamp(b.data);
+      });
 
-    var valores = pontos.map(function (p) {
-      return p.lucro;
-    });
-    var teto = Math.max.apply(null, valores.concat([0]));
-    var piso = Math.min.apply(null, valores.concat([0]));
-    var amplitude = teto - piso || 1;
+      var acumulado = 0;
+      var pontos = dias.map(function (d) {
+        acumulado += d.lucro;
+        return { data: d.data, lucro: Math.round(acumulado * 100) / 100 };
+      });
 
-    function x(i) {
-      return (i / (pontos.length - 1)) * L;
+      if (pontos.length < 2) {
+        alvo.innerHTML = '<div class="vazio">Um dia só não desenha curva.</div>';
+        return;
+      }
+
+      var L = 900;
+      var A = 220;
+      var M = 8;
+      var valores = pontos.map(function (p) {
+        return p.lucro;
+      });
+      var teto = Math.max.apply(null, valores.concat([0]));
+      var piso = Math.min.apply(null, valores.concat([0]));
+      var amplitude = teto - piso || 1;
+
+      var x = function (i) {
+        return (i / (pontos.length - 1)) * L;
+      };
+      var y = function (v) {
+        return M + (1 - (v - piso) / amplitude) * (A - M * 2);
+      };
+
+      var zero = y(0);
+      var linha = pontos
+        .map(function (p, i) {
+          return (i === 0 ? "M" : "L") + x(i).toFixed(1) + " " + y(p.lucro).toFixed(1);
+        })
+        .join(" ");
+      var area = linha + " L" + L + " " + zero.toFixed(1) + " L0 " + zero.toFixed(1) + " Z";
+
+      // Verde acima do zero e vermelha abaixo, como no gráfico do site: a mesma
+      // área é pintada duas vezes, cada uma recortada no seu lado da linha.
+      var ids = "c" + Date.now();
+      alvo.innerHTML =
+        '<svg viewBox="0 0 ' + L + " " + A + '" preserveAspectRatio="none" ' +
+        'style="width:100%;height:' + A + 'px;display:block;margin-top:10px">' +
+        "<defs>" +
+        '<clipPath id="acima' + ids + '"><rect x="0" y="0" width="' + L + '" height="' + zero.toFixed(1) + '"/></clipPath>' +
+        '<clipPath id="abaixo' + ids + '"><rect x="0" y="' + zero.toFixed(1) + '" width="' + L + '" height="' + (A - zero).toFixed(1) + '"/></clipPath>' +
+        "</defs>" +
+        '<line x1="0" y1="' + zero.toFixed(1) + '" x2="' + L + '" y2="' + zero.toFixed(1) + '" stroke="var(--border-strong)" stroke-width="1"/>' +
+        '<path d="' + area + '" fill="var(--green)" opacity="0.12" clip-path="url(#acima' + ids + ')"/>' +
+        '<path d="' + area + '" fill="var(--red)" opacity="0.12" clip-path="url(#abaixo' + ids + ')"/>' +
+        '<path d="' + linha + '" fill="none" stroke="var(--green)" stroke-width="2" vector-effect="non-scaling-stroke" clip-path="url(#acima' + ids + ')"/>' +
+        '<path d="' + linha + '" fill="none" stroke="var(--red)" stroke-width="2" vector-effect="non-scaling-stroke" clip-path="url(#abaixo' + ids + ')"/>' +
+        "</svg>" +
+        '<div class="sub" style="display:flex;justify-content:space-between;margin-top:6px">' +
+        "<span>" + esc(pontos[0].data) + "</span>" +
+        "<span>" + esc(pontos[pontos.length - 1].data) + "</span></div>";
     }
-    function y(v) {
-      return MARGEM + (1 - (v - piso) / amplitude) * (A - MARGEM * 2);
+
+    /* -------------------------------------------------------------- feed */
+
+    var SELO = { GREEN: "selo-green", RED: "selo-red", VOID: "selo-void", PENDENTE: "selo-pendente" };
+
+    function pintarFeed(bets) {
+      var alvo = $("feed");
+
+      if (bets.length === 0) {
+        alvo.innerHTML = '<div class="vazio">Nenhuma aposta com esses filtros.</div>';
+        return;
+      }
+
+      var visiveis = bets.slice(0, estado.limite);
+      var html = visiveis
+        .map(function (b) {
+          var lucro =
+            b.resultado === "PENDENTE"
+              ? '<span class="quando">' + esc(moeda.format(b.valor)) + "</span>"
+              : '<span class="' + (b.lucro >= 0 ? "verde" : "vermelho") + '">' +
+                esc(moedaSinal.format(b.lucro)) +
+                "</span>";
+
+          return (
+            '<div class="linha-aposta">' +
+            '<span class="quando">' + esc(b.data) + "</span>" +
+            "<span>" +
+            '<span class="partida">' + esc(b.partida) + "</span><br>" +
+            '<span class="oque">' + esc(b.tip) + "</span><br>" +
+            '<span class="onde">' + esc(b.casa) + " · " + esc(b.esporte) + " · " + esc(b.tipster) +
+            " · odd " + esc(String(b.odd).replace(".", ",")) + "</span>" +
+            "</span>" +
+            '<span class="selo ' + (SELO[b.resultado] || "selo-void") + '">' + esc(b.resultado) + "</span>" +
+            '<span class="resultado-lucro">' + lucro + "</span>" +
+            "</div>"
+          );
+        })
+        .join("");
+
+      alvo.innerHTML = html;
+
+      if (bets.length > visiveis.length) {
+        var mais = document.createElement("button");
+        mais.className = "mais";
+        mais.type = "button";
+        mais.textContent =
+          "Mostrar mais " + Math.min(PAGINA, bets.length - visiveis.length) +
+          " (de " + (bets.length - visiveis.length) + " restantes)";
+        mais.onclick = function () {
+          estado.limite += PAGINA;
+          pintarFeed(filtradas());
+        };
+        alvo.appendChild(mais);
+      }
     }
 
-    var zero = y(0);
-    var linha = pontos
-      .map(function (p, i) {
-        return (i === 0 ? "M" : "L") + x(i).toFixed(1) + " " + y(p.lucro).toFixed(1);
-      })
-      .join(" ");
+    /* ------------------------------------------------------------- mês */
 
-    // Verde acima do zero e vermelha abaixo, como no gráfico do site. O truque
-    // é um recorte por metade: a mesma área é pintada duas vezes, cada uma
-    // limitada ao seu lado da linha do zero.
-    var area = linha + " L" + L + " " + zero + " L0 " + zero + " Z";
+    function trocarMes(mes) {
+      if (estado.carregando) return;
+      estado.carregando = true;
+      document.body.classList.add("carregando");
 
-    alvo.innerHTML =
-      '<svg viewBox="0 0 ' +
-      L +
-      " " +
-      A +
-      '" preserveAspectRatio="none" style="width:100%;height:' +
-      A +
-      'px;display:block;margin-top:10px">' +
-      '<defs><clipPath id="acima"><rect x="0" y="0" width="' +
-      L +
-      '" height="' +
-      zero.toFixed(1) +
-      '"/></clipPath>' +
-      '<clipPath id="abaixo"><rect x="0" y="' +
-      zero.toFixed(1) +
-      '" width="' +
-      L +
-      '" height="' +
-      (A - zero).toFixed(1) +
-      '"/></clipPath></defs>' +
-      '<line x1="0" y1="' +
-      zero.toFixed(1) +
-      '" x2="' +
-      L +
-      '" y2="' +
-      zero.toFixed(1) +
-      '" stroke="var(--border-strong)" stroke-width="1"/>' +
-      '<path d="' +
-      area +
-      '" fill="var(--green)" opacity="0.12" clip-path="url(#acima)"/>' +
-      '<path d="' +
-      area +
-      '" fill="var(--red)" opacity="0.12" clip-path="url(#abaixo)"/>' +
-      '<path d="' +
-      linha +
-      '" fill="none" stroke="var(--green)" stroke-width="2" vector-effect="non-scaling-stroke" clip-path="url(#acima)"/>' +
-      '<path d="' +
-      linha +
-      '" fill="none" stroke="var(--red)" stroke-width="2" vector-effect="non-scaling-stroke" clip-path="url(#abaixo)"/>' +
-      "</svg>" +
-      '<div class="sub" style="display:flex;justify-content:space-between;margin-top:6px">' +
-      "<span>" +
-      pontos[0].data +
-      "</span><span>" +
-      pontos[pontos.length - 1].data +
-      "</span></div>";
+      google.script.run
+        .withSuccessHandler(function (apostas) {
+          estado.aba = mes;
+          estado.apostas = apostas;
+          estado.filtros = { esporte: [], tipster: [], casa: [], resultado: [] };
+          estado.limite = PAGINA;
+          estado.carregando = false;
+          document.body.classList.remove("carregando");
+          pintar();
+        })
+        .withFailureHandler(function (erro) {
+          estado.carregando = false;
+          document.body.classList.remove("carregando");
+          $("feed").innerHTML =
+            '<div class="erro">Não foi possível carregar ' + esc(mes) + ": " +
+            esc(erro && erro.message ? erro.message : erro) + "</div>";
+        })
+        .apostasDaAba(mes);
+    }
+
+    function pintar() {
+      var bets = filtradas();
+      pintarMeses();
+      pintarFiltros();
+      pintarCartoes(bets);
+      pintarCurva(bets);
+      pintarFeed(bets);
+    }
+
+    pintar();
   })();
 </script>

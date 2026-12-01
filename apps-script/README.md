@@ -10,15 +10,29 @@ telas.
 | Arquivo | Origem |
 |---|---|
 | `Painel.gs` | escrito à mão — lê a planilha, monta o payload |
-| `pagina.html` | escrito à mão — a tela |
-| `cliente.html` | escrito à mão — formatação e a curva em SVG |
+| `pagina.html` | escrito à mão — o esqueleto da tela |
+| `cliente.html` | escrito à mão — filtros, KPIs, curva e feed |
 | `appsscript.json` | escrito à mão — manifesto |
 | **`Contas.gs`** | **gerado** de `src/lib/{stats,dias,linhas,constants,date}.ts` |
+| **`contas-cliente.html`** | **gerado** — o mesmo bundle, para o navegador |
 | **`estilo.html`** | **gerado** dos blocos de token do `src/app/globals.css` |
 
-Os dois gerados saem de `npm run gerar:contas`. **Não edite nenhum dos dois à
+Os três gerados saem de `npm run gerar:contas`. **Não edite nenhum deles à
 mão** — a próxima geração apaga a mudança, e, pior, o painel passa a mostrar
 número ou cor diferente do site. Mexa no TypeScript e gere de novo.
+
+## Onde cada conta acontece
+
+O servidor manda as apostas do mês inteiro e o mesmo `Contas` para o
+navegador. Filtrar por esporte ou adm **recalcula no cliente**, com
+`Contas.computeStatsFromBets` — a mesma função que o site usa.
+
+Isso é o que faz o total filtrado fechar com o total do mês: é o mesmo código
+somando, não uma segunda conta escrita para a tela. E é instantâneo, porque
+não há ida ao servidor por clique.
+
+Trocar de **mês** é a única ação que volta ao Google, por
+`google.script.run.apostasDaAba`.
 
 ## Por que as contas vêm compiladas
 
@@ -95,13 +109,25 @@ Quatro coisas que só a publicação responde:
    Google e continua claro.
 4. **Acesso anônimo**, em aba anônima, sem nenhuma conta logada.
 
+## Cache
+
+Todo mês passa dos 100KB que o `CacheService` aceita por chave — medidos em
+01/12/2026, vão de 251KB (Julho26) a 623KB (Abril26, com 2452 apostas). Por
+isso o JSON é **fatiado** em pedaços de 80KB, com uma chave extra guardando em
+quantos ele ficou. Pedaço que falte invalida o conjunto e manda reler: meio
+JSON é pior que nenhum cache.
+
 ## O que ficou fora, de propósito
 
 - **Logos das casas e selos de esporte** — casa e esporte saem como texto.
-- **As outras telas** (feed, estatísticas, adms, histórico).
+- **A visão "todos os meses"**, que o site tem em `/historico`. Exigiria ler as
+  seis abas numa tacada; um mês por vez já cobre o uso.
+- **Busca por texto, intervalo de datas e faixa de odd**, que o site tem no
+  feed. Os quatro filtros aqui (resultado, esporte, adm, casa) cobrem o grosso.
+- **Estatísticas e ranking de adms** como telas próprias.
 - **Idioma.** O painel está em português; o site vai ao ar em inglês. Se a
   ponte durar, isto vira divergência visível e precisa de decisão.
 - **O grupo Sigma.** Se um dia vier para cá, os 3 dias de atraso precisam ser
-  aplicados **no servidor**, antes de os dados saírem do `doGet`, como já
-  acontece em `/api/bets` e `/api/resumo`. Sem isso o painel público entrega
-  entrada paga de graça.
+  aplicados **no servidor**, dentro de `apostasDaAba`, como já acontece em
+  `/api/bets` e `/api/resumo`. Sem isso o painel público entrega entrada paga
+  de graça — e `apostasDaAba` é chamável do console de qualquer visitante.

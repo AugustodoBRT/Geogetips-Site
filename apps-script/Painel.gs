@@ -10,15 +10,22 @@
  * **Nada escreve.** O web app é publicado como "qualquer pessoa" e executa
  * como o dono da planilha. Nessa configuração o script não sabe quem está do
  * outro lado — `Session.getActiveUser().getEmail()` volta vazio para visitante
- * anônimo — e qualquer função exposta roda com os poderes do dono. Um
- * visitante consegue chamá-la pelo console do navegador. Por isso o manifesto
- * pede só `spreadsheets.readonly`: mesmo uma escrita escrita por engano não
- * teria permissão para acontecer.
+ * anônimo — e qualquer função exposta roda com os poderes do dono. Por isso o
+ * manifesto pede só `spreadsheets.readonly`: mesmo uma escrita escrita por
+ * engano não teria permissão de acontecer.
  *
  * **Nada recalcula.** ROI inclui anuladas e pendentes no investido, taxa de
  * acerto só olha finalizadas, VOID zera o lucro. Essas regras vivem em
  * src/lib/stats.ts e chegam aqui compiladas. Se você está prestes a escrever
  * uma conta neste arquivo, pare: ela já existe do outro lado.
+ *
+ * ## Por que as apostas vão inteiras para o navegador
+ *
+ * Os filtros (esporte, adm, casa, resultado) recalculam os KPIs. Fazer isso no
+ * servidor custaria uma ida ao Google por clique — um a três segundos para
+ * marcar "Futebol". Com as apostas do mês no cliente, que também recebe o
+ * mesmo Contas.gs, filtrar é instantâneo e continua usando as funções do site.
+ * Trocar de MÊS é que volta ao servidor, e é uma ação deliberada.
  */
 
 /** A planilha pública do grupo gratuito. O ID não é segredo — o site o traz como padrão. */
@@ -28,7 +35,7 @@ var PLANILHA_ID = "1wIUWUDb4EjV2BfXZgIpYqOwxtjUEpkS46glw0nwdFEc";
 var FAIXA = "B4:L";
 
 /**
- * Quanto tempo a página fica em cache.
+ * Quanto tempo o mês fica em cache.
  *
  * Sem isto cada visita relê a planilha inteira no servidor do Google. O site
  * usa 15s para o mês corrente; aqui 60s, porque não há revalidação em segundo
@@ -36,12 +43,20 @@ var FAIXA = "B4:L";
  */
 var CACHE_SEGUNDOS = 60;
 
-/** Só o resultado calculado entra no cache: a planilha crua estoura os 100KB por chave. */
-var CHAVE_CACHE = "painel-v1";
+/**
+ * O CacheService recusa valor acima de 100KB por chave, e **todo** mês passa
+ * disso: medidos em 01/12/2026, vão de 251KB (Julho26) a 623KB (Abril26, com
+ * 2452 apostas). Guardar em uma chave só não cachearia nada — por isso o JSON
+ * é fatiado, com uma chave extra dizendo em quantos pedaços ele ficou.
+ *
+ * 80KB dá folga confortável sob o teto.
+ */
+var CACHE_PEDACO = 80 * 1024;
 
-function doGet() {
+function doGet(e) {
+  var pedido = e && e.parameter ? e.parameter.mes : null;
   var pagina = HtmlService.createTemplateFromFile("pagina");
-  pagina.dados = dadosDoPainel();
+  pagina.dados = dadosDoPainel(pedido);
 
   return pagina
     .evaluate()
@@ -50,102 +65,162 @@ function doGet() {
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
-/** Usado pelo template para costurar estilo.html na página. */
+/** Usado pelo template para costurar estilo.html e companhia na página. */
 function include(nome) {
   return HtmlService.createHtmlOutputFromFile(nome).getContent();
 }
 
 /**
- * Os números da aba mais recente, prontos para a tela.
+ * As abas de mês da planilha, da mais recente para a mais antiga.
  *
- * Devolve sempre um objeto; falha vira `{ erro: "..." }` e a página mostra o
- * erro como erro. Nunca devolve dado inventado — a mesma regra do site, onde
- * falha de leitura não pode cair em dados falsos em silêncio.
+ * `ordemDaAba` devolve 0 para o que não é mês no padrão da planilha
+ * ("Setembro26"), e é isso que mantém aba de apoio fora da navegação sem
+ * precisar de lista negra.
  */
-function dadosDoPainel() {
-  var cache = CacheService.getScriptCache();
-  var guardado = cache.get(CHAVE_CACHE);
-  if (guardado) return JSON.parse(guardado);
+function mesesDisponiveis() {
+  var abas = SpreadsheetApp.openById(PLANILHA_ID).getSheets();
+  var meses = [];
 
-  try {
-    var planilha = SpreadsheetApp.openById(PLANILHA_ID);
-    var aba = abaMaisRecente(planilha);
-    if (!aba) return { erro: "Nenhuma aba de mês encontrada na planilha." };
-
-    // getDisplayValues, e não getValues: devolve o texto como está na tela
-    // ("R$ 100,00", "03/09/2026", "GREEN"), que é exatamente o que o site
-    // recebe do CSV. getValues devolveria Date e Number, e aí o parsing do
-    // linhasParaBets receberia um tipo que ele não espera.
-    var linhas = planilha.getSheetByName(aba).getRange(FAIXA).getDisplayValues();
-    var apostas = Contas.linhasParaBets(aba, linhas);
-
-    if (apostas.length === 0) return { erro: "A aba " + aba + " não tem apostas." };
-
-    var s = Contas.computeStatsFromBets(apostas);
-    var dados = {
-      aba: aba,
-      lucro: s.totalLucro,
-      unidades: s.totalUnidades,
-      roi: s.roi,
-      apostas: s.totalBets,
-      taxaAcerto: s.taxaAcerto,
-      pendentes: s.pendings,
-      curva: curvaDaBanca(apostas),
-      atualizado: new Date().toISOString(),
-    };
-
-    cache.put(CHAVE_CACHE, JSON.stringify(dados), CACHE_SEGUNDOS);
-    return dados;
-  } catch (e) {
-    // A mensagem do Google aqui costuma ser útil ("You do not have permission
-    // to call openById"), e esconder isso atrás de "erro ao carregar" só
-    // transforma um problema de permissão em meia hora de investigação.
-    return { erro: String(e && e.message ? e.message : e) };
-  }
-}
-
-/**
- * A aba do mês corrente; se ela não existir, a mais recente que existir.
- *
- * O fallback não é luxo: a operação parou em setembro de 2026 e a planilha não
- * tem aba de outubro em diante. Sem isto o painel abriria vazio justamente
- * agora, que é quando ele precisa provar que funciona.
- */
-function abaMaisRecente(planilha) {
-  var doMes = Contas.abaDoMesAtual();
-  var melhor = null;
-  var melhorOrdem = -1;
-
-  var abas = planilha.getSheets();
   for (var i = 0; i < abas.length; i++) {
     var nome = abas[i].getName();
-    if (nome === doMes) return nome;
-
     var ordem = Contas.ordemDaAba(nome);
-    if (ordem > melhorOrdem) {
-      melhorOrdem = ordem;
-      melhor = nome;
-    }
+    if (ordem > 0) meses.push({ nome: nome, ordem: ordem });
   }
-  return melhor;
+
+  meses.sort(function (a, b) {
+    return b.ordem - a.ordem;
+  });
+  return meses;
 }
 
 /**
- * Lucro acumulado dia a dia, do mais antigo para o mais novo.
+ * Tudo que a primeira pintura precisa: a lista de meses e o mês escolhido.
  *
- * `agruparPorDia` devolve na ordem do feed (mais recente primeiro, longo prazo
- * no fim), que é o contrário do que uma curva precisa. A soma é acumulada
- * aqui, mas o lucro de cada dia vem pronto de lá — nenhuma regra nova.
+ * Falha vira `{ erro: "..." }` e a página mostra o erro como erro. Nunca
+ * devolve dado inventado — a mesma regra do site, onde falha de leitura não
+ * pode cair em dados falsos em silêncio.
  */
-function curvaDaBanca(apostas) {
-  var dias = Contas.agruparPorDia(apostas).slice();
-  dias.sort(function (a, b) {
-    return Contas.parseDateTimestamp(a.data) - Contas.parseDateTimestamp(b.data);
-  });
+function dadosDoPainel(pedido) {
+  try {
+    var meses = mesesDisponiveis();
+    if (meses.length === 0) return { erro: "Nenhuma aba de mês encontrada na planilha." };
 
-  var acumulado = 0;
-  return dias.map(function (dia) {
-    acumulado += dia.lucro;
-    return { data: dia.data, lucro: Math.round(acumulado * 100) / 100 };
-  });
+    // O mês pedido só vale se existir de verdade. Sem esta conferência, o
+    // parâmetro do endereço viraria nome de aba arbitrário indo direto para
+    // o getSheetByName.
+    var escolhido = null;
+    for (var i = 0; i < meses.length; i++) {
+      if (meses[i].nome === pedido) escolhido = pedido;
+    }
+    // Sem pedido válido: o mês corrente, se existir, senão o mais recente.
+    // O fallback não é luxo — a operação parou em setembro de 2026 e a
+    // planilha não tem aba depois disso.
+    if (!escolhido) {
+      var doMes = Contas.abaDoMesAtual();
+      escolhido = meses[0].nome;
+      for (var j = 0; j < meses.length; j++) {
+        if (meses[j].nome === doMes) escolhido = doMes;
+      }
+    }
+
+    return {
+      meses: meses.map(function (m) {
+        return m.nome;
+      }),
+      aba: escolhido,
+      apostas: apostasDaAba(escolhido),
+    };
+  } catch (erro) {
+    return { erro: mensagemDe(erro) };
+  }
+}
+
+/**
+ * As apostas de uma aba, cruas, prontas para o cliente filtrar.
+ *
+ * **Exposta ao navegador** por `google.script.run`, para a troca de mês não
+ * recarregar a página inteira. É leitura pura, e o manifesto só concede
+ * `spreadsheets.readonly` — mas o nome da aba ainda é conferido contra as abas
+ * reais, porque quem chama do console escolhe o argumento.
+ *
+ * Nota para quando o Sigma entrar: a planilha dele é privada e as apostas têm
+ * 3 dias de atraso, aplicados no servidor (ver /api/bets). O atraso teria de
+ * ser aplicado AQUI, antes do retorno — caso contrário esta função entrega
+ * entrada paga de graça para quem souber chamá-la.
+ */
+function apostasDaAba(aba) {
+  var planilha = SpreadsheetApp.openById(PLANILHA_ID);
+
+  var existe = false;
+  var abas = planilha.getSheets();
+  for (var i = 0; i < abas.length; i++) {
+    if (abas[i].getName() === aba) existe = true;
+  }
+  if (!existe) throw new Error("Mês inexistente.");
+
+  var chave = "mes-v2-" + aba;
+  var guardado = lerDoCache(chave);
+  if (guardado) return JSON.parse(guardado);
+
+  // getDisplayValues, e não getValues: devolve o texto como está na tela
+  // ("R$ 100,00", "03/09/2026", "GREEN"), que é exatamente o que o site
+  // recebe do CSV. getValues devolveria Date e Number, e aí o parsing do
+  // linhasParaBets receberia um tipo que ele não espera.
+  var linhas = planilha.getSheetByName(aba).getRange(FAIXA).getDisplayValues();
+  var apostas = Contas.linhasParaBets(aba, linhas);
+
+  guardarNoCache(chave, JSON.stringify(apostas));
+  return apostas;
+}
+
+/** Texto fatiado em pedaços que cabem numa chave, mais a contagem. */
+function guardarNoCache(chave, texto) {
+  var mapa = {};
+  var n = 0;
+  for (var i = 0; i < texto.length; i += CACHE_PEDACO) {
+    mapa[chave + "-" + n] = texto.slice(i, i + CACHE_PEDACO);
+    n++;
+  }
+  mapa[chave + "-n"] = String(n);
+
+  try {
+    CacheService.getScriptCache().putAll(mapa, CACHE_SEGUNDOS);
+  } catch (erro) {
+    // Cache é otimização: se o Google recusar, a página continua certa, só
+    // mais lenta. Não vale derrubar a leitura por causa disso.
+  }
+}
+
+/**
+ * O texto de volta, ou null.
+ *
+ * Pedaço que falte — expirado antes dos irmãos, ou despejado — devolve null e
+ * manda reler a planilha. Remendar com o que sobrou entregaria JSON cortado
+ * ao meio, que é pior que não ter cache nenhum.
+ */
+function lerDoCache(chave) {
+  var cache = CacheService.getScriptCache();
+  var n = Number(cache.get(chave + "-n"));
+  if (!n) return null;
+
+  var chaves = [];
+  for (var i = 0; i < n; i++) chaves.push(chave + "-" + i);
+
+  var mapa = cache.getAll(chaves);
+  var partes = [];
+  for (var j = 0; j < n; j++) {
+    var pedaco = mapa[chave + "-" + j];
+    if (pedaco == null) return null;
+    partes.push(pedaco);
+  }
+  return partes.join("");
+}
+
+/**
+ * A mensagem do Google costuma ser útil ("You do not have permission to call
+ * openById"), e escondê-la atrás de "erro ao carregar" transforma um problema
+ * de permissão em meia hora de investigação.
+ */
+function mensagemDe(erro) {
+  return String(erro && erro.message ? erro.message : erro);
 }

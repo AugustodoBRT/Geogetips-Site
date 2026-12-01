@@ -150,9 +150,11 @@ h1 {
 
 .sub { color: var(--text-2); font-size: 0.9rem; margin-top: 2px; }
 
+/* 150px e não 190: com 190 os cinco KPIs quebravam 4+1 numa tela média, e o
+   quinto cartão ficava sozinho numa linha inteira. */
 .cartoes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
   margin-top: 28px;
 }
@@ -163,6 +165,8 @@ h1 {
   border-radius: 16px;
   padding: 18px 20px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  /* O número se mede pelo cartão, não pela janela — ver .valor. */
+  container-type: inline-size;
 }
 
 .rotulo {
@@ -173,12 +177,27 @@ h1 {
   font-weight: 600;
 }
 
+/*
+ * O tamanho sai da largura do CARTÃO, não da janela.
+ *
+ * "+R$ 11.141,50" são treze caracteres, e em mono cada um ocupa cerca de
+ * 0,6em: o texto pede ~7,8em de largura. A 1,6rem fixos ele estourava o
+ * cartão e saía cortado em "+R$ 11.141". Com 12cqi o número encolhe quando o
+ * cartão aperta e volta ao tamanho cheio quando sobra espaço, sem degrau
+ * escolhido no olho e sem medir nada em JavaScript.
+ */
 .valor {
   font-family: "JetBrains Mono", "SF Mono", monospace;
-  font-size: 1.6rem;
+  font-size: clamp(0.95rem, 12cqi, 1.6rem);
   font-weight: 600;
   margin-top: 6px;
   letter-spacing: -0.02em;
+}
+
+.nota {
+  color: var(--text-3);
+  font-size: 0.74rem;
+  margin-top: 4px;
 }
 
 .verde { color: var(--green); }
@@ -207,5 +226,180 @@ h1 {
   border-radius: 12px;
   padding: 16px 18px;
   color: var(--red);
+}
+
+/* ------------------------------------------------------ meses e filtros */
+
+.controles { margin-top: 24px; display: grid; gap: 14px; }
+
+.trilho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.titulo-filtro {
+  color: var(--text-3);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  min-width: 74px;
+}
+
+/* O trilho de meses tem fundo, como o seletor de abas do site; os filtros
+   são pílulas soltas sobre o fundo da página. */
+.trilho-meses {
+  background: var(--bg-tinted);
+  border-radius: 100px;
+  padding: 4px;
+  gap: 2px;
+  display: inline-flex;
+  flex-wrap: wrap;
+}
+
+.pilula {
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 100px;
+  padding: 6px 14px;
+  cursor: pointer;
+  /* 24px é o mínimo de alvo de toque que a suíte do site cobra. */
+  min-height: 32px;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.pilula:hover { color: var(--text); background: var(--text-soft); }
+
+.trilho-meses .pilula[aria-pressed="true"] {
+  background: var(--pilula);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.trilho-filtro .pilula { border-color: var(--border); }
+
+.trilho-filtro .pilula[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.limpar {
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--text-3);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 6px 2px;
+  min-height: 32px;
+}
+
+.limpar:hover { color: var(--text); }
+
+/* ------------------------------------------------------------------ feed */
+
+.feed { margin-top: 12px; }
+
+.linha-aposta {
+  display: grid;
+  grid-template-columns: 76px 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.86rem;
+}
+
+.linha-aposta:last-child { border-bottom: none; }
+
+/* Sem isto a coluna 1fr não encolhe: o conteúdo define o mínimo dela, a tip
+   longa estica a linha e a PÁGINA passa a rolar de lado. É a mesma regra que
+   o AGENTS.md cobra para filho de flex e de grid. */
+.linha-aposta > * { min-width: 0; }
+
+.quando { color: var(--text-3); font-size: 0.78rem; }
+
+/* Partida, tip e procedência cortam com reticências em vez de empurrar. */
+.partida, .oque, .onde {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.partida { font-weight: 500; }
+
+.oque { color: var(--text-2); font-size: 0.78rem; }
+
+.onde { color: var(--text-3); font-size: 0.75rem; }
+
+/* "mais 23" dentro de um grupo de filtro: parece link, não pílula. */
+.mais-filtro {
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px 8px;
+  min-height: 32px;
+}
+
+.mais-filtro:hover { text-decoration: underline; }
+
+.resultado-lucro {
+  font-family: "JetBrains Mono", "SF Mono", monospace;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.selo {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 100px;
+  text-transform: uppercase;
+}
+
+.selo-green { background: var(--green-soft); color: var(--green); }
+.selo-red { background: var(--red-soft); color: var(--red); }
+.selo-void { background: var(--text-2-soft); color: var(--text-2); }
+.selo-pendente { background: var(--amber-soft); color: var(--amber); }
+
+.vazio { padding: 28px 14px; text-align: center; color: var(--text-3); }
+
+.mais {
+  font: inherit;
+  font-size: 0.82rem;
+  width: 100%;
+  padding: 12px;
+  margin-top: 4px;
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.mais:hover { background: var(--accent-soft); }
+
+.carregando { opacity: 0.45; pointer-events: none; }
+
+@media (max-width: 640px) {
+  .linha-aposta { grid-template-columns: 1fr auto; row-gap: 3px; }
+  .quando { grid-column: 1 / -1; }
+  .oque, .onde { grid-column: 1 / -1; }
+  .titulo-filtro { min-width: 100%; }
 }
 </style>
