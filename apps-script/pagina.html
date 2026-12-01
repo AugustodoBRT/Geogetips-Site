@@ -73,9 +73,16 @@
       </p>
 
       <script>
-        // <?!= ?> e não <?= ?>: o segundo escapa HTML e transformaria as aspas
-        // do JSON em &quot;, quebrando o parse antes de a página abrir.
-        window.DADOS = <?!= JSON.stringify(dados) ?>;
+        // `dadosJson` já sai escapado de jsonParaScript (ver Painel.gs): o
+        // texto vem da planilha, e uma etiqueta de fechamento de script solta
+        // no meio de uma tip fecharia este bloco e devolveria o resto ao
+        // parser como HTML. (Escrever essa etiqueta aqui, mesmo dentro de um
+        // comentário, fecha o bloco do mesmo jeito — o parser de HTML não lê
+        // comentário de JavaScript. Foi o que aconteceu na primeira versão.)
+        //
+        // Por isso `<?!= ?>` aqui — `<?= ?>` escaparia as aspas do JSON e
+        // quebraria o parse antes de a página abrir.
+        window.DADOS = <?!= dadosJson ?>;
       </script>
       <?!= include('contas-cliente'); ?>
       <?!= include('cliente'); ?>

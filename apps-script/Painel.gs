@@ -56,7 +56,10 @@ var CACHE_PEDACO = 80 * 1024;
 function doGet(e) {
   var pedido = e && e.parameter ? e.parameter.mes : null;
   var pagina = HtmlService.createTemplateFromFile("pagina");
-  pagina.dados = dadosDoPainel(pedido);
+
+  var dados = dadosDoPainel(pedido);
+  pagina.dados = dados;
+  pagina.dadosJson = jsonParaScript(dados);
 
   return pagina
     .evaluate()
@@ -68,6 +71,38 @@ function doGet(e) {
 /** Usado pelo template para costurar estilo.html e companhia na página. */
 function include(nome) {
   return HtmlService.createHtmlOutputFromFile(nome).getContent();
+}
+
+/**
+ * JSON pronto para ir DENTRO de um `<script>`.
+ *
+ * O conteúdo vem da planilha, que o planilhador alimenta com o texto das
+ * mensagens do canal — ou seja, é texto de fora. Jogado cru num bloco de
+ * script, um `</script>` no meio de uma tip fecha o bloco ali e devolve o
+ * resto ao parser como HTML: daí para executar script alheio é um passo.
+ *
+ * `<` e `>` escapados em \\u fecham essa porta, e `&` impede que uma entidade
+ * HTML no texto seja reinterpretada. U+2028 e U+2029 são quebras de linha
+ * para o JavaScript, mas não para o JSON, e quebrariam o parse sozinhas.
+ *
+ * O template usa `<?!= ?>` aqui porque o valor JÁ está escapado; `<?= ?>`
+ * trocaria as aspas por &quot; e quebraria o JSON antes de a página abrir.
+ */
+function jsonParaScript(valor) {
+  // Os dois separadores de linha do Unicode entram por codigo: escritos
+  // literalmente, eles QUEBRAM este proprio arquivo, porque U+2028 termina
+  // uma linha para o parser de JavaScript.
+  var SEPARADOR_DE_LINHA = String.fromCharCode(0x2028);
+  var SEPARADOR_DE_PARAGRAFO = String.fromCharCode(0x2029);
+
+  return JSON.stringify(valor)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .split(SEPARADOR_DE_LINHA)
+    .join("\\u2028")
+    .split(SEPARADOR_DE_PARAGRAFO)
+    .join("\\u2029");
 }
 
 /**
