@@ -91,10 +91,10 @@ jobs:
       - name: Instalar o navegador
         run: npm run e2e:navegador
 
-      # O próprio Playwright faz o build e sobe o servidor na 3100, em modo
-      # demonstração — ver playwright.config.mts. Roda contra o build de
-      # produção de propósito: o Suspense e a divisão de pedaços do JavaScript
-      # se comportam diferente em desenvolvimento.
+      # O próprio Playwright faz o build e sobe o servidor numa porta derivada
+      # do diretório, em modo demonstração — ver playwright.config.mts. Roda
+      # contra o build de produção de propósito: o Suspense e a divisão de
+      # pedaços do JavaScript se comportam diferente em desenvolvimento.
       - name: Testes de tela
         run: npm run e2e
 
