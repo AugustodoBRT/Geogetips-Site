@@ -261,9 +261,27 @@ describe("texto do painel", () => {
   });
 
   it("o eixo do gráfico escreve mil só acima de mil", () => {
-    expect(T.grafico.eixo.milhar("1,3")).toBe("R$ 1,3 mil");
-    expect(T.grafico.eixo.exato("316")).toBe("R$ 316");
-    expect(T.grafico.eixo.zero).toBe("R$ 0");
+    expect(T.grafico.eixo.milhar("1,3", false)).toBe("R$ 1,3 mil");
+    expect(T.grafico.eixo.exato("316", false)).toBe("R$ 316");
+    expect(T.grafico.eixo.zero(false)).toBe("R$ 0");
+  });
+
+  /**
+   * O eixo desenha o símbolo por conta própria, fora do `format.ts`, e foi o
+   * último ponto do painel a continuar dizendo "R$" com a tela em unidade.
+   */
+  it("o eixo fala em unidade quando a tela fala em unidade", () => {
+    expect(T.grafico.eixo.milhar("1,3", true)).toBe("1,3 mil u");
+    expect(T.grafico.eixo.exato("316", true)).toBe("316u");
+    expect(T.grafico.eixo.zero(true)).toBe("0u");
+
+    for (const texto of [
+      T.grafico.eixo.milhar("1,3", true),
+      T.grafico.eixo.exato("316", true),
+      T.grafico.eixo.zero(true),
+    ]) {
+      expect(texto).not.toContain("R$");
+    }
   });
 
   // O bloco Atenção. Os valores de exemplo são os que o Painel escreveu de

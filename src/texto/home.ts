@@ -202,10 +202,15 @@ const HOME = {
     },
     banca: {
       titulo: "Gestão de Banca",
-      /** O único cartão com valor dentro: a unidade do grupo, já formatada. */
-      texto: (unidade: string) =>
-        `Controle por unidades (1u = ${unidade}), com travas de segurança e limites ` +
-        "máximos. Ajuste a unidade para a sua banca e veja o histórico na sua escala.",
+      /**
+       * Sem citar moeda: os valores do site são em unidade, e o cartão fala do
+       * público que lê de qualquer país. Quem quiser dinheiro troca no quadro
+       * do Painel e diz quanto vale 1u para ele.
+       */
+      texto:
+        "Controle por unidades, como as tips saem no canal, com travas de " +
+        "segurança e limites máximos. Quem preferir dinheiro diz quanto vale 1u " +
+        "e vê o histórico inteiro na própria banca.",
     },
     estatisticas: {
       titulo: "Estatísticas Completas",

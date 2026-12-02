@@ -87,6 +87,19 @@ export const FORMATO_REAIS_COM_SINAL = {
   signDisplay: "exceptZero",
 } as const satisfies Intl.NumberFormatOptions;
 
+/**
+ * O par do `FORMATO_REAIS_COM_SINAL` para unidade, no `NumeroAnimado`.
+ *
+ * Sem `style: "currency"`, porque unidade não é moeda: o "u" entra como
+ * `suffix` do componente, do mesmo jeito que o "%" do ROI. As duas casas
+ * fixas mantêm o número do cartão estável enquanto ele rola.
+ */
+export const FORMATO_UNIDADE_COM_SINAL = {
+  signDisplay: "exceptZero",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+} as const satisfies Intl.NumberFormatOptions;
+
 export const FORMATO_ROI = {
   signDisplay: "exceptZero",
   minimumFractionDigits: 2,
@@ -295,6 +308,21 @@ export function formatarUnidades(unidades: number): string {
  */
 export function formatarUnidadesSemSinal(unidades: number): string {
   return `${formatarDecimal(Math.abs(unidades), 2)}u`;
+}
+
+/**
+ * -9.35 -> "-9,35u"; 9.35 -> "9,35u". O par de `formatarReais` para unidade.
+ *
+ * Diferente de `formatarUnidadesSemSinal`, que joga fora o sinal porque vai ao
+ * lado de um valor que já o carrega: aqui o número aparece sozinho, e um lucro
+ * negativo que saísse positivo seria o pior defeito possível numa tela de
+ * resultado. Diferente também de `formatarUnidades`, que acrescenta "+" ao
+ * positivo — isso é para onde o ganho precisa saltar, não para todo valor.
+ */
+export function formatarUnidadesSimples(unidades: number): string {
+  const tamanho = formatarDecimal(Math.abs(unidades), 2);
+  if (ehZero(unidades) || unidades > 0) return `${tamanho}u`;
+  return `-${tamanho}u`;
 }
 
 /**

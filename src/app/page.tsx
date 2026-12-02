@@ -15,14 +15,13 @@ import { getBetsFromTab, USANDO_MOCK } from "@/lib/sheets";
 import { computeStatsFromBets, type BetStats } from "@/lib/stats";
 import { MOCK_BETS } from "@/lib/data";
 import { type PeriodoDoHistorico, periodoDoHistorico } from "@/lib/periodo";
-import { ABA_TODOS, VALOR_UNIDADE } from "@/lib/constants";
+import { ABA_TODOS, reaisParaUnidades } from "@/lib/constants";
 import {
   corDoValor,
   ehZero,
   formatarInteiro,
   formatarPorcentagem,
-  formatarReais,
-  formatarReaisComSinal,
+  formatarUnidades,
   formatarDecimal,
   formatarOdd,
   formatarTaxa,
@@ -83,7 +82,7 @@ const FUNCIONALIDADES = [
   },
   {
     titulo: T.funcionalidades.banca.titulo,
-    texto: T.funcionalidades.banca.texto(formatarReais(VALOR_UNIDADE)),
+    texto: T.funcionalidades.banca.texto,
     icone: <Landmark className="w-6 h-6" strokeWidth={1.75} />,
     corIcone: "bg-[var(--accent-soft)] text-[var(--accent)]",
   },
@@ -225,8 +224,13 @@ export default async function HomePage() {
                     : corDoValor(stats.totalLucro)
                 }`}
               >
+                {/* Em unidade, sempre: esta página é renderizada no servidor,
+                    e a escolha entre unidade e dinheiro vive no navegador de
+                    quem lê. Mostrar o padrão aqui é o mais próximo do certo —
+                    se um dia incomodar ver dinheiro no Painel e unidade na
+                    home, este cartão vira componente de cliente. */}
                 {temNumeros && stats
-                  ? formatarReaisComSinal(stats.totalLucro)
+                  ? formatarUnidades(reaisParaUnidades(stats.totalLucro))
                   : T.previa.semValor}
               </div>
               <div className="text-xs font-medium text-[var(--text-2)] mt-1.5 flex items-center gap-1">

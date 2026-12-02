@@ -260,10 +260,19 @@ const PAINEL = {
       `Evolução da banca ${d.aba.prefixo} ${d.aba.nome}, de ${d.primeiroDia} a ` +
       `${d.ultimoDia}. Resultado do período: ${d.resultado}. Maior queda: ${d.queda}.`,
 
+    /**
+     * Os rótulos do eixo, nas duas linguagens de valor.
+     *
+     * O símbolo é desenhado aqui, e não pelo `format.ts`: por isso o eixo
+     * precisa da própria forma em unidade — foi o último lugar do painel a
+     * continuar dizendo "R$" com a tela inteira em unidade.
+     */
     eixo: {
-      milhar: (valor: string) => `R$ ${valor} mil`,
-      exato: (valor: string) => `R$ ${valor}`,
-      zero: "R$ 0",
+      milhar: (valor: string, emUnidade: boolean) =>
+        emUnidade ? `${valor} mil u` : `R$ ${valor} mil`,
+      exato: (valor: string, emUnidade: boolean) =>
+        emUnidade ? `${valor}u` : `R$ ${valor}`,
+      zero: (emUnidade: boolean) => (emUnidade ? "0u" : "R$ 0"),
     },
 
     /**

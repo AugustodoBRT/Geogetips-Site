@@ -24,8 +24,6 @@ import {
   ehZero,
   formatarInteiro,
   formatarPorcentagem,
-  formatarReais,
-  formatarReaisComSinal,
   percentuaisRedondos,
   formatarTaxa,
 } from "@/lib/format";
@@ -67,7 +65,7 @@ export default function EstatisticasPage() {
     }
   );
 
-  const { converter } = useUnidade();
+  const { converter, formatarValorComSinal, formatarValor } = useUnidade();
 
   const totalBets = stats?.totalBets ?? 0;
   const greens = stats?.greens ?? 0;
@@ -450,7 +448,7 @@ export default function EstatisticasPage() {
                               lucroExibido
                             )}`}
                           >
-                            {formatarReaisComSinal(lucroExibido)}
+                            {formatarValorComSinal(sport.lucro)}
                             <span className="text-[10.5px] text-[var(--text-3)] font-medium">
                               {T.esportes.roi(formatarPorcentagem(sport.roi))}
                             </span>
@@ -505,7 +503,7 @@ export default function EstatisticasPage() {
                         <BookieBadge bookie={b.casa} />
                         <span className="font-mono flex flex-wrap items-baseline justify-end gap-x-2 text-right">
                           <span className={corDoValor(converter(b.lucro))}>
-                            {formatarReaisComSinal(converter(b.lucro))}
+                            {formatarValorComSinal(b.lucro)}
                           </span>
                           <span className="text-[10.5px] text-[var(--text-3)] font-medium">
                             {T.casas.linha({
@@ -601,7 +599,7 @@ export default function EstatisticasPage() {
                         converter(s.lucro)
                       )}`}
                     >
-                      {formatarReaisComSinal(converter(s.lucro))}
+                      {formatarValorComSinal(s.lucro)}
                     </td>
                   </tr>
                 ))}
@@ -672,7 +670,7 @@ export default function EstatisticasPage() {
                       {formatarInteiro(b.apostas)}
                     </td>
                     <td className="py-2.5 px-1.5 sm:px-3 text-right font-mono text-[var(--text-2)] whitespace-nowrap hidden sm:table-cell">
-                      {formatarReais(converter(b.apostado))}
+                      {formatarValor(b.apostado)}
                     </td>
                     <td
                       className={`py-2.5 px-1.5 sm:px-3 text-right font-mono font-bold ${corDoValor(
@@ -686,7 +684,7 @@ export default function EstatisticasPage() {
                         converter(b.lucro)
                       )}`}
                     >
-                      {formatarReaisComSinal(converter(b.lucro))}
+                      {formatarValorComSinal(b.lucro)}
                     </td>
                   </tr>
                 ))}

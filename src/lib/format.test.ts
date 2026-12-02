@@ -17,6 +17,7 @@ import {
   formatarReaisComSinal,
   formatarUnidades,
   formatarUnidadesSemSinal,
+  formatarUnidadesSimples,
   lerNumeroBR,
   tamanhoDoValor,
   tempoDecorrido,
@@ -83,6 +84,29 @@ describe("formatarOdd", () => {
   it("usa vírgula e duas casas", () => {
     expect(formatarOdd(1.72)).toBe("1,72");
     expect(formatarOdd(2)).toBe("2,00");
+  });
+});
+
+describe("formatarUnidadesSimples", () => {
+  it("mostra o sinal negativo e não acrescenta o positivo", () => {
+    expect(formatarUnidadesSimples(2.5)).toBe("2,50u");
+    expect(formatarUnidadesSimples(-1.25)).toBe("-1,25u");
+  });
+
+  /**
+   * O defeito que esta função existe para não cometer: `formatarUnidadesSemSinal`
+   * usa `Math.abs`, e um prejuízo exibido por ela apareceria como ganho. Lá
+   * isso é correto, porque o valor vai ao lado de outro que já carrega o sinal;
+   * aqui o número aparece sozinho.
+   */
+  it("não transforma prejuízo em lucro", () => {
+    expect(formatarUnidadesSimples(-17.491)).not.toBe(formatarUnidadesSemSinal(-17.491));
+    expect(formatarUnidadesSimples(-17.491)).toBe("-17,49u");
+  });
+
+  it("zero não recebe sinal", () => {
+    expect(formatarUnidadesSimples(0)).toBe("0,00u");
+    expect(formatarUnidadesSimples(-0.001)).toBe("0,00u");
   });
 });
 
@@ -325,6 +349,7 @@ describe("a convenção de formatação", () => {
     formatarOddJusta: "escreve",
     formatarUnidades: "escreve",
     formatarUnidadesSemSinal: "escreve",
+    formatarUnidadesSimples: "escreve",
     escreverUnidade: "escreve",
     // Lê o que o visitante digitou.
     lerNumeroBR: "lê",
@@ -332,6 +357,7 @@ describe("a convenção de formatação", () => {
     LOCALE_DOS_NUMEROS: "decide",
     LOCALE_DE_ENTRADA: "decide",
     FORMATO_REAIS_COM_SINAL: "decide",
+    FORMATO_UNIDADE_COM_SINAL: "decide",
     FORMATO_ROI: "decide",
     FORMATO_TAXA: "decide",
     casasDaOdd: "decide",

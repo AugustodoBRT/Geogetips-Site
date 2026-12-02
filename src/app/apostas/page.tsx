@@ -53,14 +53,11 @@ import {
 import {
   corDoValor,
   ehZero,
-  FORMATO_REAIS_COM_SINAL,
   FORMATO_ROI,
   FORMATO_TAXA,
   formatarInteiro,
   formatarOdd,
   formatarOddExata,
-  formatarReais,
-  formatarReaisComSinal,
 } from "@/lib/format";
 import { ADM_GERAL, SEM_DATA } from "@/lib/padroes";
 
@@ -116,7 +113,8 @@ export default function ApostasPage() {
     recarregar,
   } = useBets();
 
-  const { converter } = useUnidade();
+  const { converter, formatarValorComSinal, formatarValor, numeroAnimado, desconverter } =
+    useUnidade();
 
   // `search` é o que está digitado; `buscaAplicada` é o que de fato filtra.
   // Sem essa separação, cada tecla refiltrava tudo e remontava a lista inteira
@@ -609,7 +607,7 @@ export default function ApostasPage() {
                   : "text-[var(--red)]"
             }`}
           >
-            <NumeroAnimado value={resumo.lucro} format={FORMATO_REAIS_COM_SINAL} />
+            <NumeroAnimado {...numeroAnimado(desconverter(resumo.lucro))} />
           </div>
         </div>
 
@@ -893,7 +891,7 @@ export default function ApostasPage() {
                               : "bg-[var(--red-soft)] text-[var(--red)]"
                         }`}
                       >
-                        {formatarReaisComSinal(lucroDoDia)}
+                        {formatarValorComSinal(dia.lucro)}
                       </span>
                     </button>
                   </h2>
@@ -972,7 +970,7 @@ export default function ApostasPage() {
                                 </span>
 
                                 <span className="text-xs font-mono text-[var(--text-2)] shrink-0">
-                                  {formatarReais(converter(bet.valor))}
+                                  {formatarValor(bet.valor)}
                                 </span>
 
                                 <span
@@ -1000,7 +998,7 @@ export default function ApostasPage() {
                                 >
                                   {bet.resultado === "PENDENTE" || isVoid
                                     ? T.linha.semLucro
-                                    : formatarReaisComSinal(converter(bet.lucro))}
+                                    : formatarValorComSinal(bet.lucro)}
                                 </span>
                               </div>
                             </div>
@@ -1088,7 +1086,7 @@ export default function ApostasPage() {
                           {formatarOddExata(bet.odd)}
                         </td>
                         <td className="py-2.5 px-3 font-mono text-right text-[var(--text-2)] whitespace-nowrap">
-                          {formatarReais(converter(bet.valor))}
+                          {formatarValor(bet.valor)}
                         </td>
                         <td className="py-2.5 px-3 text-center">
                           <span
@@ -1116,7 +1114,7 @@ export default function ApostasPage() {
                         >
                           {bet.resultado === "PENDENTE" || isVoid
                             ? T.linha.semLucro
-                            : formatarReaisComSinal(converter(bet.lucro))}
+                            : formatarValorComSinal(bet.lucro)}
                         </td>
                       </tr>
                     );
@@ -1160,6 +1158,8 @@ export default function ApostasPage() {
           onCopiar={handleCopyBet}
           copiado={copied}
           converter={converter}
+          formatarValor={formatarValor}
+          formatarValorComSinal={formatarValorComSinal}
         />
       )}
     </div>

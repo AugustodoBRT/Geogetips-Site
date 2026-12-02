@@ -28,7 +28,7 @@ import {
   intervaloDeDatas,
   timestampDoISO,
 } from "@/lib/date";
-import { ABA_TODOS, classificarAba } from "@/lib/constants";
+import { ABA_TODOS, classificarAba, reaisParaUnidades } from "@/lib/constants";
 import {
   abaDoEndereco,
   abaParaEndereco,
@@ -40,7 +40,6 @@ import {
 import {
   corDoValor,
   ehZero,
-  FORMATO_REAIS_COM_SINAL,
   FORMATO_ROI,
   FORMATO_TAXA,
   formatarInteiro,
@@ -110,7 +109,25 @@ export default function PainelPage() {
     recarregar,
   } = useBets();
 
-  const { converter } = useUnidade();
+  const {
+    converter,
+    formatarValorComSinal,
+    numeroAnimado,
+    desconverter,
+    formatarValor,
+    modo,
+  } = useUnidade();
+  const emUnidade = modo === "unidade";
+
+  /**
+   * O topo do eixo do gráfico, na linguagem da tela.
+   *
+   * Em dinheiro, `chartData.yMax` já está na escala de quem lê e vai direto.
+   * Em unidade é preciso desfazer essa escala e então dividir pelo valor da
+   * unidade — só o `desconverter` escrevia "502u" onde o certo é "5,02u".
+   */
+  const noEixo = (yMax: number) =>
+    emUnidade ? reaisParaUnidades(desconverter(yMax)) : yMax;
 
   const [period, setPeriod] = useState<"7D" | "30D" | "90D" | "120D" | "Tudo">("30D");
   const [de, setDe] = useState("");
@@ -658,7 +675,7 @@ export default function PainelPage() {
             </div>
             <div
               className={`font-serif ${tamanhoDoValor(
-                formatarReaisComSinal(totalLucro),
+                formatarValorComSinal(desconverter(totalLucro)),
                 true
               )} tracking-tight leading-none ${
                 ehZero(totalLucro)
@@ -668,7 +685,7 @@ export default function PainelPage() {
                     : "text-[var(--red)]"
               }`}
             >
-              <NumeroAnimado value={totalLucro} format={FORMATO_REAIS_COM_SINAL} />
+              <NumeroAnimado {...numeroAnimado(desconverter(totalLucro))} />
             </div>
             <div className="text-xs font-medium text-[var(--text-2)] pt-1 border-t border-tinta/[0.04]">
               {T.indicadores.lucro.rodape(recorte)}
@@ -816,8 +833,7 @@ export default function PainelPage() {
                     }`}
                   >
                     <NumeroAnimado
-                      value={chartData.periodGain}
-                      format={FORMATO_REAIS_COM_SINAL}
+                      {...numeroAnimado(desconverter(chartData.periodGain))}
                     />
                     {T.grafico.seloDaJanela(
                       periodoAtivo ? periodo : T.grafico.janelas[period]
@@ -831,7 +847,7 @@ export default function PainelPage() {
                     className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--text-soft)] text-[var(--text-2)]"
                     title={T.grafico.tituloDaQueda}
                   >
-                    {T.grafico.queda(formatarReais(chartData.drawdown))}
+                    {T.grafico.queda(formatarValor(desconverter(chartData.drawdown)))}
                   </span>
                 )}
               </div>
@@ -841,8 +857,12 @@ export default function PainelPage() {
                     {T.grafico
                       .ponto({
                         dia: hoveredPoint.date,
-                        acumulado: formatarReaisComSinal(hoveredPoint.cumProfit),
-                        noDia: formatarReaisComSinal(hoveredPoint.dayProfit),
+                        acumulado: formatarValorComSinal(
+                          desconverter(hoveredPoint.cumProfit)
+                        ),
+                        noDia: formatarValorComSinal(
+                          desconverter(hoveredPoint.dayProfit)
+                        ),
                         apostas: hoveredPoint.total,
                       })
                       .map((parte, i) =>
@@ -979,8 +999,14 @@ export default function PainelPage() {
                   className="text-[9.5px] font-mono fill-[var(--text-3)]"
                 >
                   {chartData.yMax >= 1000
-                    ? T.grafico.eixo.milhar(formatarDecimal(chartData.yMax / 1000, 1))
-                    : T.grafico.eixo.exato(String(Math.round(chartData.yMax)))}
+                    ? T.grafico.eixo.milhar(
+                        formatarDecimal(noEixo(chartData.yMax) / 1000, 1),
+                        emUnidade
+                      )
+                    : T.grafico.eixo.exato(
+                        formatarDecimal(noEixo(chartData.yMax), emUnidade ? 2 : 0),
+                        emUnidade
+                      )}
                 </text>
 
                 {/* Grid line: Zero Baseline */}
@@ -1001,7 +1027,7 @@ export default function PainelPage() {
                         textAnchor="end"
                         className="text-[9.5px] font-mono font-bold fill-[var(--text-3)]"
                       >
-                        {T.grafico.eixo.zero}
+                        {T.grafico.eixo.zero(emUnidade)}
                       </text>
                     </>
                   )}
@@ -1203,7 +1229,7 @@ export default function PainelPage() {
                         converter(sport.lucro)
                       )}`}
                     >
-                      {formatarReaisComSinal(converter(sport.lucro))}
+                      {formatarValorComSinal(sport.lucro)}
                     </div>
                   </div>
                 ))
@@ -1218,6 +1244,7 @@ export default function PainelPage() {
       <BlocoDeRisco
         bets={scopedBets}
         converter={converter}
+        formatarValorComSinal={formatarValorComSinal}
         aba={activeTab}
         grupo={grupo}
         recorte={T.risco.recorte(recorte)}
@@ -1236,6 +1263,8 @@ export default function PainelPage() {
         de={de}
         ate={ate}
         converter={converter}
+        formatarValorComSinal={formatarValorComSinal}
+        emUnidade={modo === "unidade"}
         carregando={loading}
       />
 
@@ -1302,7 +1331,7 @@ export default function PainelPage() {
                     converter(b.lucro)
                   )}`}
                 >
-                  {formatarReaisComSinal(converter(b.lucro))}
+                  {formatarValorComSinal(b.lucro)}
                 </span>
               </div>
             ))}
@@ -1406,7 +1435,7 @@ export default function PainelPage() {
                       >
                         {bet.resultado === "PENDENTE" || isVoid
                           ? T.ultimas.semLucro
-                          : formatarReaisComSinal(converter(bet.lucro))}
+                          : formatarValorComSinal(bet.lucro)}
                       </span>
                     </div>
 

@@ -30,13 +30,11 @@ import { textoDasRotas } from "@/texto/rotas";
 import {
   corDoValor,
   ehZero,
-  FORMATO_REAIS_COM_SINAL,
   FORMATO_ROI,
   FORMATO_TAXA,
   formatarInteiro,
   formatarPorcentagem,
   formatarOdd,
-  formatarReaisComSinal,
   formatarUnidades,
   tamanhoDoValor,
   formatarTaxa,
@@ -61,7 +59,7 @@ export default function HistoricoPage() {
   useEstadoNaUrl({ grupo: grupoParaEndereco(grupo) }, (lidos) => {
     if (ehGrupo(lidos.grupo) && lidos.grupo !== grupo) trocarGrupo(lidos.grupo);
   });
-  const { converter } = useUnidade();
+  const { converter, formatarValorComSinal, numeroAnimado, desconverter } = useUnidade();
 
   // Do mais antigo para o mais recente, que é como se lê um gráfico de evolução
   const cronologico = useMemo(() => [...meses].reverse(), [meses]);
@@ -167,13 +165,10 @@ export default function HistoricoPage() {
                 </div>
                 <div
                   className={`font-serif ${tamanhoDoValor(
-                    formatarReaisComSinal(lucroConsolidado)
+                    formatarValorComSinal(desconverter(lucroConsolidado))
                   )} tracking-tight leading-none ${corDoValor(lucroConsolidado)}`}
                 >
-                  <NumeroAnimado
-                    value={lucroConsolidado}
-                    format={FORMATO_REAIS_COM_SINAL}
-                  />
+                  <NumeroAnimado {...numeroAnimado(desconverter(lucroConsolidado))} />
                 </div>
                 <div className="text-xs font-medium text-[var(--text-2)] pt-1 border-t border-tinta/[0.04]">
                   {T.consolidado.legenda({
@@ -441,7 +436,7 @@ export default function HistoricoPage() {
                           converter(m.lucro)
                         )}`}
                       >
-                        {formatarReaisComSinal(converter(m.lucro))}
+                        {formatarValorComSinal(m.lucro)}
                       </td>
                       <td
                         className={`py-3 px-4 font-mono text-right font-bold whitespace-nowrap ${corDoValor(
@@ -481,7 +476,7 @@ export default function HistoricoPage() {
                           lucroConsolidado
                         )}`}
                       >
-                        {formatarReaisComSinal(lucroConsolidado)}
+                        {formatarValorComSinal(desconverter(lucroConsolidado))}
                       </td>
                       <td
                         className={`py-3 px-4 font-mono text-right font-bold whitespace-nowrap ${corDoValor(

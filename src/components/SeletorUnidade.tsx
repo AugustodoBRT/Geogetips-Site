@@ -20,7 +20,8 @@ const SUGESTOES = [5, 10, 25, 50, 100];
  * Sem isso, os números só falam com quem usa a mesma unidade que a gente.
  */
 export function SeletorUnidade() {
-  const { unidade, definirUnidade, restaurarPadrao, personalizada } = useUnidade();
+  const { unidade, definirUnidade, restaurarPadrao, personalizada, modo, definirModo } =
+    useUnidade();
   const [rascunho, setRascunho] = useState(() => escreverUnidade(unidade));
   const [recusado, setRecusado] = useState(false);
 
@@ -71,81 +72,113 @@ export function SeletorUnidade() {
               {T.titulo}
             </h2>
             <p className="text-xs text-[var(--text-2)] mt-0.5">
-              {T.explicacao(formatarReais(VALOR_UNIDADE))}
+              {T.explicacao(formatarReais(VALOR_UNIDADE), modo === "unidade")}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap shrink-0">
-          {/* biome-ignore lint/a11y/useSemanticElements: o que a regra pede no lugar é <fieldset>, que traz borda, margem e padding do navegador e existe para agrupar campo de formulário — não uma barra de botões. */}
-          <div className="flex items-center gap-1" role="group" aria-label={T.sugeridos}>
-            {SUGESTOES.map((v) => (
+          {/* biome-ignore lint/a11y/useSemanticElements: mesmo motivo da barra de sugestões abaixo — <fieldset> traz borda e padding do navegador e existe para agrupar campo, não botão. */}
+          <div
+            className="flex items-center gap-1 bg-[var(--bg-tinted)] rounded-full p-1"
+            role="group"
+            aria-label={T.modo.rotulo}
+          >
+            {(["unidade", "dinheiro"] as const).map((m) => (
               <button
-                key={v}
+                key={m}
                 type="button"
-                onClick={() => definirUnidade(v)}
-                aria-pressed={unidade === v}
-                className={`px-2.5 py-1 min-h-[24px] min-w-[24px] text-[11px] font-bold rounded-full border transition-all ${
-                  unidade === v
-                    ? "bg-[var(--accent)] text-[var(--sobre-cor)] border-[var(--accent)]"
-                    : "bg-[var(--bg-card)] text-[var(--text-2)] border-tinta/[0.08] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                onClick={() => definirModo(m)}
+                aria-pressed={modo === m}
+                className={`px-3 py-1 min-h-[24px] text-[11px] font-bold rounded-full transition-all ${
+                  modo === m
+                    ? "bg-[var(--pilula)] text-[var(--text)] shadow-sm"
+                    : "text-[var(--text-2)] hover:text-[var(--text)]"
                 }`}
               >
-                {v}
+                {T.modo[m]}
               </button>
             ))}
           </div>
+        </div>
+      </div>
 
-          <div className="flex items-center gap-2">
-            <label htmlFor="campo-unidade" className="sr-only">
-              {T.rotuloDoCampo}
-            </label>
-            <div className="relative">
-              <span
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--text-3)] pointer-events-none"
-                aria-hidden="true"
-              >
-                {T.moeda}
-              </span>
-              {/* type="text" com teclado decimal: um type="number" descarta o
+      {/* O valor de 1u só aparece quando a tela fala em dinheiro: em unidade
+          ele não muda número nenhum, e um controle que não faz nada é pior
+          que controle nenhum. */}
+      <div
+        className={`flex items-center gap-2 flex-wrap shrink-0 mt-4 ${
+          modo === "unidade" ? "hidden" : ""
+        }`}
+      >
+        {/* biome-ignore lint/a11y/useSemanticElements: o que a regra pede no lugar é <fieldset>, que traz borda, margem e padding do navegador e existe para agrupar campo de formulário — não uma barra de botões. */}
+        <div className="flex items-center gap-1" role="group" aria-label={T.sugeridos}>
+          {SUGESTOES.map((v) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => definirUnidade(v)}
+              aria-pressed={unidade === v}
+              className={`px-2.5 py-1 min-h-[24px] min-w-[24px] text-[11px] font-bold rounded-full border transition-all ${
+                unidade === v
+                  ? "bg-[var(--accent)] text-[var(--sobre-cor)] border-[var(--accent)]"
+                  : "bg-[var(--bg-card)] text-[var(--text-2)] border-tinta/[0.08] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              }`}
+            >
+              {v}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <label htmlFor="campo-unidade" className="sr-only">
+            {T.rotuloDoCampo}
+          </label>
+          <div className="relative">
+            <span
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--text-3)] pointer-events-none"
+              aria-hidden="true"
+            >
+              {T.moeda}
+            </span>
+            {/* type="text" com teclado decimal: um type="number" descarta o
                   valor inteiro ao receber vírgula em parte dos navegadores, e o
                   campo voltava sozinho ao número anterior. A vírgula já é
                   convertida em aplicar(). */}
-              <input
-                id="campo-unidade"
-                type="text"
-                inputMode="decimal"
-                autoComplete="off"
-                value={rascunho}
-                aria-describedby={recusado ? "aviso-unidade" : undefined}
-                aria-invalid={recusado || undefined}
-                onChange={(e) => {
-                  setRascunho(e.target.value);
-                  setRecusado(false);
-                }}
-                onBlur={(e) => aplicar(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    aplicar((e.target as HTMLInputElement).value);
-                  }
-                }}
-                className="w-28 bg-[var(--bg)] border border-tinta/[0.1] rounded-full pl-9 pr-3 py-1.5 text-xs font-bold font-mono text-[var(--text)] outline-none focus:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors"
-              />
-            </div>
-
-            {personalizada && (
-              <button
-                type="button"
-                onClick={restaurarPadrao}
-                title={T.restaurar}
-                aria-label={T.restaurar}
-                className="p-1.5 min-h-[24px] min-w-[24px] rounded-full text-[var(--text-2)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-              </button>
-            )}
+            <input
+              id="campo-unidade"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              value={rascunho}
+              aria-describedby={recusado ? "aviso-unidade" : undefined}
+              aria-invalid={recusado || undefined}
+              onChange={(e) => {
+                setRascunho(e.target.value);
+                setRecusado(false);
+              }}
+              onBlur={(e) => aplicar(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  aplicar((e.target as HTMLInputElement).value);
+                }
+              }}
+              className="w-28 bg-[var(--bg)] border border-tinta/[0.1] rounded-full pl-9 pr-3 py-1.5 text-xs font-bold font-mono text-[var(--text)] outline-none focus:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors"
+            />
           </div>
+
+          {personalizada && (
+            <button
+              type="button"
+              onClick={restaurarPadrao}
+              title={T.restaurar}
+              aria-label={T.restaurar}
+              className="p-1.5 min-h-[24px] min-w-[24px] rounded-full text-[var(--text-2)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
       </div>
 
