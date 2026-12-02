@@ -14,8 +14,10 @@ O que o projeto é, como rodar e as armadilhas técnicas estão no
 
 **Nada entra na `main` sem issue e sem pull request.**
 
-A `main` é o que está no ar: a Vercel publica produção a partir dela. Push
-direto na `main` é deploy sem revisão.
+A `main` é o histórico revisado, e é o que a publicação vai seguir no dia em
+que existir — hoje ela não é publicada em lugar nenhum (ver **Não há deploy**,
+no passo 6). Push direto nela é mudança que ninguém conferiu, e quando a
+publicação ligar passa a ser deploy sem revisão.
 
 ---
 
@@ -165,9 +167,18 @@ certo.
 Só com o CI verde. `Squash and merge`, mantendo o histórico da `main` com um
 commit por entrega. Apague a branch depois.
 
-O merge na `main` dispara o deploy de produção na Vercel. Cada PR aberto ganha
-um deploy de *preview* com URL própria: **é lá que se revisa a mudança no ar**,
-não na produção.
+**Não há deploy.** O site ainda não está no ar: a Vercel não está ligada ao
+repositório, merge não publica nada e pull request não ganha URL de *preview*.
+Os checks de um PR são dois, e são os dois trabalhos da CI — não há um terceiro
+esperando por você.
+
+Então a mudança se confere **na sua máquina**, antes do PR: `npm run dev` para
+olhar, e o build de verificação do passo 4 para garantir que ela compila. Não
+existe URL de preview para abrir nem para mandar para alguém.
+
+Ligar a publicação é a #14, que depende de trabalho e não de decisão. Quando
+ela entrar, este passo muda — e aí volta a valer que merge na `main` é deploy
+de produção.
 
 ---
 
