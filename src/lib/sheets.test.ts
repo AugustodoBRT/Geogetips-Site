@@ -493,6 +493,7 @@ describe("sondarAba", () => {
     ok: true,
     aba: "Setembro26",
     linhas: [["", "03/09/2026"]],
+    cabecalho: [],
   };
 
   it("diz que existe quando a aba volta com linha", async () => {

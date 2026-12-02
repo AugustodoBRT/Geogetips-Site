@@ -12,9 +12,160 @@
  * pura, que roda igual no servidor, no teste e no Google.
  */
 import type { BetItem, BetResult } from "./types";
-import { reaisParaUnidades } from "./constants";
+import { reaisParaUnidades, VALOR_UNIDADE } from "./constants";
 import { inicioDeHoje, parseDateTimestamp } from "./date";
 import { SEM_DATA, ESPORTE_PADRAO, ADM_GERAL, SEM_CASA } from "./padroes";
+
+/**
+ * Onde cada campo da aposta está na linha. `-1` significa ausente.
+ *
+ * Existe para a planilha poder mudar de forma sem derrubar o site. Até aqui a
+ * leitura era posicional — `row[7]` *era* a odd — e inserir uma coluna no meio
+ * não dava erro em lugar nenhum: o site passava a publicar odd no lugar de
+ * valor, com cara de número certo. A planilha é editada por fora do
+ * repositório, por gente e pelo planilhador, então essa suposição não se
+ * sustentava.
+ */
+export interface MapaDeColunas {
+  data: number;
+  esporte: number;
+  tipster: number;
+  partida: number;
+  tip: number;
+  casa: number;
+  odd: number;
+  resultado: number;
+  /** Stake em reais. `-1` nas abas já convertidas para unidade. */
+  valor: number;
+  /** Stake em unidades. `-1` nas abas que ainda guardam reais. */
+  unidades: number;
+  lucro: number;
+  id: number;
+}
+
+/**
+ * O layout histórico, B..L, usado quando ninguém informa um mapa.
+ *
+ * Mantido para o teste de unidade continuar descrevendo linhas soltas, sem ter
+ * de montar cabeçalho a cada caso.
+ */
+const MAPA_PADRAO: MapaDeColunas = {
+  data: 0,
+  esporte: 1,
+  tipster: 2,
+  partida: 3,
+  tip: 4,
+  casa: 5,
+  valor: 6,
+  odd: 7,
+  resultado: 8,
+  lucro: 9,
+  id: 10,
+  unidades: -1,
+};
+
+/** Os nomes de cabeçalho aceitos para cada campo, já normalizados. */
+const NOMES: Record<keyof MapaDeColunas, readonly string[]> = {
+  data: ["data"],
+  esporte: ["esporte"],
+  tipster: ["tipster", "adm"],
+  partida: ["partida"],
+  tip: ["tip"],
+  casa: ["casa"],
+  valor: ["valor"],
+  unidades: ["unidades", "stake", "stake_u"],
+  odd: ["odd"],
+  resultado: ["resultado"],
+  lucro: ["lucro/perda", "lucro", "lucro_u"],
+  id: ["record_id", "msg_id", "id"],
+};
+
+/**
+ * Campos sem os quais a aba não é uma aba de apostas.
+ *
+ * `valor` e `unidades` ficam fora: basta UM dos dois, e é isso que deixa a
+ * migração para unidade acontecer aba por aba, com o site no ar lendo as duas
+ * formas ao mesmo tempo.
+ */
+const OBRIGATORIOS = [
+  "data",
+  "esporte",
+  "tipster",
+  "partida",
+  "tip",
+  "casa",
+  "odd",
+  "resultado",
+] as const;
+
+/** Minúsculas, sem acento e sem espaço de sobra: "LUCRO/PERDA" casa com "lucro/perda". */
+function normalizar(texto: string): string {
+  return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
+}
+
+/**
+ * O mapa de uma linha de cabeçalho, ou `null` se ela não for um cabeçalho.
+ *
+ * Devolver `null` em vez de um mapa pela metade é o ponto: meia leitura vira
+ * número errado no ar, e a regra do projeto é que falha de leitura apareça
+ * como falha.
+ */
+export function mapaDeCabecalho(linha: readonly string[]): MapaDeColunas | null {
+  const indices = new Map<string, number>();
+  linha.forEach((celula, i) => {
+    const nome = normalizar(celula || "");
+    // `set` só na primeira ocorrência: coluna repetida não rouba a anterior.
+    if (nome && !indices.has(nome)) indices.set(nome, i);
+  });
+
+  const achar = (campo: keyof MapaDeColunas): number => {
+    for (const nome of NOMES[campo]) {
+      const i = indices.get(nome);
+      if (i !== undefined) return i;
+    }
+    return -1;
+  };
+
+  const mapa: MapaDeColunas = {
+    data: achar("data"),
+    esporte: achar("esporte"),
+    tipster: achar("tipster"),
+    partida: achar("partida"),
+    tip: achar("tip"),
+    casa: achar("casa"),
+    odd: achar("odd"),
+    resultado: achar("resultado"),
+    valor: achar("valor"),
+    unidades: achar("unidades"),
+    lucro: achar("lucro"),
+    id: achar("id"),
+  };
+
+  if (OBRIGATORIOS.some((campo) => mapa[campo] < 0)) return null;
+  // Sem nenhuma das duas não há aposta nenhuma para contar.
+  if (mapa.valor < 0 && mapa.unidades < 0) return null;
+
+  return mapa;
+}
+
+/**
+ * Procura o cabeçalho nas primeiras linhas e devolve onde os dados começam.
+ *
+ * A aba do grupo tem duas linhas de enfeite antes do cabeçalho, e fixar a
+ * linha 4 era a outra metade da suposição posicional. Procurar resolve as
+ * duas: o cabeçalho pode subir ou descer sem combinar com ninguém.
+ */
+export function localizarCabecalho(
+  linhas: readonly (readonly string[])[],
+  limite = 10
+): { mapa: MapaDeColunas; primeiraLinha: number } | null {
+  const ate = Math.min(limite, linhas.length);
+  for (let i = 0; i < ate; i++) {
+    const mapa = mapaDeCabecalho(linhas[i]);
+    if (mapa) return { mapa, primeiraLinha: i + 1 };
+  }
+  return null;
+}
 
 export function parseCurrency(str: string): number {
   if (!str) return 0;
@@ -25,6 +176,31 @@ export function parseCurrency(str: string): number {
     .replace(/\./g, "")
     .replace(",", ".");
   const num = parseFloat(cleaned);
+  return Number.isNaN(num) ? 0 : num;
+}
+
+/**
+ * Número de unidades: "0,25", "0.25", "0.25u", "1u", "-0,5".
+ *
+ * Separado do `parseOdd` porque o default deles é oposto e por bom motivo:
+ * odd ausente vale 1 (multiplicador neutro), stake ausente vale 0 (não houve
+ * aposta). Trocar os dois faria aposta vazia virar uma unidade apostada.
+ *
+ * O "u" da mensagem do canal é descartado aqui, para a planilha poder guardar
+ * tanto `0.25` quanto `0.25u` sem que a conta mude.
+ */
+export function parseUnidades(str: string): number {
+  if (!str) return 0;
+
+  const limpo = str.replace(/[^\d,.-]/g, "");
+  // Com os dois separadores, o ponto é milhar e a vírgula é decimal
+  // ("1.234,5"). Com só a vírgula, ela é o decimal ("0,25").
+  const normalizado =
+    limpo.includes(",") && limpo.includes(".")
+      ? limpo.replace(/\./g, "").replace(",", ".")
+      : limpo.replace(",", ".");
+
+  const num = parseFloat(normalizado);
   return Number.isNaN(num) ? 0 : num;
 }
 
@@ -62,24 +238,45 @@ export function parseResultado(raw: string): BetResult {
  * funções onde um engano vira número errado no ar sem quebrar nada, que é
  * exatamente o tipo de defeito que só teste pega.
  */
-export function linhasParaBets(tab: string, rows: string[][]): BetItem[] {
+export function linhasParaBets(
+  tab: string,
+  rows: string[][],
+  mapa: MapaDeColunas = MAPA_PADRAO
+): BetItem[] {
   const bets: BetItem[] = [];
+  const emUnidades = mapa.unidades >= 0;
 
   rows.forEach((row, index) => {
-    const dataStr = (row[0] || "").trim();
-    const partida = (row[3] || "").trim();
+    /** Célula pelo mapa; coluna ausente (`-1`) devolve vazio. */
+    const cel = (coluna: number): string =>
+      coluna < 0 ? "" : (row[coluna] || "").trim();
+
+    const dataStr = cel(mapa.data);
+    const partida = cel(mapa.partida);
     if (!dataStr && !partida) return;
 
-    const odd = parseOdd((row[7] || "").trim());
-    const valor = parseCurrency((row[6] || "").trim());
-    const resultado = parseResultado((row[8] || "PENDENTE").trim());
-    const lucroRaw = (row[9] || "").trim();
+    const odd = parseOdd(cel(mapa.odd));
+    const resultado = parseResultado(cel(mapa.resultado) || "PENDENTE");
+
+    // A stake vem em reais ou em unidades, conforme a aba, e o BetItem carrega
+    // as duas. Converter aqui é o que deixa o site ler, no mesmo dia, uma aba
+    // já migrada e outra ainda em reais.
+    const valor = emUnidades
+      ? parseUnidades(cel(mapa.unidades)) * VALOR_UNIDADE
+      : parseCurrency(cel(mapa.valor));
+
+    // O lucro declarado segue a unidade da própria aba: numa aba de unidades,
+    // "0,25" é um quarto de unidade, e não vinte e cinco centavos.
+    const lucroRaw = cel(mapa.lucro);
+    const lucroDeclarado = emUnidades
+      ? parseUnidades(lucroRaw) * VALOR_UNIDADE
+      : parseCurrency(lucroRaw);
 
     let lucro = 0;
     if (resultado === "VOID") {
       lucro = 0;
     } else if (lucroRaw) {
-      lucro = parseCurrency(lucroRaw);
+      lucro = lucroDeclarado;
     } else if (resultado === "GREEN") {
       lucro = valor * (odd - 1);
     } else if (resultado === "RED") {
@@ -87,13 +284,13 @@ export function linhasParaBets(tab: string, rows: string[][]): BetItem[] {
     }
 
     bets.push({
-      id: (row[10] || "").trim() || `${tab}-${index + 4}`,
+      id: cel(mapa.id) || `${tab}-${index + 4}`,
       data: dataStr || SEM_DATA,
-      esporte: (row[1] || "").trim() || ESPORTE_PADRAO,
-      tipster: (row[2] || "").trim() || ADM_GERAL,
+      esporte: cel(mapa.esporte) || ESPORTE_PADRAO,
+      tipster: cel(mapa.tipster) || ADM_GERAL,
       partida: partida || "Aposta Registrada",
-      tip: (row[4] || "").trim() || "Aposta",
-      casa: (row[5] || "").trim() || SEM_CASA,
+      tip: cel(mapa.tip) || "Aposta",
+      casa: cel(mapa.casa) || SEM_CASA,
       // Três casas: a planilha tem odds como 2,625, e duas as mostravam
       // "2,63" no feed, no detalhe e no CSV. A tela escreve a terceira só
       // quando ela existe (`formatarOddExata`).

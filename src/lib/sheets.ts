@@ -9,7 +9,13 @@ import {
   type MotivoDeFalha,
 } from "./planilhaPublica";
 import { GRUPO_PADRAO, GRUPOS, type Grupo, type IdGrupo } from "./grupos";
-import { linhasParaBets, ordenarApostas } from "./linhas";
+import {
+  linhasParaBets,
+  localizarCabecalho,
+  mapaDeCabecalho,
+  ordenarApostas,
+  type MapaDeColunas,
+} from "./linhas";
 
 export { computeStatsFromBets };
 
@@ -243,6 +249,22 @@ function mensagemDeFalha(motivo?: MotivoDeFalha): string {
 }
 
 /**
+ * Aba cujo cabeçalho não dá para entender.
+ *
+ * Isto **lança**, e é o ponto da mudança inteira: sem cabeçalho legível, a
+ * alternativa seria adivinhar as posições e publicar números que ninguém
+ * consegue conferir. A regra do projeto é que falha de leitura apareça como
+ * falha, nunca como dado.
+ */
+function mensagemDeCabecalho(tab: string): string {
+  return (
+    `A aba "${tab}" não tem um cabeçalho reconhecível. ` +
+    "São esperadas as colunas DATA, ESPORTE, TIPSTER, PARTIDA, TIP, CASA, ODD " +
+    "e RESULTADO, mais VALOR ou UNIDADES."
+  );
+}
+
+/**
  * O núcleo da sondagem, sem rede: recebe o leitor por parâmetro, como
  * `descobrirAbas` recebe a sondagem, para poder ser testado.
  *
@@ -352,14 +374,23 @@ export async function getBetsFromTab(
 
   let rows: string[][];
 
+  let mapa: MapaDeColunas;
+
   if (temCredencial()) {
     const sheets = await getSheetsClient();
-    // B4:L = da coluna DATA até RECORD_ID
+    // A aba inteira, e não mais um B4:L fixo: quem diz onde cada campo está é
+    // o cabeçalho. Com o intervalo fixo, uma coluna inserida na planilha fazia
+    // o site ler odd no lugar de valor, sem erro nenhum.
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId: planilha,
-      range: `${tab}!B4:L`,
+      range: `${tab}!A:Z`,
     });
-    rows = (response.data.values || []) as string[][];
+    const todas = (response.data.values || []) as string[][];
+
+    const achado = localizarCabecalho(todas);
+    if (!achado) throw new Error(mensagemDeCabecalho(tab));
+    mapa = achado.mapa;
+    rows = todas.slice(achado.primeiraLinha);
   } else {
     const ordem = ordemDaAba(tab);
     const publica = await lerAbaPublica(
@@ -379,11 +410,16 @@ export async function getBetsFromTab(
       );
       throw new Error(mensagemDeFalha(publica.motivo));
     }
-    // A leitura pública traz a linha inteira; recorta de B (índice 1) até L
-    rows = publica.linhas.map((l) => l.slice(1, 12));
+    // Sem recorte: as linhas vão inteiras, e o mapa do cabeçalho diz onde
+    // cada campo está. Recortar B..L aqui era a outra metade da suposição
+    // posicional, e desalinharia o mapa.
+    const doCabecalho = mapaDeCabecalho(publica.cabecalho);
+    if (!doCabecalho) throw new Error(mensagemDeCabecalho(tab));
+    mapa = doCabecalho;
+    rows = publica.linhas;
   }
 
-  const bets = linhasParaBets(tab, rows);
+  const bets = linhasParaBets(tab, rows, mapa);
   cacheBetsPerTab.set(chave, { data: bets, timestamp: now });
   return bets;
 }

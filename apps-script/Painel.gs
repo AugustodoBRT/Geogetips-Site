@@ -36,8 +36,14 @@
 /** A planilha pública do grupo gratuito. O ID não é segredo — o site o traz como padrão. */
 var PLANILHA_ID = "1wIUWUDb4EjV2BfXZgIpYqOwxtjUEpkS46glw0nwdFEc";
 
-/** Da coluna DATA até RECORD_ID, a partir da primeira linha de dados. */
-var FAIXA = "B4:L";
+/**
+ * A aba inteira, e não um intervalo fixo.
+ *
+ * Era "B4:L", posicional, e uma coluna inserida na planilha faria o painel
+ * mostrar odd no lugar de valor sem erro nenhum. Quem diz onde cada campo
+ * está agora é o cabeçalho, pelo `Contas.localizarCabecalho`.
+ */
+var FAIXA = "A:Z";
 
 /**
  * Quanto tempo o mês fica em cache.
@@ -209,7 +215,18 @@ function apostasDaAba(aba) {
   // A API corta as células vazias do fim de cada linha, então as linhas vêm
   // de tamanhos diferentes. O `linhasParaBets` lê com `row[i] || ""`, então
   // coluna ausente vira vazio em vez de quebrar.
-  var apostas = Contas.linhasParaBets(aba, resposta.values || []);
+  var linhas = resposta.values || [];
+
+  var achado = Contas.localizarCabecalho(linhas);
+  if (!achado) {
+    throw new Error(
+      'A aba "' + aba + '" não tem um cabeçalho reconhecível. São esperadas as ' +
+        "colunas DATA, ESPORTE, TIPSTER, PARTIDA, TIP, CASA, ODD e RESULTADO, " +
+        "mais VALOR ou UNIDADES."
+    );
+  }
+
+  var apostas = Contas.linhasParaBets(aba, linhas.slice(achado.primeiraLinha), achado.mapa);
 
   guardarNoCache(chave, JSON.stringify(apostas));
   return apostas;

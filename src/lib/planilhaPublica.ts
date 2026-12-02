@@ -111,6 +111,15 @@ export function pertenceAoMes(linhas: string[][], mes: number, ano2: number): bo
 interface AbaPublica {
   aba: string;
   linhas: string[][];
+  /**
+   * A linha de cabeçalho, para o leitor achar as colunas pelo nome.
+   *
+   * Vem separada das linhas de dados porque o gviz já a consome: no CSV ela é
+   * a primeira linha, e `linhas` começa depois dela. Sem devolvê-la, o único
+   * jeito de saber onde está a ODD seria contar colunas — que é o que esta
+   * mudança existe para acabar.
+   */
+  cabecalho: string[];
 }
 
 /**
@@ -177,5 +186,5 @@ export async function lerAbaPublica(
     return { ok: false, motivo: "outro-mes" };
   }
 
-  return { ok: true, aba, linhas };
+  return { ok: true, aba, linhas, cabecalho: todas[0] ?? [] };
 }
