@@ -84,6 +84,37 @@ validação, um mês inexistente entraria no site com os dados de outro. Por iss
 cada aba lida é conferida contra o mês que ela deveria conter, comparando a
 coluna DATA com o nome da aba.
 
+### Os cabeçalhos da planilha
+A leitura acha cada campo **pelo nome da coluna**, nunca pela posição
+(`src/lib/linhas.ts`). Antes era posicional, e inserir uma coluna no meio da
+planilha fazia o site publicar odd no lugar de valor — sem erro nenhum, com
+cara de número certo.
+
+Os onze nomes canônicos, na ordem em que a planilha os escreve:
+
+| coluna | o que é |
+|---|---|
+| `DATA` | `DD/MM/YYYY`. Aposta de longo prazo guarda a data do evento |
+| `ESPORTE` | |
+| `ADM` | quem enviou a entrada no canal |
+| `PARTIDA` | |
+| `TIP` | o mercado escolhido |
+| `CASA` | |
+| `STAKE_U` | a stake, em unidade |
+| `ODD` | |
+| `RESULTADO` | `GREEN`, `RED`, `VOID` ou vazio para pendente |
+| `LUCRO_U` | o lucro, em unidade. Vazio: a leitura calcula pela odd |
+| `MSG_ID` | a mensagem do canal que originou a linha |
+
+Batizando coluna nova: `MAIÚSCULAS_COM_UNDERSCORE`, no singular, com `_U` para
+*em unidade* e `_ID` para *identificador*.
+
+**A ordem de uma troca de nome importa.** O sinônimo entra primeiro em `NOMES`,
+depois na planilha, depois no planilhador. Na ordem inversa a aba fica
+ilegível entre um passo e o outro, e aba ilegível é mês que some da tela. Os
+nomes antigos continuam valendo como sinônimo — é isso que deixa renomear aba
+por aba com o site no ar.
+
 ### Grupo e transparência
 Duas constantes em `src/lib/constants.ts`, usadas em todos os pontos do site:
 

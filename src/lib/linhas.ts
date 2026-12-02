@@ -64,20 +64,41 @@ const MAPA_PADRAO: MapaDeColunas = {
   unidades: -1,
 };
 
-/** Os nomes de cabeçalho aceitos para cada campo, já normalizados. */
+/**
+ * Os nomes de cabeçalho aceitos para cada campo, já normalizados.
+ *
+ * **O primeiro de cada lista é o canônico**: o que a planilha escreve e o que
+ * o planilhador grava. Os seguintes são histórico, e existem para a planilha
+ * poder ser renomeada aba por aba com o site no ar — entre a troca de uma aba
+ * e a da seguinte, as duas formas são lidas e nenhum número muda.
+ *
+ * `tipster` e `unidades` mostram a regra em uso: a planilha escrevia TIPSTER e
+ * UNIDADES e passa a escrever ADM e STAKE_U (#198). ADM porque o site, o canal
+ * e o CSV exportado já dizem "adm", e a #187 traz ADM_ID — TIPSTER ao lado de
+ * ADM_ID seriam dois nomes para a mesma pessoa. STAKE_U porque o par com
+ * LUCRO_U precisa dizer a unidade dos dois lados.
+ *
+ * ## Batizando coluna nova
+ *
+ * - `MAIÚSCULAS_COM_UNDERSCORE`, no singular
+ * - `_U` quer dizer *em unidade*; `_ID` quer dizer *identificador*
+ * - o nome entra **aqui primeiro**, depois na planilha, depois no planilhador.
+ *   Na ordem inversa a aba fica ilegível entre um passo e o outro, e aba
+ *   ilegível é mês que some da tela
+ */
 const NOMES: Record<keyof MapaDeColunas, readonly string[]> = {
   data: ["data"],
   esporte: ["esporte"],
-  tipster: ["tipster", "adm"],
+  tipster: ["adm", "tipster"],
   partida: ["partida"],
   tip: ["tip"],
   casa: ["casa"],
   valor: ["valor"],
-  unidades: ["unidades", "stake", "stake_u"],
+  unidades: ["stake_u", "unidades", "stake"],
   odd: ["odd"],
   resultado: ["resultado"],
-  lucro: ["lucro/perda", "lucro", "lucro_u"],
-  id: ["record_id", "msg_id", "id"],
+  lucro: ["lucro_u", "lucro/perda", "lucro"],
+  id: ["msg_id", "record_id", "id"],
 };
 
 /**
