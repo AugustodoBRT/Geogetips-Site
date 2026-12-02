@@ -149,6 +149,27 @@ export function mapaDeCabecalho(linha: readonly string[]): MapaDeColunas | null 
 }
 
 /**
+ * Em que coluna está a DATA nesta linha de cabeçalho, ou `-1`.
+ *
+ * Existe separado do `mapaDeCabecalho` porque quem pergunta isto ainda não
+ * sabe se a aba é de apostas: a conferência de mês da leitura pública roda
+ * **antes** de montar o mapa, para decidir se vale a pena ler a aba. Pedindo o
+ * mapa inteiro, uma aba com DATA e sem ODD seria recusada como "aba
+ * inexistente" em vez de "cabeçalho que não dá para ler" — a mensagem errada
+ * para o problema, e a pior das três de errar.
+ *
+ * Usa a mesma lista de nomes e a mesma normalização do mapa, de propósito:
+ * duas noções de "o que é a coluna DATA" é como a leitura volta a divergir.
+ */
+export function colunaDeData(linha: readonly string[]): number {
+  for (let i = 0; i < linha.length; i++) {
+    // Primeira ocorrência vence, como no mapa.
+    if (NOMES.data.includes(normalizar(linha[i] || ""))) return i;
+  }
+  return -1;
+}
+
+/**
  * Procura o cabeçalho nas primeiras linhas e devolve onde os dados começam.
  *
  * A aba do grupo tem duas linhas de enfeite antes do cabeçalho, e fixar a

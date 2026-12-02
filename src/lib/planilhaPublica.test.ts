@@ -7,16 +7,40 @@ import { lerAbaPublica, pertenceAoMes } from "./planilhaPublica";
  * aba-fallback, e um engano aqui faz um mês inteiro sumir ou aparecer em dobro.
  */
 
-/** Uma linha como o gviz devolve: coluna A vazia, a data na B. */
-function linha(data: string): string[] {
-  return ["", data, "Futebol", "Adm", "A x B"];
-}
+/**
+ * As duas formas de planilha que este projeto já leu, e a razão de os casos
+ * rodarem duas vezes.
+ *
+ * `antiga` é a de até a #186: coluna A de enfeite, DATA na B. `atual` é a de
+ * depois da faxina: tabela encostada na coluna A, DATA na A. Enquanto o teste
+ * descrevia só a antiga, ele passava verde com a leitura recusando as seis
+ * abas da planilha real — a suite dizia que estava tudo bem porque não
+ * conhecia a planilha que estava no ar.
+ */
+const FORMAS = [
+  {
+    nome: "atual (DATA na A)",
+    coluna: 0,
+    linha: (data: string) => [data, "Futebol", "Adm", "A x B"],
+    cabecalho: '"DATA","ESPORTE"',
+  },
+  {
+    nome: "antiga (DATA na B)",
+    coluna: 1,
+    linha: (data: string) => ["", data, "Futebol", "Adm", "A x B"],
+    cabecalho: '"","DATA","ESPORTE"',
+  },
+] as const;
 
-describe("pertenceAoMes", () => {
+describe.each(FORMAS)("pertenceAoMes, planilha $nome", ({ coluna, linha }) => {
+  /** O mesmo caso de sempre, só dizendo em que coluna está a data. */
+  const pertence = (linhas: string[][], mes: number, ano2: number) =>
+    pertenceAoMes(linhas, mes, ano2, coluna);
+
   it("reconhece a aba pelo mês das datas", () => {
     const linhas = [linha("01/10/2026"), linha("02/10/2026")];
-    expect(pertenceAoMes(linhas, 10, 26)).toBe(true);
-    expect(pertenceAoMes(linhas, 9, 26)).toBe(false);
+    expect(pertence(linhas, 10, 26)).toBe(true);
+    expect(pertence(linhas, 9, 26)).toBe(false);
   });
 
   // A aba guarda aposta de longo prazo com a data do evento. Olhando só a
@@ -24,7 +48,7 @@ describe("pertenceAoMes", () => {
   // dada como inexistente, e o mês sumiria do site.
   it("não se engana com uma aposta de longo prazo na primeira linha", () => {
     const linhas = [linha("20/12/2026"), linha("01/10/2026"), linha("01/10/2026")];
-    expect(pertenceAoMes(linhas, 10, 26)).toBe(true);
+    expect(pertence(linhas, 10, 26)).toBe(true);
   });
 
   // Nos primeiros dias do mês a aba tem poucas linhas, e as de longo prazo
@@ -32,25 +56,36 @@ describe("pertenceAoMes", () => {
   // motivo contrário.
   it("aceita a aba em que as de longo prazo são a maioria", () => {
     const linhas = [linha("01/10/2026"), linha("15/12/2026"), linha("20/12/2026")];
-    expect(pertenceAoMes(linhas, 10, 26)).toBe(true);
+    expect(pertence(linhas, 10, 26)).toBe(true);
   });
 
   it("recusa a aba que só tem aposta de mês que ainda vem", () => {
     // Sem nenhuma linha do próprio mês, não dá para afirmar que a aba é a certa.
-    expect(pertenceAoMes([linha("20/12/2026")], 10, 26)).toBe(false);
+    expect(pertence([linha("20/12/2026")], 10, 26)).toBe(false);
   });
 
   it("continua recusando a aba-fallback, que é quase toda de outro mês", () => {
     const setembro = [linha("30/09/2026"), linha("30/09/2026"), linha("05/10/2026")];
-    expect(pertenceAoMes(setembro, 10, 26)).toBe(false);
+    expect(pertence(setembro, 10, 26)).toBe(false);
   });
 
   it("confere o ano junto com o mês", () => {
-    expect(pertenceAoMes([linha("01/10/2025")], 10, 26)).toBe(false);
+    expect(pertence([linha("01/10/2025")], 10, 26)).toBe(false);
   });
 
   it("recusa a aba sem nenhuma data legível", () => {
-    expect(pertenceAoMes([linha(""), linha("—")], 10, 26)).toBe(false);
+    expect(pertence([linha(""), linha("—")], 10, 26)).toBe(false);
+  });
+
+  // O defeito de 02/12/2026, em uma linha: apontada para a coluna errada, a
+  // conferência recusa a aba certa. É o que mantinha o site sem mês nenhum.
+  it("recusa a aba certa se a apontarem para a coluna errada", () => {
+    const linhas = [linha("01/10/2026"), linha("02/10/2026")];
+    expect(pertenceAoMes(linhas, 10, 26, coluna === 0 ? 1 : 0)).toBe(false);
+  });
+
+  it("recusa sem estourar quando a coluna não existe na linha", () => {
+    expect(pertenceAoMes([linha("01/10/2026")], 10, 26, 99)).toBe(false);
   });
 });
 
@@ -62,8 +97,11 @@ describe("pertenceAoMes", () => {
  */
 describe("lerAbaPublica", () => {
   const PLANILHA = "planilha-de-teste";
-  const CABECALHO = '"","DATA","ESPORTE"';
-  const OUTUBRO = `${CABECALHO}\n"","05/10/2026","Futebol"`;
+  // O cabeçalho que a planilha tem hoje: tabela na coluna A.
+  const CABECALHO = '"DATA","ESPORTE"';
+  const OUTUBRO = `${CABECALHO}\n"05/10/2026","Futebol"`;
+  // E o de antes da faxina, que a leitura tem de continuar entendendo.
+  const OUTUBRO_ANTIGO = '"","DATA","ESPORTE"\n"","05/10/2026","Futebol"';
 
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -92,6 +130,27 @@ describe("lerAbaPublica", () => {
       expect(r.aba).toBe("Outubro26");
       expect(r.linhas).toHaveLength(1);
     }
+  });
+
+  // A planilha mudou de forma uma vez e vai mudar de novo; a leitura segue as
+  // duas sem ninguém combinar com ela.
+  it("devolve as linhas também na forma antiga, com a coluna A de enfeite", async () => {
+    comResposta({ ok: true, corpo: OUTUBRO_ANTIGO });
+    const r = await lerAbaPublica(PLANILHA, "Outubro26", { mes: 10, ano2: 26 });
+    expect(r.ok).toBe(true);
+  });
+
+  /*
+   * Aba sem DATA no cabeçalho passa a conferência de mês, de propósito.
+   *
+   * "outro-mes" é a única das três falhas que afirma algo sobre a aba, e com
+   * ela o mês sai da lista sem dizer por quê. Quem recusa um cabeçalho que não
+   * dá para ler é o `mapaDeCabecalho`, depois, com a mensagem certa.
+   */
+  it("não chama de 'outro mês' a aba cujo cabeçalho não tem DATA", async () => {
+    comResposta({ ok: true, corpo: '"QUANDO","ESPORTE"\n"05/10/2026","Futebol"' });
+    const r = await lerAbaPublica(PLANILHA, "Outubro26", { mes: 10, ano2: 26 });
+    expect(r.ok).toBe(true);
   });
 
   it("chama de 'não pública' o corpo em HTML, e só ele", async () => {
