@@ -90,7 +90,7 @@ A leitura acha cada campo **pelo nome da coluna**, nunca pela posição
 planilha fazia o site publicar odd no lugar de valor — sem erro nenhum, com
 cara de número certo.
 
-Os onze nomes canônicos, na ordem em que a planilha os escreve:
+Os nomes canônicos, na ordem em que a planilha os escreve:
 
 | coluna | o que é |
 |---|---|
@@ -105,9 +105,35 @@ Os onze nomes canônicos, na ordem em que a planilha os escreve:
 | `RESULTADO` | `GREEN`, `RED`, `VOID` ou vazio para pendente |
 | `LUCRO_U` | o lucro, em unidade. Vazio: a leitura calcula pela odd |
 | `MSG_ID` | a mensagem do canal que originou a linha |
+| `LINK` | a URL do mercado na casa. Só `https:` é aceito |
+| `ADM_ID` | o ID de quem enviou. É o que agrupa o ranking de adms |
+
+Obrigatórias: `DATA`, `ESPORTE`, `ADM`, `PARTIDA`, `TIP`, `CASA`, `ODD` e
+`RESULTADO`, mais uma de stake — `STAKE_U` ou o antigo `VALOR`, que valem uma
+pela outra e é o que deixou a migração para unidade acontecer aba por aba. Sem
+uma delas a aba não é aba de apostas, e a leitura recusa em vez de ler pela
+metade. **As demais são opcionais: coluna ausente é campo vazio, nunca falha.**
+É isso que deixa o nome entrar no código antes de existir na planilha, sem
+apagar da tela os meses que ainda não a têm.
+
+`LINK` e `ADM_ID` são as duas que a planilha ainda não escreve (#187). Elas
+entram no fim, depois de `MSG_ID`: a leitura acha tudo pelo cabeçalho, então a
+posição não importa para o site — mas acrescentar no fim não desloca nada do
+que já está lá.
 
 Batizando coluna nova: `MAIÚSCULAS_COM_UNDERSCORE`, no singular, com `_U` para
 *em unidade* e `_ID` para *identificador*.
+
+**O `LINK` vem de fora.** É texto de mensagem do Telegram que um dia aterrissa
+num atributo de HTML, então a peneira (`linkSeguro`) é na leitura e não na
+tela: o que não é `https://` nunca chega a existir como link. Peneirar no
+`href` seria tarde — basta um lugar novo esquecer.
+
+**O nome do adm rotula; o `ADM_ID` agrupa.** O nome é digitado e muda: quem
+troca de @ no Telegram se partia em dois adms com metade do histórico cada.
+Com o ID, as apostas antigas sem ID herdam o ID do nome delas quando aquele
+nome pertence a um só, e dois homônimos de IDs diferentes continuam separados
+(`identidadeDosAdms`, em `stats.ts`).
 
 **A ordem de uma troca de nome importa.** O sinônimo entra primeiro em `NOMES`,
 depois na planilha, depois no planilhador. Na ordem inversa a aba fica
