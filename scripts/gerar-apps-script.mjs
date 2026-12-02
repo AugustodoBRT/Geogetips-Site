@@ -14,9 +14,14 @@
  * quarta cópia, dentro do HTML do painel, nasceria com o mesmo destino. Então
  * os tokens são extraídos do globals.css na hora de gerar.
  *
+ * **A escrita do número.** Terceiro motivo, e o que a #186 mostrou: o painel
+ * escrevia reais com `Intl` próprio enquanto o site passou a escrever unidade.
+ * Separador, sufixo e sinal saem de format.ts, que não importa nada e por isso
+ * entra inteiro no bundle.
+ *
  * Rode `npm run gerar:contas` depois de mexer em stats.ts, dias.ts, linhas.ts,
- * constants.ts ou nos blocos de token do globals.css, e commite o resultado:
- * quem publica roda `clasp push`, não este script.
+ * constants.ts, format.ts ou nos blocos de token do globals.css, e commite o
+ * resultado: quem publica roda `clasp push`, não este script.
  *
  * O Apps Script não tem módulos — todo arquivo divide o mesmo escopo global.
  * Por isso a saída é um IIFE com nome: o resto do projeto chama
@@ -44,6 +49,7 @@ export { agruparPorDia } from "./src/lib/dias";
 export { linhasParaBets, parseCurrency, parseOdd, parseResultado, parseUnidades, mapaDeCabecalho, localizarCabecalho } from "./src/lib/linhas";
 export { reaisParaUnidades, abaDoMesAtual, ordemDaAba, VALOR_UNIDADE } from "./src/lib/constants";
 export { parseDateTimestamp } from "./src/lib/date";
+export { formatarUnidades, formatarUnidadesSimples, formatarPorcentagem, formatarTaxa } from "./src/lib/format";
 `;
 
 const AVISO = (origem) => `/**
@@ -68,7 +74,7 @@ await build({
   // Script não existe `process`, e o painel não usa esse endereço — mas sem
   // o define o bundle quebraria na primeira linha executada.
   define: { "process.env.NEXT_PUBLIC_SITE_URL": '""' },
-  banner: { js: AVISO("src/lib/{stats,dias,linhas,constants,date}.ts") },
+  banner: { js: AVISO("src/lib/{stats,dias,linhas,constants,date,format}.ts") },
   legalComments: "none",
   outfile: join(pasta, "Contas.gs"),
 });

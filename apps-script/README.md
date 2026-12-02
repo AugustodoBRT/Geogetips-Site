@@ -41,8 +41,27 @@ finalizadas, VOID zera o lucro. Reescrever essas regras aqui faria os dois
 painéis divergirem em algum mês — e o site se apresenta como "os números batem
 com a planilha".
 
-Conferido contra a planilha real em 01/12/2026: aba Setembro26, lucro de
-R$ 11.141,50, mesmo valor que a célula LUCRO/PERDA NO MÊS.
+Escrever o número vem pelo mesmo caminho, e por um motivo que a tela mostrou:
+depois da #186 a planilha guarda `UNIDADES`, não reais, e o painel continuava
+escrevendo um valor em reais que a fonte não tem — derivado de 1u = R$ 100 só
+para ser mostrado. Hoje separador, sufixo e sinal saem de `format.ts`.
+
+Conferido contra a planilha real em 02/12/2026, pelas mesmas funções que o
+painel chama:
+
+| aba | apostas | lucro | ROI | taxa |
+|---|---|---|---|---|
+| Abril26 | 2.452 | +150,63u | +7,50% | 33,4% |
+| Maio26 | 1.208 | +10,43u | +1,41% | 26,4% |
+| Junho26 | 1.025 | +92,35u | +11,39% | 30,1% |
+| Julho26 | 933 | -17,49u | -2,27% | 30,8% |
+| Agosto26 | 1.141 | +164,28u | +19,42% | 30,8% |
+| Setembro26 | 1.304 | +111,42u | +10,67% | 32,7% |
+
+Setembro26 era a conferência de 01/12/2026, em reais: R$ 11.141,50, que é o
+mesmo lucro — `11141,50 / 100 = 111,415`, e as duas casas da unidade fecham em
+`+111,42u`. A célula LUCRO/PERDA NO MÊS que a conferência antiga citava não
+existe mais: a faxina da planilha deixou só a tabela.
 
 ## Nada escreve, e isso é estrutural
 

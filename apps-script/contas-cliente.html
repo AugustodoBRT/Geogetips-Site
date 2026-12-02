@@ -3,7 +3,7 @@
 /**
  * ARQUIVO GERADO — não edite aqui.
  *
- * Sai de src/lib/{stats,dias,linhas,constants,date}.ts via scripts/gerar-apps-script.mjs.
+ * Sai de src/lib/{stats,dias,linhas,constants,date,format}.ts via scripts/gerar-apps-script.mjs.
  * Rode `npm run gerar:contas` depois de mudar a origem. Editar este arquivo
  * faz o painel divergir do site, que é exatamente o que ele existe para
  * impedir.
@@ -36,6 +36,10 @@ var Contas = (() => {
     agruparPorDia: () => agruparPorDia,
     calcularRoi: () => calcularRoi,
     computeStatsFromBets: () => computeStatsFromBets,
+    formatarPorcentagem: () => formatarPorcentagem,
+    formatarTaxa: () => formatarTaxa,
+    formatarUnidades: () => formatarUnidades,
+    formatarUnidadesSimples: () => formatarUnidadesSimples,
     linhasParaBets: () => linhasParaBets,
     localizarCabecalho: () => localizarCabecalho,
     mapaDeCabecalho: () => mapaDeCabecalho,
@@ -492,6 +496,54 @@ var Contas = (() => {
       if (a.longoPrazo) return a.ts - b.ts || a.posicao - b.posicao;
       return b.ts - a.ts || b.posicao - a.posicao;
     }).map((x) => x.bet);
+  }
+
+  // src/lib/format.ts
+  var LOCALE_DOS_NUMEROS = "pt-BR";
+  var MOEDA = "BRL";
+  var DECIMAL = 1.1.toLocaleString(LOCALE_DOS_NUMEROS).replace(/\d/g, "");
+  var BRL = new Intl.NumberFormat(LOCALE_DOS_NUMEROS, {
+    style: "currency",
+    currency: MOEDA
+  });
+  var BRL_SINAL = new Intl.NumberFormat(LOCALE_DOS_NUMEROS, {
+    style: "currency",
+    currency: MOEDA,
+    signDisplay: "exceptZero"
+  });
+  var FORMATO_ROI = {
+    signDisplay: "exceptZero",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  };
+  var FORMATO_TAXA = {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1
+  };
+  var PORCENTAGEM = new Intl.NumberFormat(LOCALE_DOS_NUMEROS, FORMATO_ROI);
+  function formatarPorcentagem(valor) {
+    return `${PORCENTAGEM.format(valor)}%`;
+  }
+  var TAXA = new Intl.NumberFormat(LOCALE_DOS_NUMEROS, FORMATO_TAXA);
+  function formatarTaxa(valor) {
+    return `${TAXA.format(valor)}%`;
+  }
+  function formatarDecimal(valor, casas = 2) {
+    return valor.toFixed(casas).replace(".", DECIMAL);
+  }
+  function ehZero(valor) {
+    return Math.abs(valor) < 5e-3;
+  }
+  var INTEIRO = new Intl.NumberFormat(LOCALE_DOS_NUMEROS, { maximumFractionDigits: 0 });
+  function formatarUnidades(unidades) {
+    const tamanho = formatarDecimal(Math.abs(unidades), 2);
+    if (ehZero(unidades)) return `${tamanho}u`;
+    return `${unidades > 0 ? "+" : "-"}${tamanho}u`;
+  }
+  function formatarUnidadesSimples(unidades) {
+    const tamanho = formatarDecimal(Math.abs(unidades), 2);
+    if (ehZero(unidades) || unidades > 0) return `${tamanho}u`;
+    return `-${tamanho}u`;
   }
   return __toCommonJS(contas_exports);
 })();
