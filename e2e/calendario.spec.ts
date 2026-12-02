@@ -11,9 +11,14 @@ import { expect, type Page, test } from "@playwright/test";
 
 const calendario = (page: Page) => page.getByRole("region", { name: "Lucro por dia" });
 
-/** "+R$ 1.234,56" → 1234.56, com sinal. */
-function reais(texto: string): number {
-  const m = texto.match(/([+-])?R\$\s*([\d.]+,\d{2})/);
+/**
+ * "+12,34u" → 12.34, com sinal.
+ *
+ * A tela fala em unidade desde a #186. A prova continua sendo a mesma — os
+ * dias fecham com o total do mês —, só na linguagem em que a tela escreve.
+ */
+function valor(texto: string): number {
+  const m = texto.match(/([+-])?([\d.]+,\d{2})u/);
   if (!m) throw new Error(`sem valor em "${texto}"`);
   const n = Number(m[2].replace(/\./g, "").replace(",", "."));
   return m[1] === "-" ? -n : n;
@@ -27,11 +32,23 @@ test("os dias somam o total do mês", async ({ page }) => {
   const rotulos = await dias.evaluateAll((els) =>
     els.map((e) => e.getAttribute("aria-label") ?? "")
   );
-  const soma = rotulos.reduce((acc, r) => acc + reais(r), 0);
+  const soma = rotulos.reduce((acc, r) => acc + valor(r), 0);
   const total = await calendario(page)
     .getByText(/^Total de /)
     .textContent();
-  expect(Math.round(soma * 100)).toBe(Math.round(reais(total ?? "") * 100));
+  /*
+   * A soma fecha com o total dentro do arredondamento da própria tela.
+   *
+   * Não é folga arbitrária: cada dia é escrito com duas casas em UNIDADE, e
+   * com 1u = R$ 100 isso significa arredondar de meio em meio real. Cada dia
+   * carrega até 0,005u de erro, e somá-los acumula. Em reais o mesmo teste
+   * fechava na casa do centavo porque duas casas ali são cem vezes mais finas.
+   *
+   * O que continua sendo provado é o que importa: nenhum dia sumiu, nenhum
+   * entrou duas vezes, e o total não foi calculado por outro caminho.
+   */
+  const folga = 0.005 * rotulos.length;
+  expect(Math.abs(soma - valor(total ?? ""))).toBeLessThanOrEqual(folga);
 });
 
 test("tocar num dia abre o feed com as apostas dele", async ({ page }) => {

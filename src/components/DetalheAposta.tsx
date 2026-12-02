@@ -6,13 +6,7 @@ import type { BetItem } from "@/lib/types";
 import { SportBadge } from "@/components/SportBadge";
 import { BookieBadge } from "@/components/BookieBadge";
 import { textoDasApostas } from "@/texto/apostas";
-import {
-  corDoValor,
-  formatarOddExata,
-  formatarReais,
-  formatarReaisComSinal,
-  formatarUnidadesSemSinal,
-} from "@/lib/format";
+import { corDoValor, formatarOddExata, formatarUnidadesSemSinal } from "@/lib/format";
 
 const T = textoDasApostas().detalhe;
 
@@ -22,6 +16,8 @@ interface DetalheApostaProps {
   onCopiar: (bet: BetItem) => void;
   copiado: boolean;
   converter: (v: number) => number;
+  formatarValor: (v: number) => string;
+  formatarValorComSinal: (v: number) => string;
 }
 
 /**
@@ -45,6 +41,8 @@ export function DetalheAposta({
   onCopiar,
   copiado,
   converter,
+  formatarValor,
+  formatarValorComSinal,
 }: DetalheApostaProps) {
   return (
     <Dialogo rotulo={T.rotulo(bet.partida)} onFechar={onFechar}>
@@ -115,7 +113,7 @@ export function DetalheAposta({
               {T.valor}
             </div>
             <div className="font-mono text-base font-bold text-[var(--text)] mt-0.5">
-              {formatarReais(converter(bet.valor))}
+              {formatarValor(bet.valor)}
             </div>
             <div className="text-[10px] text-[var(--text-3)] mt-0.5">
               {formatarUnidadesSemSinal(bet.unidades)}
@@ -141,7 +139,7 @@ export function DetalheAposta({
                     card dizia R$ 62,50 e o modal R$ 125,00 para a mesma aposta. */}
               {bet.resultado === "PENDENTE" || bet.resultado === "VOID"
                 ? T.semLucro
-                : formatarReaisComSinal(converter(bet.lucro))}
+                : formatarValorComSinal(bet.lucro)}
             </div>
           </div>
         </div>

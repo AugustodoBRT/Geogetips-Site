@@ -82,11 +82,23 @@ describe("texto dos controles", () => {
   });
 
   it("o seletor de unidade explica a troca e nomeia cada campo", () => {
-    expect(T.unidade.titulo).toBe("Quanto vale 1 unidade para você?");
-    expect(T.unidade.explicacao("R$ 100,00")).toBe(
+    expect(T.unidade.titulo).toBe("Como você quer ver os valores?");
+
+    // Em dinheiro, a pergunta é quanto vale 1u para quem lê.
+    expect(T.unidade.explicacao("R$ 100,00", false)).toBe(
       "A unidade do grupo é R$ 100,00. Coloque a sua e todos os valores passam " +
         "para a sua banca — o ROI e a taxa de acerto não mudam."
     );
+
+    // Em unidade não há o que configurar, e a explicação não cita moeda
+    // nenhuma — é o ponto da virada, para o número significar o mesmo em
+    // qualquer país.
+    const emUnidade = T.unidade.explicacao("R$ 100,00", true);
+    expect(emUnidade).toContain("unidades");
+    expect(emUnidade).not.toContain("R$");
+
+    expect(T.unidade.modo.unidade).toBe("Unidade");
+    expect(T.unidade.modo.dinheiro).toBe("Dinheiro");
     expect(T.unidade.sugeridos).toBe("Valores sugeridos");
     expect(T.unidade.rotuloDoCampo).toBe("Valor de 1 unidade em reais");
     expect(T.unidade.restaurar).toBe("Voltar para a unidade do grupo");

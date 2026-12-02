@@ -19,7 +19,7 @@ test("no Painel, o período sem aposta não sai em verde", async ({ page }) => {
   await page.goto("/painel?de=2026-09-02&ate=2026-09-02");
   const lucro = cartao(page, "Indicadores do período", "Lucro no Período");
   await expect(lucro).toBeVisible({ timeout: 15_000 });
-  await expect(lucro.locator(".sr-only").first()).toHaveText(/^R\$\s0,00$/);
+  await expect(lucro.locator(".sr-only").first()).toHaveText(/^0,00u$/);
 
   // O valor, o fundo do ícone e a seta: nenhum dos três pode dizer lucro.
   const cores = await lucro.evaluate((c) =>
@@ -61,7 +61,7 @@ test("no Histórico, o mês que fechou em zero não sai em verde nem com sinal",
   const celulas = linha.locator("td");
   const resultado = celulas.nth(5);
   const roi = celulas.nth(6);
-  await expect(resultado).toHaveText(/^R\$\s0,00$/);
+  await expect(resultado).toHaveText(/^0,00u$/);
   await expect(roi).toHaveText("0,00%");
   await expect(resultado).not.toHaveClass(/green|red/);
   await expect(roi).not.toHaveClass(/green|red/);

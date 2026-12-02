@@ -77,6 +77,8 @@ export function CalendarioDeLucro({
   de,
   ate,
   converter,
+  formatarValorComSinal,
+  emUnidade,
   carregando,
 }: {
   bets: readonly BetItem[];
@@ -86,6 +88,9 @@ export function CalendarioDeLucro({
   de: string;
   ate: string;
   converter: (reais: number) => number;
+  formatarValorComSinal: (v: number) => string;
+  /** Em unidade o valor já é a unidade: o parêntese seria repetição. */
+  emUnidade: boolean;
   carregando: boolean;
 }) {
   const T = textoDoPainel().calendario;
@@ -228,11 +233,13 @@ export function CalendarioDeLucro({
                             </span>
                             <span className="hidden lg:flex flex-wrap items-baseline gap-x-1 mt-0.5 font-mono">
                               <span className="text-xs font-bold whitespace-nowrap">
-                                {formatarReaisComSinal(lucroDoDia)}
+                                {formatarValorComSinal(dia.lucro)}
                               </span>
-                              <span className="text-[10px] font-semibold whitespace-nowrap">
-                                {emUnidades(dia.lucro)}
-                              </span>
+                              {!emUnidade && (
+                                <span className="text-[10px] font-semibold whitespace-nowrap">
+                                  {emUnidades(dia.lucro)}
+                                </span>
+                              )}
                             </span>
                             <span className="hidden sm:block text-[10px] text-[var(--text-2)] truncate">
                               {T.apostas(dia.apostas)}
@@ -261,8 +268,8 @@ export function CalendarioDeLucro({
                             })}`}
                             aria-label={T.dia({
                               data: dia.data,
-                              reais: formatarReaisComSinal(lucroDoDia),
-                              unidades: emUnidades(dia.lucro),
+                              valor: formatarValorComSinal(dia.lucro),
+                              unidades: emUnidade ? "" : emUnidades(dia.lucro),
                               apostas: dia.apostas,
                               hoje: dia.hoje,
                               fora,
@@ -291,8 +298,8 @@ export function CalendarioDeLucro({
           <p className="text-xs text-[var(--text-2)]">
             {T.total({
               mes: mesEAno(mes),
-              reais: formatarReaisComSinal(converter(mes.lucro)),
-              unidades: emUnidades(mes.lucro),
+              valor: formatarValorComSinal(mes.lucro),
+              unidades: emUnidade ? "" : emUnidades(mes.lucro),
               apostas: mes.apostas,
               dias: mes.diasComAposta,
               comIntervalo: Boolean(de || ate),

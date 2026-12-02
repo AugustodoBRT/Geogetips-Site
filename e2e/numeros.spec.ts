@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { verEmDinheiro } from "./ajudantes";
 
 /**
  * Os dois defeitos que mexiam com número na tela, achados na varredura.
@@ -11,6 +12,7 @@ import { expect, test } from "@playwright/test";
 
 test("unidade digitada com ponto de milhar vale mil, não um", async ({ page }) => {
   await page.goto("/painel");
+  await verEmDinheiro(page);
   const campo = page.getByLabel("Valor de 1 unidade em reais");
   await expect(campo).toBeVisible({ timeout: 15_000 });
 
@@ -27,6 +29,7 @@ test("unidade digitada com ponto de milhar vale mil, não um", async ({ page }) 
 
 test("unidade fora dos limites é recusada, e a tela diz", async ({ page }) => {
   await page.goto("/painel");
+  await verEmDinheiro(page);
   const campo = page.getByLabel("Valor de 1 unidade em reais");
   await expect(campo).toBeVisible({ timeout: 15_000 });
 

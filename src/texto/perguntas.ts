@@ -55,7 +55,7 @@ import type {
  * **Três respostas citam texto que mora em outro dicionário**, entre aspas
  * curvas, e o teste ao lado prende cada par:
  *
- * - `unidade` e `banca` citam o quadro "Quanto vale 1 unidade para você?", que
+ * - `unidade` e `banca` citam o quadro "Como você quer ver os valores?", que
  *   é `unidade.titulo` de `controles.ts`;
  * - `atualizacao` cita o selo "Atualizado", que é `selo.rotulo` de `painel.ts`;
  * - `como-entrar` cita o canal `@vemproGeogeTips`, que é o fim de
@@ -79,7 +79,7 @@ function conteudo(valores: ValoresDaUnidade) {
       pergunta: "Quanto vale uma unidade?",
       resposta: [
         `Uma unidade (1u) vale ${valores.uma}, então o valor em reais é o número de unidades multiplicado por ${valores.fator}: uma aposta de ${valores.aposta.unidades}u é de ${valores.aposta.reais}, e um lucro de ${valores.lucro.unidades}u é de ${valores.lucro.reais}.`,
-        "O quadro “Quanto vale 1 unidade para você?”, no Painel e em Apostas, refaz as contas em reais para a sua banca. Com a unidade em R$ 20, uma aposta de R$ 100 aparece como R$ 20, e o lucro dela encolhe na mesma proporção.",
+        "Os valores aparecem em unidades, como as tips são publicadas no canal. No quadro “Como você quer ver os valores?”, no Painel e em Apostas, dá para trocar para dinheiro e dizer quanto vale 1 unidade para você: com a unidade em R$ 20, uma aposta de 1u aparece como R$ 20, e o lucro dela acompanha.",
       ],
     },
     roi: {
@@ -159,7 +159,7 @@ function conteudo(valores: ValoresDaUnidade) {
     banca: {
       pergunta: "Preciso de muita banca para acompanhar?",
       resposta: [
-        "Não existe valor mínimo. O quadro “Quanto vale 1 unidade para você?” mostra o histórico inteiro na escala da sua banca.",
+        "Não existe valor mínimo. O quadro “Como você quer ver os valores?” mostra o histórico inteiro na escala da sua banca.",
         "O que importa é a unidade ser uma parte pequena da banca, para ela aguentar as fases ruins. A maior queda, no gráfico do Painel, mostra o tamanho das fases ruins que já aconteceram.",
       ],
     },

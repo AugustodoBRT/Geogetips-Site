@@ -21,7 +21,6 @@ import {
   ehZero,
   formatarInteiro,
   formatarPorcentagem,
-  formatarReaisComSinal,
   formatarUnidades,
   formatarOdd,
   formatarTaxa,
@@ -64,7 +63,7 @@ export default function AdmsPage() {
   );
 
   const adms = stats?.tipsters ?? [];
-  const { converter } = useUnidade();
+  const { converter, formatarValorComSinal } = useUnidade();
 
   /** Adm cujo detalhe está aberto, se algum. */
   const [aberto, setAberto] = useState<string | null>(null);
@@ -338,12 +337,14 @@ export default function AdmsPage() {
               titulo={T.detalhe.porCasa}
               itens={detalhe.porCasa}
               converter={converter}
+              formatarValorComSinal={formatarValorComSinal}
               casa
             />
             <Recorte
               titulo={T.detalhe.porEsporte}
               itens={detalhe.porEsporte}
               converter={converter}
+              formatarValorComSinal={formatarValorComSinal}
             />
           </div>
 
@@ -367,11 +368,13 @@ function Recorte({
   titulo,
   itens,
   converter,
+  formatarValorComSinal,
   casa = false,
 }: {
   titulo: string;
   itens: RecorteDoAdm[];
   converter: (v: number) => number;
+  formatarValorComSinal: (v: number) => string;
   /** Usa a pílula da casa em vez do selo de esporte. */
   casa?: boolean;
 }) {
@@ -401,7 +404,7 @@ function Recorte({
                   converter(i.lucro)
                 )}`}
               >
-                {formatarReaisComSinal(converter(i.lucro))}
+                {formatarValorComSinal(i.lucro)}
               </span>
             </div>
           ))}

@@ -64,9 +64,9 @@ test("o intervalo recorta a tela e esconde a janela do gráfico", async ({ page 
 
 test("um dia só é o intervalo com as duas pontas iguais", async ({ page }) => {
   await page.goto("/painel");
-  await expect(
-    page.getByRole("region", { name: "Indicadores do período" })
-  ).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("region", { name: "Indicadores do período" })).toBeVisible({
+    timeout: 15_000,
+  });
 
   const ate = page.locator("#periodo-ate");
   const ultimoDia = await ate.getAttribute("max");

@@ -11,7 +11,6 @@ import { grupoParaEndereco, type IdGrupo } from "@/lib/grupos";
 import {
   ehZero,
   formatarInteiro,
-  formatarReaisComSinal,
   formatarUnidadesSemSinal,
   formatarDecimal,
 } from "@/lib/format";
@@ -113,6 +112,7 @@ function LinkDoDia({
 export function BlocoDeRisco({
   bets,
   converter,
+  formatarValorComSinal,
   aba,
   grupo,
   recorte,
@@ -120,6 +120,7 @@ export function BlocoDeRisco({
 }: {
   bets: readonly BetItem[];
   converter: (reais: number) => number;
+  formatarValorComSinal: (v: number) => string;
   /** A aba ativa, para o link de um dia abrir o feed na mesma aba. */
   aba: string;
   /** O grupo na tela, pelo mesmo motivo: do Sigma, o dia abre o feed do Sigma. */
@@ -182,9 +183,7 @@ export function BlocoDeRisco({
               recorte. Mesma divisão nos seis cartões abaixo. */}
           <Medida
             rotulo={T.queda.rotulo}
-            valor={
-              queda.valor > 0 ? formatarReaisComSinal(-converter(queda.valor)) : T.nenhuma
-            }
+            valor={queda.valor > 0 ? formatarValorComSinal(-queda.valor) : T.nenhuma}
             tom={queda.valor > 0 ? tomDoValor(-converter(queda.valor)) : "neutro"}
           >
             {fase(queda.valor, queda.pico, queda.vale, T.queda.vazio)}
@@ -192,9 +191,7 @@ export function BlocoDeRisco({
 
           <Medida
             rotulo={T.alta.rotulo}
-            valor={
-              alta.valor > 0 ? formatarReaisComSinal(converter(alta.valor)) : T.nenhuma
-            }
+            valor={alta.valor > 0 ? formatarValorComSinal(alta.valor) : T.nenhuma}
             tom={alta.valor > 0 ? tomDoValor(converter(alta.valor)) : "neutro"}
           >
             {fase(alta.valor, alta.vale, alta.pico, T.alta.vazio)}
@@ -203,7 +200,7 @@ export function BlocoDeRisco({
           {risco.piorDia && (
             <Medida
               rotulo={T.piorDia}
-              valor={formatarReaisComSinal(converter(risco.piorDia.lucro))}
+              valor={formatarValorComSinal(risco.piorDia.lucro)}
               tom={tomDoValor(converter(risco.piorDia.lucro))}
             >
               <LinkDoDia dia={risco.piorDia} aba={aba} grupo={grupo} />
@@ -214,7 +211,7 @@ export function BlocoDeRisco({
           {risco.melhorDia && (
             <Medida
               rotulo={T.melhorDia}
-              valor={formatarReaisComSinal(converter(risco.melhorDia.lucro))}
+              valor={formatarValorComSinal(risco.melhorDia.lucro)}
               tom={tomDoValor(converter(risco.melhorDia.lucro))}
             >
               <LinkDoDia dia={risco.melhorDia} aba={aba} grupo={grupo} />
@@ -226,11 +223,7 @@ export function BlocoDeRisco({
               maior queda: "+R$ 0,00" se lia como uma aposta que empatou. */}
           <Medida
             rotulo={T.red.rotulo}
-            valor={
-              risco.maiorRed < 0
-                ? formatarReaisComSinal(converter(risco.maiorRed))
-                : T.nenhuma
-            }
+            valor={risco.maiorRed < 0 ? formatarValorComSinal(risco.maiorRed) : T.nenhuma}
             tom={risco.maiorRed < 0 ? tomDoValor(converter(risco.maiorRed)) : "neutro"}
           >
             {risco.maiorRed < 0 ? T.umaAposta : T.red.vazio}
@@ -239,9 +232,7 @@ export function BlocoDeRisco({
           <Medida
             rotulo={T.green.rotulo}
             valor={
-              risco.maiorGreen > 0
-                ? formatarReaisComSinal(converter(risco.maiorGreen))
-                : T.nenhuma
+              risco.maiorGreen > 0 ? formatarValorComSinal(risco.maiorGreen) : T.nenhuma
             }
             tom={
               risco.maiorGreen > 0 ? tomDoValor(converter(risco.maiorGreen)) : "neutro"

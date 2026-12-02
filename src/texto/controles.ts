@@ -150,10 +150,27 @@ const CONTROLES = {
   },
 
   unidade: {
-    titulo: "Quanto vale 1 unidade para você?",
-    explicacao: (unidade: string) =>
-      `A unidade do grupo é ${unidade}. Coloque a sua e todos os valores passam ` +
-      "para a sua banca — o ROI e a taxa de acerto não mudam.",
+    titulo: "Como você quer ver os valores?",
+
+    /**
+     * A explicação muda com o modo, porque a pergunta que ela responde é outra.
+     *
+     * Em unidade não há o que configurar: o número já está pronto. Em dinheiro
+     * aparece a pergunta antiga desta seção — quanto vale 1u para quem lê.
+     */
+    explicacao: (unidade: string, emUnidade: boolean) =>
+      emUnidade
+        ? "Os valores aparecem em unidades, como as tips são publicadas no " +
+          "canal. É a mesma leitura em qualquer país e em qualquer moeda."
+        : `A unidade do grupo é ${unidade}. Coloque a sua e todos os valores ` +
+          "passam para a sua banca — o ROI e a taxa de acerto não mudam.",
+
+    /** O par de botões que escolhe a linguagem dos valores. */
+    modo: {
+      rotulo: "Linguagem dos valores",
+      unidade: "Unidade",
+      dinheiro: "Dinheiro",
+    },
 
     /** O nome da fileira de atalhos de valor, só no áudio. */
     sugeridos: "Valores sugeridos",

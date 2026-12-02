@@ -159,12 +159,18 @@ describe("texto da home", () => {
     );
   });
 
-  it("o cartão da banca recebe a unidade já formatada", () => {
+  it("o cartão da banca fala em unidade e não cita moeda", () => {
     expect(T.funcionalidades.banca.titulo).toBe("Gestão de Banca");
-    expect(T.funcionalidades.banca.texto("R$ 100,00")).toBe(
-      "Controle por unidades (1u = R$ 100,00), com travas de segurança e limites " +
-        "máximos. Ajuste a unidade para a sua banca e veja o histórico na sua escala."
+    expect(T.funcionalidades.banca.texto).toBe(
+      "Controle por unidades, como as tips saem no canal, com travas de " +
+        "segurança e limites máximos. Quem preferir dinheiro diz quanto vale 1u " +
+        "e vê o histórico inteiro na própria banca."
     );
+
+    // O cartão era o único da home com valor em reais dentro. Com o público
+    // fora do Brasil, citar moeda aqui fala com menos gente do que explicar a
+    // unidade — e o valor de 1u continua a um clique, no Painel.
+    expect(T.funcionalidades.banca.texto).not.toContain("R$");
   });
 
   it("os três passos saem na ordem e inteiros", () => {

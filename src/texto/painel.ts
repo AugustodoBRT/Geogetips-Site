@@ -260,10 +260,19 @@ const PAINEL = {
       `Evolução da banca ${d.aba.prefixo} ${d.aba.nome}, de ${d.primeiroDia} a ` +
       `${d.ultimoDia}. Resultado do período: ${d.resultado}. Maior queda: ${d.queda}.`,
 
+    /**
+     * Os rótulos do eixo, nas duas linguagens de valor.
+     *
+     * O símbolo é desenhado aqui, e não pelo `format.ts`: por isso o eixo
+     * precisa da própria forma em unidade — foi o último lugar do painel a
+     * continuar dizendo "R$" com a tela inteira em unidade.
+     */
     eixo: {
-      milhar: (valor: string) => `R$ ${valor} mil`,
-      exato: (valor: string) => `R$ ${valor}`,
-      zero: "R$ 0",
+      milhar: (valor: string, emUnidade: boolean) =>
+        emUnidade ? `${valor} mil u` : `R$ ${valor} mil`,
+      exato: (valor: string, emUnidade: boolean) =>
+        emUnidade ? `${valor}u` : `R$ ${valor}`,
+      zero: (emUnidade: boolean) => (emUnidade ? "0u" : "R$ 0"),
     },
 
     /**
@@ -441,13 +450,14 @@ const PAINEL = {
      */
     dia: (d: {
       data: string;
-      reais: string;
+      valor: string;
+      /** Vazio quando a tela já fala em unidade: seria dizer duas vezes. */
       unidades: string;
       apostas: number;
       hoje: boolean;
       fora: boolean;
     }) =>
-      `${d.data}: ${d.reais} ${d.unidades} em ` +
+      `${d.data}: ${[d.valor, d.unidades].filter(Boolean).join(" ")} em ` +
       `${contagem(d.apostas, "aposta", "apostas")}` +
       `${d.hoje ? DIA_DE_HOJE : ""}${d.fora ? FORA_DO_PERIODO : ""}`,
 
@@ -459,15 +469,16 @@ const PAINEL = {
      */
     total: (d: {
       mes: string;
-      reais: string;
+      valor: string;
+      /** Vazio quando a tela já fala em unidade. */
       unidades: string;
       apostas: number;
       dias: number;
       comIntervalo: boolean;
     }): Trecho[] => [
       `Total de ${d.mes}: `,
-      { forte: d.reais },
-      ` ${d.unidades} · ${contagem(d.apostas, "aposta", "apostas")} em ` +
+      { forte: d.valor },
+      `${d.unidades ? ` ${d.unidades}` : ""} · ${contagem(d.apostas, "aposta", "apostas")} em ` +
         `${contagem(d.dias, "dia", "dias")}`,
       d.comIntervalo ? ". Os dias fora do período escolhido aparecem sem cor" : "",
       ".",
