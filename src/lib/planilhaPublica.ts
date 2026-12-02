@@ -7,6 +7,8 @@
  * primeira aba da planilha. Por isso toda aba lida é validada pelo conteúdo.
  */
 
+import { colunaDeData } from "./linhas";
+
 const BASE = "https://docs.google.com/spreadsheets/d";
 
 /** Divide uma linha de CSV respeitando aspas e vírgulas dentro do campo. */
@@ -77,6 +79,14 @@ function urlCsvDaAba(spreadsheetId: string, aba: string): string {
  * da coluna DATA com o nome da aba. É o que impede a aba-fallback do gviz de
  * entrar no lugar de um mês que não existe.
  *
+ * `colunaData` é parâmetro, e obrigatório, porque aqui havia um `l[1]` fixo —
+ * a coluna DATA enquanto a planilha tinha a coluna A de enfeite. A faxina
+ * encostou a tabela na coluna A, a DATA virou `l[0]`, e esta função passou a
+ * recusar as seis abas: nenhuma linha casava com a data, `porMes` ficava
+ * vazio, `doEsperado` dava zero e cada mês era dado como inexistente. Era o
+ * último leitor posicional do projeto, e ficou atrás da #192 por rodar antes
+ * de existir um mapa de cabeçalho.
+ *
  * Decide pelo mês da **maioria** das linhas, e não pelo da primeira: se a
  * primeira linha de um mês novo fosse uma aposta de longo prazo, a aba passaria
  * por inexistente e o mês inteiro sumiria do site.
@@ -91,11 +101,16 @@ function urlCsvDaAba(spreadsheetId: string, aba: string): string {
  * sempre de um mês já passado, e as linhas dela contam e vencem o esperado,
  * que fica em zero.
  */
-export function pertenceAoMes(linhas: string[][], mes: number, ano2: number): boolean {
+export function pertenceAoMes(
+  linhas: string[][],
+  mes: number,
+  ano2: number,
+  colunaData: number
+): boolean {
   const limite = (2000 + ano2) * 100 + mes;
   const porMes = new Map<number, number>();
   for (const l of linhas) {
-    const data = (l[1] || "").trim();
+    const data = (l[colunaData] || "").trim();
     const m = data.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
     if (!m) continue;
     const ordem = parseInt(m[3], 10) * 100 + parseInt(m[2], 10);
@@ -182,9 +197,28 @@ export async function lerAbaPublica(
   // reais — foi exatamente o que aconteceu antes desta correção.
   const linhas = todas.slice(1).filter((l) => l.some((c) => c.trim() !== ""));
 
-  if (mesEsperado && !pertenceAoMes(linhas, mesEsperado.mes, mesEsperado.ano2)) {
+  const cabecalho = todas[0] ?? [];
+  const colunaData = colunaDeData(cabecalho);
+  /*
+   * Sem coluna DATA não há conferência de mês possível, e a aba segue.
+   *
+   * Recusar aqui seria devolver "outro-mes", a única das três falhas que
+   * **afirma** algo sobre a aba: o mês sairia da lista e desapareceria do site
+   * em silêncio — exatamente o que esta conferência existe para evitar. Quem
+   * recusa aba sem cabeçalho legível é o `mapaDeCabecalho`, logo depois, e ele
+   * diz isso com essas palavras.
+   *
+   * A proteção contra a aba-fallback do gviz não afrouxa: a aba que vem no
+   * lugar é uma aba de apostas de outro mês, com cabeçalho e com DATA, e cai
+   * na conferência normal.
+   */
+  if (
+    mesEsperado &&
+    colunaData >= 0 &&
+    !pertenceAoMes(linhas, mesEsperado.mes, mesEsperado.ano2, colunaData)
+  ) {
     return { ok: false, motivo: "outro-mes" };
   }
 
-  return { ok: true, aba, linhas, cabecalho: todas[0] ?? [] };
+  return { ok: true, aba, linhas, cabecalho };
 }
