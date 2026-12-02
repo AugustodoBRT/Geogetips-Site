@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { verEmDinheiro } from "./ajudantes";
 
 /**
  * A cor não mente sobre o número escrito ao lado dela (#103).
@@ -40,6 +41,7 @@ const LUCRO_QUE_ZERA = 2.5;
  */
 async function guardarUnidadeMinima(page: Page) {
   await page.goto("/painel");
+  await verEmDinheiro(page);
   const campo = page.getByLabel("Valor de 1 unidade em reais");
   await expect(campo).toBeVisible({ timeout: 15_000 });
   await campo.fill(UNIDADE_MINIMA);
@@ -129,7 +131,8 @@ async function zerosNaTela(page: Page) {
         return {
           cor,
           mente: cor === paleta.ganho || cor === paleta.perda,
-          onde: e.parentElement?.textContent?.replace(/\s+/g, " ").trim().slice(0, 60) ?? "",
+          onde:
+            e.parentElement?.textContent?.replace(/\s+/g, " ").trim().slice(0, 60) ?? "",
         };
       });
 
@@ -234,7 +237,9 @@ test('no Histórico, o mês que encolheu até "R$ 0,00" não sai colorido', asyn
   expect(await zerosComSinal(page)).toEqual([]);
 });
 
-test("o calendário não pinta a célula de um dia que escreve R$ 0,00", async ({ page }) => {
+test("o calendário não pinta a célula de um dia que escreve R$ 0,00", async ({
+  page,
+}) => {
   await guardarUnidadeMinima(page);
   await page.goto("/painel");
 

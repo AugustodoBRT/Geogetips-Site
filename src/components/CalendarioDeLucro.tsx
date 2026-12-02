@@ -268,8 +268,8 @@ export function CalendarioDeLucro({
                             })}`}
                             aria-label={T.dia({
                               data: dia.data,
-                              reais: formatarReaisComSinal(lucroDoDia),
-                              unidades: emUnidades(dia.lucro),
+                              valor: formatarValorComSinal(dia.lucro),
+                              unidades: emUnidade ? "" : emUnidades(dia.lucro),
                               apostas: dia.apostas,
                               hoje: dia.hoje,
                               fora,
@@ -298,8 +298,8 @@ export function CalendarioDeLucro({
           <p className="text-xs text-[var(--text-2)]">
             {T.total({
               mes: mesEAno(mes),
-              reais: formatarValorComSinal(mes.lucro),
-              unidades: emUnidades(mes.lucro),
+              valor: formatarValorComSinal(mes.lucro),
+              unidades: emUnidade ? "" : emUnidades(mes.lucro),
               apostas: mes.apostas,
               dias: mes.diasComAposta,
               comIntervalo: Boolean(de || ate),

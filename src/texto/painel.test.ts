@@ -396,7 +396,7 @@ describe("texto do painel", () => {
 
     const dia = {
       data: "23/08/2026",
-      reais: "-R$ 50,00",
+      valor: "-R$ 50,00",
       unidades: "(0,50u)",
       apostas: 2,
       hoje: false,
@@ -424,7 +424,7 @@ describe("texto do painel", () => {
   it("o rodapé do mês destaca o resultado e avisa do intervalo", () => {
     const total = {
       mes: "agosto de 2026",
-      reais: "+R$ 461,00",
+      valor: "+R$ 461,00",
       unidades: "(4,61u)",
       apostas: 11,
       dias: 5,

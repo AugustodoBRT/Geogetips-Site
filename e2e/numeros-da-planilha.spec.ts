@@ -29,13 +29,11 @@ test("o dia só com pendentes sai sem sinal e sem cor de lucro", async ({ page }
   expect(quantos).toBeGreaterThan(0);
   for (let i = 0; i < quantos; i++) {
     const selo = selos.nth(i);
-    await expect(selo).toHaveText(/^R\$\s0,00$/);
+    await expect(selo).toHaveText(/^0,00u$/);
     await expect(selo).not.toHaveClass(/green|red/);
   }
   // O resumo do filtro também: pendente não deu lucro nem prejuízo.
-  await expect(page.getByText("Lucro do Filtro").locator("..")).toContainText(
-    /R\$\s0,00/
-  );
+  await expect(page.getByText("Lucro do Filtro").locator("..")).toContainText(/0,00u/);
   await expect(page.getByText("Lucro do Filtro").locator("..")).not.toContainText("+R$");
   // Sem aposta decidida, o ROI é um traço, e o traço saía verde.
   const roi = page
@@ -56,7 +54,7 @@ test("sem red no recorte, a maior red diz Nenhuma", async ({ page }) => {
     .filter({ has: page.locator("dt", { hasText: "Maior red" }) });
   await expect(red.locator("dd span").first()).toHaveText("Nenhuma", { timeout: 15_000 });
   await expect(red).toContainText("Nenhuma red neste recorte");
-  await expect(bloco).not.toContainText(/\+R\$\s0,00/);
+  await expect(bloco).not.toContainText(/\+0,00u/);
 });
 
 test("ROI com duas casas e taxa com uma, também nos cartões animados", async ({

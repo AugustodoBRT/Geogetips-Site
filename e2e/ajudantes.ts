@@ -280,3 +280,17 @@ export function problemasDoMedidor(v: Varredura, onde: string): string[] {
 export function conferirQueMediu(v: Varredura, onde: string) {
   expect(problemasDoMedidor(v, onde)).toEqual([]);
 }
+
+/**
+ * Põe a tela em dinheiro, para alcançar o valor de 1u.
+ *
+ * Desde a #186 a tela fala em unidade por padrão, e os controles de valor só
+ * existem no modo dinheiro — em unidade eles não mudariam número nenhum, e
+ * controle que não faz nada é pior que controle nenhum. Quem for mexer no
+ * campo de unidade passa por aqui primeiro.
+ */
+export async function verEmDinheiro(page: Page) {
+  const botao = page.getByRole("button", { name: "Dinheiro" });
+  await expect(botao).toBeVisible({ timeout: 15_000 });
+  await botao.click();
+}

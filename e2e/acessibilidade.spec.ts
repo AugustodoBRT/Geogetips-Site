@@ -55,12 +55,14 @@ test("os números animados se leem como número, e não dígito a dígito", asyn
   await page.goto("/painel");
   const kpis = page.getByRole("region", { name: "Indicadores do período" });
   await expect(kpis).toBeVisible({ timeout: 15_000 });
-  await expect(kpis.getByText(/R\$/).first()).toBeAttached();
+  // Unidade é a linguagem padrão da tela desde a #186; o que esta prova
+  // verifica é o número sair inteiro, e não a moeda em que ele está.
+  await expect(kpis.getByText(/\du/).first()).toBeAttached();
 
   const lido = await kpis.ariaSnapshot();
-  // Antes: "+ R$ 1 2 . 2 1 2 , 9 5". Agora o valor vem inteiro: o lucro com
+  // Antes: "+ 1 2 . 2 1 2 , 9 5 u". Agora o valor vem inteiro: o lucro com
   // centavos, e as porcentagens com a vírgula colada nos algarismos.
-  expect(lido).toMatch(/R\$\s?[\d.]+,\d{2}/);
+  expect(lido).toMatch(/[\d.]+,\d{2}u/);
   expect(lido).toMatch(/\d+,\d+%/);
   // O que não pode aparecer é algarismo separado de algarismo por espaço dentro
   // do mesmo número (três em sequência), nem ponto e vírgula soltos entre eles.
@@ -186,7 +188,6 @@ for (const rota of ["/painel", "/apostas", "/historico", "/estatisticas", "/adms
     expect(v.pequenos).toEqual([]);
   });
 }
-
 
 /**
  * Os substantivos que o site conta, no plural.

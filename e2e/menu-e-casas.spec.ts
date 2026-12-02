@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { verEmDinheiro } from "./ajudantes";
 
 /**
  * Menu, links para a própria página, casas para o leitor de tela e o resto do
@@ -116,6 +117,9 @@ test("a unidade escolhida numa aba vale nas outras abertas", async ({ context })
   const b = await context.newPage();
   await a.goto("/painel");
   await b.goto("/apostas");
+  // O campo de unidade só existe no modo dinheiro: as duas abas entram nele.
+  await verEmDinheiro(a);
+  await verEmDinheiro(b);
   await expect(b.locator("#campo-unidade")).toHaveValue("100");
 
   await a
@@ -159,8 +163,5 @@ test("a página que não existe oferece os seis destinos do menu", async ({ page
     .getByRole("link");
   await expect(atalhos).toHaveCount(6);
   await expect(atalhos.filter({ hasText: "Adms" })).toHaveAttribute("href", "/adms");
-  await expect(atalhos.filter({ hasText: "FAQ" })).toHaveAttribute(
-    "href",
-    "/perguntas"
-  );
+  await expect(atalhos.filter({ hasText: "FAQ" })).toHaveAttribute("href", "/perguntas");
 });

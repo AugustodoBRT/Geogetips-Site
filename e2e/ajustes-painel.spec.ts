@@ -39,9 +39,7 @@ test("o bloco Atenção tem a maior alta ao lado da maior queda e não tem mais 
   const alta = bloco
     .locator("div")
     .filter({ has: page.locator("dt", { hasText: "Maior alta" }) });
-  await expect(alta.locator("dd span").first()).toHaveText(
-    /^(\+R\$\s[\d.]+,\d{2}|Nenhuma)$/
-  );
+  await expect(alta.locator("dd span").first()).toHaveText(/^(\+[\d.]+,\d{2}u|Nenhuma)$/);
   const [yQueda, yAlta] = await Promise.all(
     ["Maior queda", "Maior alta"].map((r) =>
       bloco
@@ -59,7 +57,9 @@ test("o bloco Atenção tem a maior alta ao lado da maior queda e não tem mais 
   expect(caixas[caixas.length - 1]).toBeCloseTo(direita, 0);
 });
 
-test("cada dia do calendário mostra reais e unidades", async ({ page }) => {
+test("cada dia do calendário mostra unidade, e dinheiro quando pedido", async ({
+  page,
+}) => {
   await page.goto("/painel");
   const dia = page
     .getByRole("region", { name: "Lucro por dia" })
@@ -67,15 +67,24 @@ test("cada dia do calendário mostra reais e unidades", async ({ page }) => {
     .first();
   await expect(dia).toBeVisible({ timeout: 15_000 });
 
+  // No padrão, só unidade: o parêntese que repetia o valor em unidade ao lado
+  // dos reais deixou de existir, porque o próprio valor já é a unidade.
   const texto = (await dia.innerText()).replace(/\s+/g, " ");
-  const m = texto.match(/([+-]?)R\$ ([\d.]+,\d{2}) \((\d+,\d{2})u\)/);
-  expect(m, `"${texto}"`).not.toBeNull();
+  const emUnidade = texto.match(/([+-]?[\d.]+,\d{2})u/);
+  expect(emUnidade, `"${texto}"`).not.toBeNull();
+  expect(texto).not.toContain("R$");
+  await expect(dia).toHaveAttribute("aria-label", /[\d.]+,\d{2}u em /);
+
+  // Em dinheiro, o valor volta a reais e o parêntese de unidade reaparece —
+  // é ali que ele deixa de ser repetição. A relação entre os dois é a mesma
+  // que esta prova verificava antes: 1u = R$ 100 na unidade do grupo.
+  await page.getByRole("button", { name: "Dinheiro" }).click();
+  const comDinheiro = (await dia.innerText()).replace(/\s+/g, " ");
+  const m = comDinheiro.match(/([+-]?)R\$ ([\d.]+,\d{2}) \((\d+,\d{2})u\)/);
+  expect(m, `"${comDinheiro}"`).not.toBeNull();
   const reais = Number((m?.[2] ?? "").replace(/\./g, "").replace(",", "."));
   const unidades = Number((m?.[3] ?? "").replace(",", "."));
-  // Unidade padrão do grupo: 1u = R$ 100.
   expect(unidades).toBeCloseTo(reais / 100, 2);
-  // Depois do "R$" vem espaço não separável, como o Intl escreve.
-  await expect(dia).toHaveAttribute("aria-label", /R\$\s[\d.]+,\d{2} \(\d+,\d{2}u\) em /);
 });
 
 test("no celular o dia fica resumido, porque o valor inteiro não cabe", async ({
