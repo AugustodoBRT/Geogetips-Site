@@ -13,17 +13,22 @@
     var D = window.DADOS;
     if (!D || D.erro) return;
 
-    // Mesmo locale do site (LOCALE_DOS_NUMEROS, em src/lib/format.ts). Quando
-    // o site virar para inglês, este é um dos pontos que acompanha.
-    var LOCALE = "pt-BR";
     var PAGINA = 50;
 
-    var moedaSinal = new Intl.NumberFormat(LOCALE, {
-      style: "currency",
-      currency: "BRL",
-      signDisplay: "always",
-    });
-    var moeda = new Intl.NumberFormat(LOCALE, { style: "currency", currency: "BRL" });
+    /**
+     * Escrever número é do `Contas`, como contar.
+     *
+     * Aqui havia dois `Intl.NumberFormat` em BRL e um locale literal, e eles
+     * eram o que sobrou de divergente depois da #186: a planilha passou a
+     * guardar UNIDADES, o site passou a escrever unidade, e o painel seguiu
+     * escrevendo reais — um valor que a planilha nem guarda mais, derivado de
+     * 1u = R$ 100 só para ser mostrado. Agora as quatro funções vêm do bundle,
+     * junto do `LOCALE_DOS_NUMEROS` que decide o separador. Uma fonte, como as
+     * contas e a paleta.
+     */
+    var unidades = Contas.formatarUnidades;
+    var unidadesSimples = Contas.formatarUnidadesSimples;
+    var emUnidades = Contas.reaisParaUnidades;
 
     /**
      * Quantos valores um grupo de filtro mostra antes de "mais N".
@@ -225,12 +230,8 @@
       // linha inteira em tela média. Pendentes vira a nota de Apostas, que é
       // onde ele faz sentido — pendente é aposta que ainda não resolveu.
       $("cartoes").innerHTML =
-        cartao("Lucro", moedaSinal.format(s.totalLucro), sinal(s.totalLucro)) +
-        cartao(
-          "ROI",
-          (s.roi >= 0 ? "+" : "") + s.roi.toFixed(2).replace(".", ",") + "%",
-          sinal(s.roi)
-        ) +
+        cartao("Lucro", unidades(emUnidades(s.totalLucro)), sinal(s.totalLucro)) +
+        cartao("ROI", Contas.formatarPorcentagem(s.roi), sinal(s.roi)) +
         cartao(
           "Apostas",
           String(s.totalBets),
@@ -241,7 +242,7 @@
         // pintar de vermelho sugere uma leitura que o número não sustenta.
         cartao(
           "Taxa de acerto",
-          s.taxaAcerto.toFixed(1).replace(".", ",") + "%",
+          Contas.formatarTaxa(s.taxaAcerto),
           null,
           s.greens + " green · " + s.reds + " red"
         );
@@ -338,9 +339,12 @@
         .map(function (b) {
           var lucro =
             b.resultado === "PENDENTE"
-              ? '<span class="quando">' + esc(moeda.format(b.valor)) + "</span>"
+              // Pendente não tem lucro, e no lugar dele vai a stake — o que a
+              // aposta tem de concreto até resolver. `b.unidades` já está em
+              // unidade: não passa por `emUnidades`.
+              ? '<span class="quando">' + esc(unidadesSimples(b.unidades)) + "</span>"
               : '<span class="' + (b.lucro >= 0 ? "verde" : "vermelho") + '">' +
-                esc(moedaSinal.format(b.lucro)) +
+                esc(unidades(emUnidades(b.lucro))) +
                 "</span>";
 
           return (

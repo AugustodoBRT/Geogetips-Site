@@ -8,12 +8,7 @@ import { timestampDoISO } from "@/lib/date";
 import { abaParaEndereco, escreverConsulta } from "@/lib/endereco";
 import { grupoParaEndereco, type IdGrupo } from "@/lib/grupos";
 import { reaisParaUnidades } from "@/lib/constants";
-import {
-  corDoValor,
-  ehZero,
-  formatarReaisComSinal,
-  formatarUnidadesSemSinal,
-} from "@/lib/format";
+import { corDoValor, ehZero, formatarUnidadesSemSinal } from "@/lib/format";
 import {
   compacto,
   type DiaDoCalendario,
