@@ -41,6 +41,19 @@ export interface MapaDeColunas {
   unidades: number;
   lucro: number;
   id: number;
+  /**
+   * A URL do mercado, que na mensagem do canal vem junto do nome da casa.
+   * `-1` nas abas que não trazem a coluna.
+   */
+  link: number;
+  /**
+   * O ID de quem enviou a aposta. `-1` nas abas que não trazem a coluna.
+   *
+   * O nome é o que a tela mostra, e ele muda: alguém troca de @ no Telegram e
+   * o histórico se parte em dois adms que são a mesma pessoa. O ID não muda, e
+   * é por isso que ele existe — a chave do ranking, não o rótulo.
+   */
+  admId: number;
 }
 
 /**
@@ -62,6 +75,8 @@ const MAPA_PADRAO: MapaDeColunas = {
   lucro: 9,
   id: 10,
   unidades: -1,
+  link: -1,
+  admId: -1,
 };
 
 /**
@@ -99,6 +114,8 @@ const NOMES: Record<keyof MapaDeColunas, readonly string[]> = {
   resultado: ["resultado"],
   lucro: ["lucro_u", "lucro/perda", "lucro"],
   id: ["msg_id", "record_id", "id"],
+  link: ["link"],
+  admId: ["adm_id"],
 };
 
 /**
@@ -107,6 +124,12 @@ const NOMES: Record<keyof MapaDeColunas, readonly string[]> = {
  * `valor` e `unidades` ficam fora: basta UM dos dois, e é isso que deixa a
  * migração para unidade acontecer aba por aba, com o site no ar lendo as duas
  * formas ao mesmo tempo.
+ *
+ * `link`, `admId` e `id` também ficam fora, por outro motivo: coluna que o
+ * planilhador ainda não escreve não pode derrubar a aba. **Ausente não é
+ * falha, é campo vazio** — do contrário, acrescentar coluna no código apagaria
+ * seis meses de histórico da tela até a planilha ser atualizada, que é a ordem
+ * inversa da que esta lista de nomes existe para permitir.
  */
 const OBRIGATORIOS = [
   "data",
@@ -160,6 +183,8 @@ export function mapaDeCabecalho(linha: readonly string[]): MapaDeColunas | null 
     unidades: achar("unidades"),
     lucro: achar("lucro"),
     id: achar("id"),
+    link: achar("link"),
+    admId: achar("admId"),
   };
 
   if (OBRIGATORIOS.some((campo) => mapa[campo] < 0)) return null;
@@ -246,6 +271,30 @@ export function parseUnidades(str: string): number {
   return Number.isNaN(num) ? 0 : num;
 }
 
+/**
+ * Só o que pode virar `href` passa: `https://` e mais nada.
+ *
+ * A URL vem da mensagem do canal, ou seja, é texto de fora do repositório que
+ * um dia aterrissa num atributo de HTML. `javascript:alert(1)` num `href` é
+ * script executando no domínio do site, e `data:text/html,...` é uma página
+ * inteira servida como se fosse nossa. Peneirar no `href` seria tarde: basta
+ * um lugar novo esquecer a peneira. Então a peneira é aqui, na leitura — o que
+ * não é `https:` nunca chega a existir como link.
+ *
+ * Fora o esquema, recusa espaço, aspas, sinal de maior e menor, acento grave e
+ * barra invertida: nenhum deles tem o que fazer numa URL de casa de aposta, e
+ * todos são a saída de um atributo para o documento.
+ *
+ * Nada de `new URL()` aqui de propósito: este arquivo também roda no V8 do
+ * Apps Script, onde `URL` não existe.
+ */
+const LINK_PERMITIDO = /^https:\/\/[^\s"'<>`\\]+$/i;
+
+export function linkSeguro(bruto: string): string {
+  const limpo = bruto.trim();
+  return LINK_PERMITIDO.test(limpo) ? limpo : "";
+}
+
 export function parseOdd(str: string): number {
   if (!str) return 1.0;
   const num = parseFloat(str.replace(",", ".").trim());
@@ -325,6 +374,13 @@ export function linhasParaBets(
       lucro = -valor;
     }
 
+    // Os dois campos da #187 entram só quando têm conteúdo, e não como string
+    // vazia: o painel-ponte serializa as apostas em JSON e guarda em pedaços
+    // de 80 KB no cache do Apps Script, e `"link":"","admId":""` em mil e
+    // trezentas apostas é um pedaço inteiro de nada.
+    const link = linkSeguro(cel(mapa.link));
+    const admId = cel(mapa.admId);
+
     bets.push({
       id: cel(mapa.id) || `${tab}-${index + 4}`,
       data: dataStr || SEM_DATA,
@@ -341,6 +397,8 @@ export function linhasParaBets(
       unidades: reaisParaUnidades(valor),
       resultado,
       lucro: parseFloat(lucro.toFixed(2)),
+      ...(link ? { link } : {}),
+      ...(admId ? { admId } : {}),
     });
   });
 

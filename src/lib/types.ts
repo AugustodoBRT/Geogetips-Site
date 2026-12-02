@@ -20,6 +20,19 @@ export interface BetItem {
   unidades: number;
   resultado: BetResult;
   lucro: number;
+  /**
+   * A URL do mercado na casa, já peneirada: só `https:` chega aqui
+   * (`linkSeguro`). Ausente quando a planilha não traz, e é por isso que é
+   * opcional — seis meses de aba antiga não têm a coluna.
+   */
+  link?: string;
+  /**
+   * O ID estável de quem enviou a aposta, quando a planilha traz.
+   *
+   * Não é o que a tela mostra: o nome é. Este é a chave que mantém o histórico
+   * de um adm junto quando ele troca de @ — ver `identidadeDosAdms`.
+   */
+  admId?: string;
 }
 
 /**

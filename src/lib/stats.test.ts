@@ -290,3 +290,95 @@ describe("recortes do adm", () => {
     expect(manel.porEsporte[0].nome).toBe("Outros");
   });
 });
+
+/**
+ * Quem é quem no ranking, quando a planilha traz `ADM_ID` (#187).
+ *
+ * A coluna ainda não existe na planilha. Estes testes descrevem o que vai
+ * acontecer quando ela chegar — e o primeiro descreve o que acontece enquanto
+ * não chega, que tem de ser exatamente o comportamento de hoje.
+ */
+describe("identidade do adm", () => {
+  it("sem ADM_ID, agrupa pelo nome como sempre fez", () => {
+    const s = computeStatsFromBets([
+      aposta({ tipster: "Manel Oliveira", resultado: "GREEN", lucro: 100 }),
+      aposta({ tipster: "Manel Oliveira", resultado: "RED", lucro: -100 }),
+      aposta({ tipster: "Meckler", resultado: "GREEN", lucro: 50 }),
+    ]);
+
+    expect(s.tipsters.map((t) => t.nome).sort()).toEqual(["Manel Oliveira", "Meckler"]);
+    expect(s.tipsters.find((t) => t.nome === "Manel Oliveira")?.totalApostas).toBe(2);
+  });
+
+  /**
+   * O defeito que a coluna existe para consertar: quem troca de @ no Telegram
+   * passava a aparecer duas vezes, com metade do histórico em cada — dois ROIs
+   * de uma pessoa só, e nenhum dos dois verdadeiro.
+   */
+  it("junta o mesmo ID sob dois nomes, e mostra o mais recente", () => {
+    const s = computeStatsFromBets([
+      aposta({
+        admId: "77",
+        tipster: "Manel",
+        data: "01/04/2026",
+        resultado: "GREEN",
+        lucro: 100,
+      }),
+      aposta({
+        admId: "77",
+        tipster: "Manel Oliveira",
+        data: "10/09/2026",
+        resultado: "GREEN",
+        lucro: 100,
+      }),
+    ]);
+
+    expect(s.tipsters).toHaveLength(1);
+    expect(s.tipsters[0].nome).toBe("Manel Oliveira");
+    expect(s.tipsters[0].totalApostas).toBe(2);
+  });
+
+  it("puxa para o ID o histórico sem ID do mesmo nome", () => {
+    // De abril a setembro de 2026 são oito mil apostas sem ADM_ID. Sem esta
+    // regra, cada adm apareceria duas vezes no dia em que o planilhador
+    // começasse a gravar a coluna.
+    const s = computeStatsFromBets([
+      aposta({ tipster: "Meckler", data: "01/06/2026", resultado: "GREEN", lucro: 100 }),
+      aposta({
+        admId: "88",
+        tipster: "Meckler",
+        data: "10/12/2026",
+        resultado: "GREEN",
+        lucro: 100,
+      }),
+    ]);
+
+    expect(s.tipsters).toHaveLength(1);
+    expect(s.tipsters[0].nome).toBe("Meckler");
+    expect(s.tipsters[0].totalApostas).toBe(2);
+  });
+
+  it("não funde dois adms homônimos de IDs diferentes", () => {
+    const s = computeStatsFromBets([
+      aposta({ admId: "1", tipster: "Carlos", resultado: "GREEN", lucro: 100 }),
+      aposta({ admId: "2", tipster: "Carlos", resultado: "RED", lucro: -100 }),
+    ]);
+
+    // Duas pessoas, e não um adm de ROI zero: é essa diferença que o ID
+    // preserva, e por isso o nome não pode ser a chave.
+    expect(s.tipsters).toHaveLength(2);
+    expect(s.tipsters.map((t) => t.totalApostas)).toEqual([1, 1]);
+  });
+
+  it("deixa no balde do nome a aposta sem ID de nome ambíguo", () => {
+    const s = computeStatsFromBets([
+      aposta({ admId: "1", tipster: "Carlos", resultado: "GREEN", lucro: 100 }),
+      aposta({ admId: "2", tipster: "Carlos", resultado: "GREEN", lucro: 100 }),
+      aposta({ tipster: "Carlos", resultado: "GREEN", lucro: 100 }),
+    ]);
+
+    // Três grupos: não há como saber de qual dos dois Carlos é a terceira
+    // aposta, e chutar faria o número de um deles mentir.
+    expect(s.tipsters).toHaveLength(3);
+  });
+});

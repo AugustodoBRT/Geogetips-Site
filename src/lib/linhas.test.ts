@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   linhasParaBets,
+  linkSeguro,
   localizarCabecalho,
   mapaDeCabecalho,
   parseUnidades,
@@ -15,9 +16,14 @@ import {
  * de enfeite. Era o mesmo defeito da #194: a suíte descrevendo uma planilha
  * que não existe mais e passando verde por isso.
  *
- * Com a lista, nenhuma forma precisa se fazer passar pelo presente. O dia em
- * que a planilha for renomeada, `atual` vira mais uma entrada de histórico e
- * nada aqui mente.
+ * Com a lista, nenhuma forma precisa se fazer passar pelo presente: cada uma
+ * diz o que é, e a renomeação de 02/12/2026 só acrescentou uma entrada.
+ *
+ * **`canônico` é o alvo, e não o retrato.** `LINK` e `ADM_ID` (#187) estão
+ * nele e ainda não estão na planilha — é a regra do projeto: o nome entra no
+ * código primeiro, depois na planilha, depois no planilhador. A forma que a
+ * planilha tem hoje é a entrada seguinte, e ela existe justamente para a
+ * ausência das duas colunas estar coberta por teste.
  *
  * Coluna e valor andam no mesmo par de propósito: os testes antigos mexiam na
  * linha por índice (`linha[7] = "1"`), e índice escrito à mão ao lado de um
@@ -25,7 +31,25 @@ import {
  */
 const FORMATOS = [
   {
-    nome: "canônico (#198)",
+    nome: "canônico (#187)",
+    colunas: [
+      ["DATA", "03/09/2026"],
+      ["ESPORTE", "Futebol"],
+      ["ADM", "Manel Oliveira"],
+      ["PARTIDA", "Internacional x Gremio"],
+      ["TIP", "Gremio para se classificar"],
+      ["CASA", "7Games"],
+      ["STAKE_U", "1"],
+      ["ODD", "2,24"],
+      ["RESULTADO", "GREEN"],
+      ["LUCRO_U", "1,24"],
+      ["MSG_ID", "9860_1"],
+      ["LINK", "https://7games.bet.br/sports/futebol/brasil/copa-do-brasil/9860"],
+      ["ADM_ID", "9860"],
+    ],
+  },
+  {
+    nome: "como está na planilha hoje, sem as colunas da #187",
     colunas: [
       ["DATA", "03/09/2026"],
       ["ESPORTE", "Futebol"],
@@ -41,7 +65,7 @@ const FORMATOS = [
     ],
   },
   {
-    nome: "como estava em 02/12/2026",
+    nome: "antes do nome canônico (#198)",
     colunas: [
       ["DATA", "03/09/2026"],
       ["ESPORTE", "Futebol"],
@@ -78,6 +102,8 @@ const FORMATOS = [
 type Formato = (typeof FORMATOS)[number];
 
 const CANONICO = FORMATOS[0];
+/** A forma que a planilha tem hoje: a canônica menos `LINK` e `ADM_ID`. */
+const HOJE = FORMATOS[1];
 
 const cabecalhoDe = (f: Formato): string[] => f.colunas.map(([nome]) => nome);
 const linhaDe = (f: Formato): string[] => f.colunas.map(([, valor]) => valor);
@@ -200,6 +226,96 @@ describe("linhasParaBets", () => {
     // 0,25u a 2,24 devolve 0,31u de lucro — 25 reais virando 31.
     expect(bet.unidades).toBe(0.25);
     expect(bet.lucro).toBe(31);
+  });
+});
+
+/**
+ * As duas colunas da #187, que a planilha ainda não tem.
+ *
+ * O que estes testes fixam é a assimetria: presente, a coluna é lida; ausente,
+ * ela **não é falha** — é campo vazio. Tratar ausência como erro faria
+ * acrescentar coluna no código apagar da tela os seis meses de histórico até
+ * alguém atualizar a planilha, que é a ordem inversa da que o projeto segue.
+ */
+describe("LINK e ADM_ID", () => {
+  it("lê os dois quando a planilha traz", () => {
+    const [bet] = linhasParaBets(
+      "Setembro26",
+      [linhaDe(CANONICO)],
+      mapaDe(cabecalhoDe(CANONICO))
+    );
+
+    expect(bet.link).toBe(
+      "https://7games.bet.br/sports/futebol/brasil/copa-do-brasil/9860"
+    );
+    expect(bet.admId).toBe("9860");
+  });
+
+  it("não inventa campo na aba que não traz as colunas", () => {
+    const [bet] = linhasParaBets(
+      "Setembro26",
+      [linhaDe(HOJE)],
+      mapaDe(cabecalhoDe(HOJE))
+    );
+
+    expect(bet.link).toBeUndefined();
+    expect(bet.admId).toBeUndefined();
+    // E o resto da aposta continua inteiro, que é o ponto.
+    expect(bet.tipster).toBe("Manel Oliveira");
+    expect(bet.lucro).toBe(124);
+  });
+
+  it("não exige as colunas para reconhecer o cabeçalho", () => {
+    expect(mapaDeCabecalho(cabecalhoDe(HOJE))).not.toBeNull();
+  });
+
+  it("descarta o link que não poderia virar href", () => {
+    const linha = comCelulas(CANONICO, { LINK: "javascript:alert(1)" });
+    const [bet] = linhasParaBets("Setembro26", [linha], mapaDe(cabecalhoDe(CANONICO)));
+
+    // Vazio virando ausente: a tela não tem como receber o link recusado nem
+    // por descuido, porque ele não existe no objeto.
+    expect(bet.link).toBeUndefined();
+    expect(bet.admId).toBe("9860");
+  });
+});
+
+/**
+ * A peneira do link, que é a fronteira entre a mensagem do canal e um atributo
+ * de HTML.
+ */
+describe("linkSeguro", () => {
+  it("passa https, e devolve sem o espaço em volta", () => {
+    expect(linkSeguro("https://www.cloudbet.com/pt-br/sports/basketball?x=1")).toBe(
+      "https://www.cloudbet.com/pt-br/sports/basketball?x=1"
+    );
+    expect(linkSeguro("  https://betano.bet.br/a  ")).toBe("https://betano.bet.br/a");
+  });
+
+  it("recusa o esquema que vira script, e o que vira página inteira", () => {
+    expect(linkSeguro("javascript:alert(1)")).toBe("");
+    expect(linkSeguro("JavaScript:alert(1)")).toBe("");
+    expect(linkSeguro("data:text/html,<h1>oi</h1>")).toBe("");
+  });
+
+  it("recusa o que não é link absoluto de https", () => {
+    // http sem o s fica fora de propósito: a planilha é editada por fora, e
+    // aceitar o degradado é aceitar que um dia alguém cole o degradado.
+    expect(linkSeguro("http://cloudbet.com")).toBe("");
+    expect(linkSeguro("//cloudbet.com")).toBe("");
+    expect(linkSeguro("/pt-br/sports")).toBe("");
+    expect(linkSeguro("cloudbet.com")).toBe("");
+  });
+
+  it("recusa o que escaparia do atributo", () => {
+    expect(linkSeguro('https://x.com/" onmouseover="alert(1)')).toBe("");
+    expect(linkSeguro("https://x.com/<script>")).toBe("");
+    expect(linkSeguro("https://x.com/a b")).toBe("");
+  });
+
+  it("devolve vazio para célula vazia, e não quebra", () => {
+    expect(linkSeguro("")).toBe("");
+    expect(linkSeguro("   ")).toBe("");
   });
 });
 

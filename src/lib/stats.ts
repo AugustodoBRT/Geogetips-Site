@@ -10,7 +10,62 @@ import type {
   TipsterStat,
 } from "./types";
 import { reaisParaUnidades } from "./constants";
+import { parseDateTimestamp } from "./date";
 import { SEM_CASA, OUTROS_ESPORTES } from "./padroes";
+
+/**
+ * Quem é quem no ranking de adms, quando a planilha traz `ADM_ID` (#187).
+ *
+ * O nome do adm é texto digitado, e muda: a pessoa troca de @ no Telegram e o
+ * histórico dela se parte em dois adms que são a mesma pessoa, cada um com
+ * metade das apostas, do lucro e do ROI. O ID não muda. Então o ID agrupa, e o
+ * nome apenas rotula.
+ *
+ * Duas regras, e as duas vêm do que a planilha realmente contém:
+ *
+ * **Um ID com vários nomes é uma pessoa só.** Mostra o nome da aposta mais
+ * recente dele — o @ atual, e não o de dois anos atrás. Empate de data: fica o
+ * primeiro visto, que é determinístico para um mesmo conjunto.
+ *
+ * **Aposta sem ID herda o ID do nome dela, quando o nome tem um só.** É o que
+ * importa de verdade aqui: as oito mil apostas de abril a setembro de 2026 não
+ * têm `ADM_ID`, e sem esta regra cada adm apareceria duas vezes — o histórico
+ * sem ID de um lado, as apostas novas do outro. Nome usado por dois IDs
+ * diferentes não se resolve, e as apostas sem ID dele ficam no balde do nome.
+ *
+ * **Sem nenhum `ADM_ID` na planilha o resultado é idêntico ao de antes desta
+ * função**: nenhum nome resolve para ID, a chave de toda aposta é o nome e o
+ * rótulo é a própria chave. É o estado de hoje, e há teste.
+ */
+function identidadeDosAdms(bets: readonly BetItem[]) {
+  /** Para cada ID, o nome da aposta mais recente dele. */
+  const nomeDoId = new Map<string, { nome: string; ts: number }>();
+  /** Para cada nome, os IDs que o usaram. */
+  const idsDoNome = new Map<string, Set<string>>();
+
+  bets.forEach((b) => {
+    const id = b.admId;
+    if (!id) return;
+    const ts = parseDateTimestamp(b.data);
+    const atual = nomeDoId.get(id);
+    if (!atual || ts > atual.ts) nomeDoId.set(id, { nome: b.tipster, ts });
+    const ids = idsDoNome.get(b.tipster) ?? new Set<string>();
+    ids.add(id);
+    idsDoNome.set(b.tipster, ids);
+  });
+
+  const idDoNome = new Map<string, string>();
+  Array.from(idsDoNome.entries()).forEach(([nome, ids]) => {
+    // Nome ambíguo não resolve: dois adms homônimos com IDs diferentes são
+    // duas pessoas, e fundi-los é o erro que o ID existe para evitar.
+    if (ids.size === 1) idDoNome.set(nome, Array.from(ids)[0]);
+  });
+
+  return {
+    chave: (b: BetItem): string => b.admId || idDoNome.get(b.tipster) || b.tipster,
+    nome: (chave: string): string => nomeDoId.get(chave)?.nome ?? chave,
+  };
+}
 
 /**
  * Taxa de acerto sobre apostas FINALIZADAS.
@@ -110,7 +165,9 @@ export function computeStatsFromBets(bets: BetItem[]) {
   const maiorGreen = lucros.length > 0 ? Math.max(...lucros, 0) : 0;
   const maiorRed = lucros.length > 0 ? Math.min(...lucros, 0) : 0;
 
-  // Tipsters
+  // Tipsters — agrupados por identidade, que é o ADM_ID quando a planilha o
+  // traz e o nome quando não.
+  const adms = identidadeDosAdms(bets);
   const tipsterMap = new Map<
     string,
     {
@@ -130,7 +187,8 @@ export function computeStatsFromBets(bets: BetItem[]) {
   >();
 
   bets.forEach((b) => {
-    const t = tipsterMap.get(b.tipster) || {
+    const chave = adms.chave(b);
+    const t = tipsterMap.get(chave) || {
       esportes: new Set<string>(),
       greens: 0,
       reds: 0,
@@ -160,12 +218,12 @@ export function computeStatsFromBets(bets: BetItem[]) {
       t.finalizadas += 1;
     }
     t.apostado += b.valor;
-    tipsterMap.set(b.tipster, t);
+    tipsterMap.set(chave, t);
   });
 
   const tipsters: TipsterStat[] = Array.from(tipsterMap.entries())
-    .map(([nome, d]) => ({
-      nome,
+    .map(([chave, d]) => ({
+      nome: adms.nome(chave),
       esportes: Array.from(d.esportes),
       taxaAcerto: taxaDeAcerto(d.greens, d.reds),
       totalApostas: d.total,

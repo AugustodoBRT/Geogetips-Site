@@ -103,7 +103,55 @@ var Contas = (() => {
   var SEM_CASA = "Sem Casa";
   var OUTROS_ESPORTES = "Outros";
 
+  // src/lib/date.ts
+  function parseDateTimestamp(dateStr) {
+    if (!dateStr || dateStr === SEM_DATA) return 0;
+    const parts = dateStr.split("/");
+    if (parts.length !== 3) return 0;
+    const day = parseInt(parts[0], 10);
+    const month = parseInt(parts[1], 10) - 1;
+    const year = parseInt(parts[2], 10);
+    if (Number.isNaN(day) || Number.isNaN(month) || Number.isNaN(year)) return 0;
+    return Date.UTC(year, month, day);
+  }
+  function inicioDeHoje(ref = /* @__PURE__ */ new Date()) {
+    const partes = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Sao_Paulo",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(ref);
+    const [ano, mes, dia] = partes.split("-").map((n) => Number.parseInt(n, 10));
+    return Date.UTC(ano, mes - 1, dia);
+  }
+
   // src/lib/stats.ts
+  function identidadeDosAdms(bets) {
+    const nomeDoId = /* @__PURE__ */ new Map();
+    const idsDoNome = /* @__PURE__ */ new Map();
+    bets.forEach((b) => {
+      var _a;
+      const id = b.admId;
+      if (!id) return;
+      const ts = parseDateTimestamp(b.data);
+      const atual = nomeDoId.get(id);
+      if (!atual || ts > atual.ts) nomeDoId.set(id, { nome: b.tipster, ts });
+      const ids = (_a = idsDoNome.get(b.tipster)) != null ? _a : /* @__PURE__ */ new Set();
+      ids.add(id);
+      idsDoNome.set(b.tipster, ids);
+    });
+    const idDoNome = /* @__PURE__ */ new Map();
+    Array.from(idsDoNome.entries()).forEach(([nome, ids]) => {
+      if (ids.size === 1) idDoNome.set(nome, Array.from(ids)[0]);
+    });
+    return {
+      chave: (b) => b.admId || idDoNome.get(b.tipster) || b.tipster,
+      nome: (chave) => {
+        var _a, _b;
+        return (_b = (_a = nomeDoId.get(chave)) == null ? void 0 : _a.nome) != null ? _b : chave;
+      }
+    };
+  }
   function taxaDeAcerto(greens, reds) {
     const finalizadas = greens + reds;
     if (finalizadas === 0) return 0;
@@ -157,9 +205,11 @@ var Contas = (() => {
     const lucros = bets.filter((b) => b.resultado === "GREEN" || b.resultado === "RED").map((b) => b.lucro);
     const maiorGreen = lucros.length > 0 ? Math.max(...lucros, 0) : 0;
     const maiorRed = lucros.length > 0 ? Math.min(...lucros, 0) : 0;
+    const adms = identidadeDosAdms(bets);
     const tipsterMap = /* @__PURE__ */ new Map();
     bets.forEach((b) => {
-      const t = tipsterMap.get(b.tipster) || {
+      const chave = adms.chave(b);
+      const t = tipsterMap.get(chave) || {
         esportes: /* @__PURE__ */ new Set(),
         greens: 0,
         reds: 0,
@@ -187,10 +237,10 @@ var Contas = (() => {
         t.finalizadas += 1;
       }
       t.apostado += b.valor;
-      tipsterMap.set(b.tipster, t);
+      tipsterMap.set(chave, t);
     });
-    const tipsters = Array.from(tipsterMap.entries()).map(([nome, d]) => ({
-      nome,
+    const tipsters = Array.from(tipsterMap.entries()).map(([chave, d]) => ({
+      nome: adms.nome(chave),
       esportes: Array.from(d.esportes),
       taxaAcerto: taxaDeAcerto(d.greens, d.reds),
       totalApostas: d.total,
@@ -278,28 +328,6 @@ var Contas = (() => {
     };
   }
 
-  // src/lib/date.ts
-  function parseDateTimestamp(dateStr) {
-    if (!dateStr || dateStr === SEM_DATA) return 0;
-    const parts = dateStr.split("/");
-    if (parts.length !== 3) return 0;
-    const day = parseInt(parts[0], 10);
-    const month = parseInt(parts[1], 10) - 1;
-    const year = parseInt(parts[2], 10);
-    if (Number.isNaN(day) || Number.isNaN(month) || Number.isNaN(year)) return 0;
-    return Date.UTC(year, month, day);
-  }
-  function inicioDeHoje(ref = /* @__PURE__ */ new Date()) {
-    const partes = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "America/Sao_Paulo",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit"
-    }).format(ref);
-    const [ano, mes, dia] = partes.split("-").map((n) => Number.parseInt(n, 10));
-    return Date.UTC(ano, mes - 1, dia);
-  }
-
   // src/lib/dias.ts
   function agruparPorDia(apostas, ref = /* @__PURE__ */ new Date()) {
     const porData = /* @__PURE__ */ new Map();
@@ -338,7 +366,9 @@ var Contas = (() => {
     resultado: 8,
     lucro: 9,
     id: 10,
-    unidades: -1
+    unidades: -1,
+    link: -1,
+    admId: -1
   };
   var NOMES = {
     data: ["data"],
@@ -352,7 +382,9 @@ var Contas = (() => {
     odd: ["odd"],
     resultado: ["resultado"],
     lucro: ["lucro_u", "lucro/perda", "lucro"],
-    id: ["msg_id", "record_id", "id"]
+    id: ["msg_id", "record_id", "id"],
+    link: ["link"],
+    admId: ["adm_id"]
   };
   var OBRIGATORIOS = [
     "data",
@@ -392,7 +424,9 @@ var Contas = (() => {
       valor: achar("valor"),
       unidades: achar("unidades"),
       lucro: achar("lucro"),
-      id: achar("id")
+      id: achar("id"),
+      link: achar("link"),
+      admId: achar("admId")
     };
     if (OBRIGATORIOS.some((campo) => mapa[campo] < 0)) return null;
     if (mapa.valor < 0 && mapa.unidades < 0) return null;
@@ -418,6 +452,11 @@ var Contas = (() => {
     const normalizado = limpo.includes(",") && limpo.includes(".") ? limpo.replace(/\./g, "").replace(",", ".") : limpo.replace(",", ".");
     const num = parseFloat(normalizado);
     return Number.isNaN(num) ? 0 : num;
+  }
+  var LINK_PERMITIDO = /^https:\/\/[^\s"'<>`\\]+$/i;
+  function linkSeguro(bruto) {
+    const limpo = bruto.trim();
+    return LINK_PERMITIDO.test(limpo) ? limpo : "";
   }
   function parseOdd(str) {
     if (!str) return 1;
@@ -459,6 +498,8 @@ var Contas = (() => {
       } else if (resultado === "RED") {
         lucro = -valor;
       }
+      const link = linkSeguro(cel(mapa.link));
+      const admId = cel(mapa.admId);
       bets.push({
         id: cel(mapa.id) || `${tab}-${index + 4}`,
         data: dataStr || SEM_DATA,
@@ -474,7 +515,9 @@ var Contas = (() => {
         valor: parseFloat(valor.toFixed(2)),
         unidades: reaisParaUnidades(valor),
         resultado,
-        lucro: parseFloat(lucro.toFixed(2))
+        lucro: parseFloat(lucro.toFixed(2)),
+        ...link ? { link } : {},
+        ...admId ? { admId } : {}
       });
     });
     return ordenarApostas(bets);
