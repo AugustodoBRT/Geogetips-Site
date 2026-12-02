@@ -6,35 +6,93 @@ import {
   parseUnidades,
 } from "./linhas";
 
-const CABECALHO = [
-  "",
-  "DATA",
-  "ESPORTE",
-  "TIPSTER",
-  "PARTIDA",
-  "TIP",
-  "CASA",
-  "VALOR",
-  "ODD",
-  "RESULTADO",
-  "LUCRO/PERDA",
-  "RECORD_ID",
-];
+/**
+ * As formas de cabeçalho que esta planilha já teve, e a mesma aposta em cada
+ * uma.
+ *
+ * Antes havia um `CABECALHO` só, chamado de "a planilha como ela é hoje" — e
+ * ele descrevia a de antes da #186, com `VALOR`, `LUCRO/PERDA` e a coluna A
+ * de enfeite. Era o mesmo defeito da #194: a suíte descrevendo uma planilha
+ * que não existe mais e passando verde por isso.
+ *
+ * Com a lista, nenhuma forma precisa se fazer passar pelo presente. O dia em
+ * que a planilha for renomeada, `atual` vira mais uma entrada de histórico e
+ * nada aqui mente.
+ *
+ * Coluna e valor andam no mesmo par de propósito: os testes antigos mexiam na
+ * linha por índice (`linha[7] = "1"`), e índice escrito à mão ao lado de um
+ * cabeçalho é a suposição posicional voltando pela porta dos fundos.
+ */
+const FORMATOS = [
+  {
+    nome: "canônico (#198)",
+    colunas: [
+      ["DATA", "03/09/2026"],
+      ["ESPORTE", "Futebol"],
+      ["ADM", "Manel Oliveira"],
+      ["PARTIDA", "Internacional x Gremio"],
+      ["TIP", "Gremio para se classificar"],
+      ["CASA", "7Games"],
+      ["STAKE_U", "1"],
+      ["ODD", "2,24"],
+      ["RESULTADO", "GREEN"],
+      ["LUCRO_U", "1,24"],
+      ["MSG_ID", "9860_1"],
+    ],
+  },
+  {
+    nome: "como estava em 02/12/2026",
+    colunas: [
+      ["DATA", "03/09/2026"],
+      ["ESPORTE", "Futebol"],
+      ["TIPSTER", "Manel Oliveira"],
+      ["PARTIDA", "Internacional x Gremio"],
+      ["TIP", "Gremio para se classificar"],
+      ["CASA", "7Games"],
+      ["UNIDADES", "1"],
+      ["ODD", "2,24"],
+      ["RESULTADO", "GREEN"],
+      ["LUCRO_U", "1,24"],
+      ["MSG_ID", "9860_1"],
+    ],
+  },
+  {
+    nome: "antes da unidade (#186), com a coluna A de enfeite",
+    colunas: [
+      ["", ""],
+      ["DATA", "03/09/2026"],
+      ["ESPORTE", "Futebol"],
+      ["TIPSTER", "Manel Oliveira"],
+      ["PARTIDA", "Internacional x Gremio"],
+      ["TIP", "Gremio para se classificar"],
+      ["CASA", "7Games"],
+      ["VALOR", "R$ 100,00"],
+      ["ODD", "2,24"],
+      ["RESULTADO", "GREEN"],
+      ["LUCRO/PERDA", "R$ 124,00"],
+      ["RECORD_ID", "9860_1"],
+    ],
+  },
+] as const;
 
-const LINHA = [
-  "",
-  "03/09/2026",
-  "Futebol",
-  "Manel Oliveira",
-  "Internacional x Gremio",
-  "Gremio para se classificar",
-  "7Games",
-  "R$ 100,00",
-  "2,24",
-  "GREEN",
-  "R$ 124,00",
-  "9860_1",
-];
+type Formato = (typeof FORMATOS)[number];
+
+const CANONICO = FORMATOS[0];
+
+const cabecalhoDe = (f: Formato): string[] => f.colunas.map(([nome]) => nome);
+const linhaDe = (f: Formato): string[] => f.colunas.map(([, valor]) => valor);
+
+/** A mesma linha com algumas células trocadas, achadas pelo nome da coluna. */
+function comCelulas(f: Formato, trocas: Record<string, string>): string[] {
+  const cabecalho = cabecalhoDe(f);
+  const linha = linhaDe(f);
+  for (const [coluna, valor] of Object.entries(trocas)) {
+    const i = cabecalho.indexOf(coluna);
+    if (i < 0) throw new Error(`"${coluna}" não existe no formato ${f.nome}`);
+    linha[i] = valor;
+  }
+  return linha;
+}
 
 /** O mapa, ou um erro — o Biome proíbe `!` e a falha tem de ser visível. */
 function mapaDe(cabecalho: string[]) {
@@ -43,61 +101,32 @@ function mapaDe(cabecalho: string[]) {
   return mapa;
 }
 
-describe("mapaDeCabecalho", () => {
+/**
+ * A mesma aposta, lida igual nas três formas.
+ *
+ * É o que deixa renomear a planilha aba por aba com o site no ar: entre a
+ * troca de uma aba e a da seguinte, as duas formas convivem, e nenhum número
+ * muda por causa do nome da coluna.
+ */
+describe.each(FORMATOS)("cabeçalho $nome", (formato) => {
+  const cabecalho = cabecalhoDe(formato);
+  const linha = linhaDe(formato);
+
   it("acha cada campo pelo nome, não pela posição", () => {
-    const mapa = mapaDeCabecalho(CABECALHO);
-    expect(mapa).not.toBeNull();
-    expect(mapa?.data).toBe(1);
-    expect(mapa?.odd).toBe(8);
-    expect(mapa?.unidades).toBe(-1);
+    const mapa = mapaDe(cabecalho);
+    expect(cabecalho[mapa.data]).toBe("DATA");
+    expect(cabecalho[mapa.odd]).toBe("ODD");
+    expect(cabecalho[mapa.casa]).toBe("CASA");
   });
 
-  it("aceita ADM como nome da coluna de tipster", () => {
-    const mapa = mapaDeCabecalho(CABECALHO.map((c) => (c === "TIPSTER" ? "ADM" : c)));
-    expect(mapa?.tipster).toBe(3);
-  });
-
-  it("ignora acento e caixa", () => {
-    const mapa = mapaDeCabecalho(["Data", "esporte", "TÍPSTER", "partida"]);
-    // TÍPSTER com acento não é "tipster": o teste existe para fixar que a
-    // normalização tira acento, e não que inventa sinônimo.
-    expect(mapa).toBeNull();
-  });
-
-  it("recusa cabeçalho a que falta campo obrigatório", () => {
-    expect(mapaDeCabecalho(CABECALHO.filter((c) => c !== "ODD"))).toBeNull();
-  });
-
-  it("recusa cabeçalho sem VALOR e sem UNIDADES", () => {
-    expect(mapaDeCabecalho(CABECALHO.filter((c) => c !== "VALOR"))).toBeNull();
-  });
-
-  it("aceita UNIDADES no lugar de VALOR", () => {
-    const mapa = mapaDeCabecalho(CABECALHO.map((c) => (c === "VALOR" ? "UNIDADES" : c)));
-    expect(mapa?.unidades).toBe(7);
-    expect(mapa?.valor).toBe(-1);
-  });
-});
-
-describe("localizarCabecalho", () => {
-  it("pula as linhas de enfeite antes do cabeçalho", () => {
-    const achado = localizarCabecalho([[], ["Setembro26"], CABECALHO, LINHA]);
-    expect(achado?.primeiraLinha).toBe(3);
-    expect(achado?.mapa.casa).toBe(6);
-  });
-
-  it("devolve null quando não há cabeçalho nenhum", () => {
-    expect(localizarCabecalho([LINHA, LINHA])).toBeNull();
-  });
-});
-
-describe("linhasParaBets com mapa", () => {
-  it("lê certo a planilha como ela é hoje", () => {
-    const mapa = mapaDe(CABECALHO);
-    const [bet] = linhasParaBets("Setembro26", [LINHA], mapa);
+  it("lê a aposta com os mesmos números", () => {
+    const [bet] = linhasParaBets("Setembro26", [linha], mapaDe(cabecalho));
 
     expect(bet.esporte).toBe("Futebol");
+    expect(bet.tipster).toBe("Manel Oliveira");
     expect(bet.odd).toBe(2.24);
+    expect(bet.resultado).toBe("GREEN");
+    // 1u a R$ 100: a stake é a mesma nas duas linguagens, e o lucro também.
     expect(bet.valor).toBe(100);
     expect(bet.unidades).toBe(1);
     expect(bet.lucro).toBe(124);
@@ -109,14 +138,9 @@ describe("linhasParaBets com mapa", () => {
    * valor — sem erro nenhum, com cara de número certo.
    */
   it("não se desloca quando inserem uma coluna no meio", () => {
-    const comExtra = (linha: string[]) => [
-      ...linha.slice(0, 4),
-      linha === CABECALHO ? "OBSERVACAO" : "qualquer coisa",
-      ...linha.slice(4),
-    ];
-
-    const mapa = mapaDe(comExtra(CABECALHO));
-    const [bet] = linhasParaBets("Setembro26", [comExtra(LINHA)], mapa);
+    const meio = (l: string[], extra: string) => [...l.slice(0, 4), extra, ...l.slice(4)];
+    const mapa = mapaDe(meio(cabecalho, "OBSERVACAO"));
+    const [bet] = linhasParaBets("Setembro26", [meio(linha, "qualquer coisa")], mapa);
 
     expect(bet.partida).toBe("Internacional x Gremio");
     expect(bet.odd).toBe(2.24);
@@ -124,29 +148,55 @@ describe("linhasParaBets com mapa", () => {
     expect(bet.resultado).toBe("GREEN");
   });
 
-  it("lê a mesma aposta igual em reais e em unidades", () => {
-    const emReais = linhasParaBets("Setembro26", [LINHA], mapaDe(CABECALHO))[0];
-
-    const cabecalhoU = CABECALHO.map((c) =>
-      c === "VALOR" ? "UNIDADES" : c === "LUCRO/PERDA" ? "LUCRO_U" : c
-    );
-    const linhaU = [...LINHA];
-    linhaU[7] = "1";
-    linhaU[10] = "1,24";
-    const emUnidades = linhasParaBets("Setembro26", [linhaU], mapaDe(cabecalhoU))[0];
-
-    expect(emUnidades.valor).toBe(emReais.valor);
-    expect(emUnidades.unidades).toBe(emReais.unidades);
-    expect(emUnidades.lucro).toBe(emReais.lucro);
+  it("recusa o cabeçalho a que falta campo obrigatório", () => {
+    expect(mapaDeCabecalho(cabecalho.filter((c) => c !== "ODD"))).toBeNull();
   });
 
-  it("calcula o lucro quando a coluna está vazia, em qualquer das duas formas", () => {
-    const cabecalhoU = CABECALHO.map((c) => (c === "VALOR" ? "UNIDADES" : c));
-    const linhaU = [...LINHA];
-    linhaU[7] = "0.25";
-    linhaU[10] = "";
+  it("acha o cabeçalho mesmo com linha de enfeite antes", () => {
+    const achado = localizarCabecalho([[], ["Setembro26"], cabecalho, linha]);
+    expect(achado?.primeiraLinha).toBe(3);
+  });
+});
 
-    const [bet] = linhasParaBets("Setembro26", [linhaU], mapaDe(cabecalhoU));
+describe("mapaDeCabecalho", () => {
+  it("ignora acento e caixa", () => {
+    const mapa = mapaDeCabecalho(["Data", "esporte", "TÍPSTER", "partida"]);
+    // TÍPSTER com acento não é "tipster": o teste existe para fixar que a
+    // normalização tira acento, e não que inventa sinônimo.
+    expect(mapa).toBeNull();
+  });
+
+  it("recusa cabeçalho sem nenhuma coluna de stake", () => {
+    const semStake = cabecalhoDe(CANONICO).filter((c) => c !== "STAKE_U");
+    expect(mapaDeCabecalho(semStake)).toBeNull();
+  });
+
+  /**
+   * Com as duas formas do mesmo campo no cabeçalho, vence a canônica.
+   *
+   * Não é caso de laboratório: é o estado de uma aba no meio de uma renomeação
+   * malfeita, e a regra tem de ser a mesma em todo lugar — o primeiro nome da
+   * lista em `NOMES` é o que vale.
+   */
+  it("prefere o nome canônico quando os dois aparecem", () => {
+    const cabecalho = [...cabecalhoDe(CANONICO), "TIPSTER", "UNIDADES"];
+    const mapa = mapaDe(cabecalho);
+    expect(cabecalho[mapa.tipster]).toBe("ADM");
+    expect(cabecalho[mapa.unidades]).toBe("STAKE_U");
+  });
+});
+
+describe("localizarCabecalho", () => {
+  it("devolve null quando não há cabeçalho nenhum", () => {
+    const linha = linhaDe(CANONICO);
+    expect(localizarCabecalho([linha, linha])).toBeNull();
+  });
+});
+
+describe("linhasParaBets", () => {
+  it("calcula o lucro quando a coluna está vazia", () => {
+    const linha = comCelulas(CANONICO, { STAKE_U: "0.25", LUCRO_U: "" });
+    const [bet] = linhasParaBets("Setembro26", [linha], mapaDe(cabecalhoDe(CANONICO)));
     // 0,25u a 2,24 devolve 0,31u de lucro — 25 reais virando 31.
     expect(bet.unidades).toBe(0.25);
     expect(bet.lucro).toBe(31);
