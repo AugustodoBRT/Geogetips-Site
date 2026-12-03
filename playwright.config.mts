@@ -63,8 +63,38 @@ const BASE = `http://localhost:${PORTA}`;
 // **importa este arquivo** para analisá-lo, e sem a guarda a linha saía no meio
 // da saída do Knip. Efeito colateral em escopo de módulo atinge toda ferramenta
 // que leia a configuração, não só quem roda a suíte.
+/**
+ * Quantos testes em paralelo, e por que o padrão é **um** (#213).
+ *
+ * O padrão do Playwright é metade dos núcleos — dez nesta máquina — e com dez
+ * a suíte satura: medido no mesmo dia, na mesma árvore e com minutos de
+ * diferença, quatro workers deram **95 de 156 em 16,6 min** e um worker deu
+ * **156 de 156 em 4,2 min**.
+ *
+ * Mais concorrência saiu **mais lenta**, não só mais frágil. E as 61 falhas da
+ * rodada ruim eram todas timeout de navegação, em specs sem relação com a
+ * mudança em teste — ou seja, o resultado parece defeito, e já fez mais de uma
+ * sessão caçar bug que não existia.
+ *
+ * Quatro workers chegaram a ser mais rápidos com a máquina ociosa (1,9 min),
+ * mas a conta não fecha a favor deles: dois minutos de economia no melhor caso
+ * contra quinze perdidos mais a caçada no pior. Quem sabe que a máquina está
+ * livre põe `E2E_WORKERS`.
+ *
+ * Valor inválido cai no padrão em vez de virar `NaN`, que o Playwright
+ * aceitaria calado.
+ */
+function workersDaRodada(): number {
+  const pedido = Number(process.env.E2E_WORKERS);
+  return Number.isInteger(pedido) && pedido > 0 ? pedido : 1;
+}
+
+const WORKERS = workersDaRodada();
+
 if (process.argv.some((a) => a.includes("playwright"))) {
-  console.log(`[e2e] ${BASE} — porta derivada de ${process.cwd()}`);
+  console.log(
+    `[e2e] ${BASE} — porta derivada de ${process.cwd()} · ${WORKERS} worker${WORKERS > 1 ? "s" : ""}`
+  );
 }
 
 export default defineConfig({
@@ -78,7 +108,8 @@ export default defineConfig({
   // CI absorve lentidão de máquina compartilhada, e só.
   retries: process.env.CI ? 1 : 0,
   forbidOnly: !!process.env.CI,
-  workers: process.env.CI ? 1 : undefined,
+  // Um por padrão, aqui e no CI. Ver `workersDaRodada`, acima.
+  workers: WORKERS,
   reporter: process.env.CI ? [["github"], ["list"]] : [["list"]],
 
   use: {
