@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-// Caminho relativo, e não o alias `@/`: o vitest.config.mts não declara
-// `resolve.alias`, e todos os testes deste repositório importam assim.
+// Caminho relativo, e não o alias `@/`: é como todos os testes deste
+// repositório importam. (O `vitest.config.mts` **declara** o alias hoje; a
+// versão anterior deste comentário dizia que não.)
+import robots from "../app/robots";
 import sitemap from "../app/sitemap";
 import { SITE_URL } from "../lib/constants";
 import { textoDasRotas } from "./rotas";
@@ -108,5 +110,37 @@ describe("nomes de rota", () => {
           "Odd justa, hold, surebet e múltiplas: descubra se uma odd paga mais do que a probabilidade real justifica, e quanto apostar nela pelo critério de Kelly.",
       },
     });
+  });
+});
+
+/**
+ * O que o site publica sobre os próprios endereços (#210).
+ *
+ * Tudo aqui sai de `SITE_URL`, e um valor com barra final produzia barra
+ * dupla nas sete URLs do sitemap e no `Sitemap:` do robots — calado, porque o
+ * build passa e só o rastreador percebe.
+ */
+describe("os endereços publicados", () => {
+  it("nenhuma URL do sitemap tem barra dupla", () => {
+    for (const pagina of sitemap()) {
+      expect(pagina.url, pagina.url).not.toMatch(/[^:]\/\//);
+    }
+  });
+
+  it("são sete páginas, e não seis", () => {
+    // A #12 manda conferir "as seis páginas". São sete.
+    expect(sitemap()).toHaveLength(7);
+  });
+
+  it("o Host do robots sai sem esquema, porque a diretiva não aceita", () => {
+    const r = robots();
+    expect(r.host).toBe(new URL(SITE_URL).host);
+    expect(String(r.host)).not.toContain("://");
+  });
+
+  it("o sitemap do robots aponta para o endereço do site, sem barra dupla", () => {
+    const r = robots();
+    expect(r.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
+    expect(String(r.sitemap)).not.toMatch(/[^:]\/\//);
   });
 });

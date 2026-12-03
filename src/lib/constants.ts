@@ -111,9 +111,58 @@ export function reaisParaUnidades(valor: number): number {
   return parseFloat((valor / VALOR_UNIDADE).toFixed(2));
 }
 
+/**
+ * O endereço usado quando `NEXT_PUBLIC_SITE_URL` não é definida.
+ *
+ * Continua o da Vercel, e continua dando 404: trocá-lo pelo domínio decidido é
+ * a #12, e só faz sentido quando o domínio existir — até lá, apontar para
+ * `geogetips.com` seria declarar um canônico que não resolve.
+ */
+const SITE_URL_PADRAO = "https://geogetips.vercel.app";
+
+/**
+ * Lê, confere e normaliza o endereço público do site.
+ *
+ * ## Os dois erros que cabem numa caixa de texto de painel (#210)
+ *
+ * **Barra final.** `https://geogetips.com/` fazia o sitemap listar
+ * `https://geogetips.com//painel` e o robots apontar `//sitemap.xml`, porque
+ * quem consome concatena caminho. Calado: o build passa, as URLs saem erradas.
+ *
+ * **Esquema ausente.** `geogetips.com` fazia `new URL(SITE_URL)` lançar
+ * `Invalid URL` no layout raiz — e, por ser o layout raiz, **o build de
+ * produção morria na prerenderização de todas as páginas**, com uma mensagem
+ * que não dizia qual variável estava errada.
+ *
+ * Aqui ele continua morrendo, e é o certo: endereço errado vira canônico
+ * errado indexado, que é pior do que não publicar. O que muda é a mensagem
+ * nomear a variável e mostrar o valor que veio.
+ */
+export function enderecoDoSite(bruto: string | undefined): string {
+  const valor = (bruto ?? "").trim();
+  if (!valor) return SITE_URL_PADRAO;
+
+  if (!/^https?:\/\//i.test(valor)) {
+    throw new Error(
+      `NEXT_PUBLIC_SITE_URL precisa começar com https:// — veio "${valor}". ` +
+        "Sem esquema, o layout raiz lança `Invalid URL` e o build de produção " +
+        "não termina."
+    );
+  }
+
+  try {
+    new URL(valor);
+  } catch {
+    throw new Error(`NEXT_PUBLIC_SITE_URL não é um endereço válido — veio "${valor}".`);
+  }
+
+  // A barra final é removida aqui, e não em cada consumidor: são quatro, e o
+  // que esquecesse produziria barra dupla em silêncio.
+  return valor.replace(/\/+$/, "");
+}
+
 /** URL pública do site — base de canonical, sitemap, robots e og:image. */
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://geogetips.vercel.app";
+export const SITE_URL = enderecoDoSite(process.env.NEXT_PUBLIC_SITE_URL);
 
 /** Aba aceita pela API: o agregado ou um mês no padrão da planilha. */
 export function abaValida(nome: string): boolean {

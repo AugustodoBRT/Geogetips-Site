@@ -13,6 +13,8 @@ export default function robots(): MetadataRoute.Robots {
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
+    // Só o nome do host: a diretiva `Host` não aceita esquema, e saía
+    // `Host: https://...` desde sempre (#210).
+    host: new URL(SITE_URL).host,
   };
 }
