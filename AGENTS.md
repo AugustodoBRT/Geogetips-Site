@@ -111,7 +111,7 @@ npm run lint          # Biome: lint e formatação
 npx tsc --noEmit      # tipos
 npm run teste         # regras de número
 npm run checar:cores  # paleta em sincronia
-npm run e2e           # telas, no build de produção
+npm run e2e           # telas, no build de produção (1 worker; ver abaixo)
 npm run morto         # arquivo, exportação e dependência sem uso
 ```
 
@@ -119,9 +119,16 @@ npm run morto         # arquivo, exportação e dependência sem uso
 desligada ou silenciada **precisa dizer por quê**, no ponto de uso — nunca só
 no `biome.jsonc`.
 
-O `npm run e2e` faz o próprio build, numa pasta separada e em modo
-demonstração, e sobe o servidor numa porta **derivada do diretório**, na faixa
-dos 3100 — o começo da rodada imprime qual. É assim porque a porta fixa fazia
+O `npm run e2e` roda com **um worker**, e o começo da rodada imprime quantos.
+O padrão do Playwright é metade dos núcleos, e com isso a suíte satura: no
+mesmo dia e na mesma árvore, quatro workers deram 95 de 156 em 16,6 minutos e
+um worker deu 156 de 156 em 4,2. Mais concorrência saiu mais lenta, e as
+falhas eram todas timeout de navegação — resultado que parece defeito (#213).
+Com a máquina comprovadamente livre, `E2E_WORKERS=4 npx playwright test`.
+
+Ele faz o próprio build, numa pasta separada e em modo demonstração, e sobe o
+servidor numa porta **derivada do diretório**, na faixa dos 3100 — o começo da
+rodada imprime qual. É assim porque a porta fixa fazia
 duas cópias do repositório disputarem a mesma, e o Playwright reaproveitava o
 servidor da outra **pulando o build**: a suíte rodava contra código que não era
 o do diretório (#182). Não encosta na `.next` nem na 3000, e devolve

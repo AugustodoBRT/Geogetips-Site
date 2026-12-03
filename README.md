@@ -214,7 +214,7 @@ Depois de mexer em qualquer um dos dois, rode `npm run checar:cores`.
 ```bash
 npm run lint          # Biome: lint e formatação
 npm run teste         # regras de número (Vitest)
-npm run e2e           # telas, contra o build de produção (Playwright)
+npm run e2e           # telas, contra o build de produção (Playwright, 1 worker)
 npm run morto         # código sem uso (Knip)
 npm run checar:cores  # paleta em sincronia
 ```
@@ -224,6 +224,10 @@ O CI roda todas em cada pull request. Detalhes e o porquê de cada escolha em
 
 Três notas que economizam tempo:
 
+- `npm run e2e` roda com **um worker** de propósito: com o padrão do
+  Playwright, metade dos núcleos, a suíte satura e falha em massa por timeout
+  de navegação — mais lenta **e** menos confiável (#213). Com a máquina livre,
+  `E2E_WORKERS=4 npx playwright test`.
 - `npm run e2e` faz o **próprio** build, numa pasta separada e em modo
   demonstração, e sobe numa porta derivada do diretório, na faixa dos 3100 — o
   começo da rodada imprime qual. Duas cópias do repositório não disputam a
