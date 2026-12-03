@@ -47,6 +47,39 @@
           <span class="titulo-filtro">Mês</span>
           <div class="trilho-meses" id="meses" role="group" aria-label="Mês"></div>
         </div>
+
+        <!-- Período, janela e busca ficam no HTML, e não pintados pelo
+             cliente.html como as pílulas: `input` recriado a cada tecla perde
+             o foco, e o campo de busca ficaria inutilizável. O cliente só lê
+             valor, escreve `min`/`max` e acende a janela. -->
+        <div class="trilho trilho-periodo">
+          <span class="titulo-filtro">Período</span>
+          <input type="date" id="de" class="campo" aria-label="Data inicial" />
+          <span class="ate">até</span>
+          <input type="date" id="ate" class="campo" aria-label="Data final" />
+          <button type="button" class="limpar" id="limpar-periodo" hidden>
+            limpar
+          </button>
+          <span class="invertido" id="invertido" hidden></span>
+          <span
+            class="trilho-janela"
+            id="janela"
+            role="group"
+            aria-label="Janela do gráfico"
+          ></span>
+        </div>
+
+        <div class="trilho trilho-busca">
+          <span class="titulo-filtro">Busca</span>
+          <input
+            type="search"
+            id="busca"
+            class="campo campo-busca"
+            aria-label="Buscar por partida, tip, casa ou adm"
+            placeholder="Partida, tip, casa ou adm"
+          />
+        </div>
+
         <div class="trilho trilho-filtro" id="filtros"></div>
       </div>
 

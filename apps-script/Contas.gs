@@ -1,7 +1,7 @@
 /**
  * ARQUIVO GERADO — não edite aqui.
  *
- * Sai de src/lib/{stats,dias,linhas,constants,date,format}.ts via scripts/gerar-apps-script.mjs.
+ * Sai de src/lib/{stats,dias,linhas,constants,date,format,texto}.ts via scripts/gerar-apps-script.mjs.
  * Rode `npm run gerar:contas` depois de mudar a origem. Editar este arquivo
  * faz o painel divergir do site, que é exatamente o que ele existe para
  * impedir.
@@ -38,18 +38,22 @@ var Contas = (() => {
     formatarTaxa: () => formatarTaxa,
     formatarUnidades: () => formatarUnidades,
     formatarUnidadesSimples: () => formatarUnidadesSimples,
+    inicioDeHoje: () => inicioDeHoje,
     linhasParaBets: () => linhasParaBets,
     localizarCabecalho: () => localizarCabecalho,
     mapaDeCabecalho: () => mapaDeCabecalho,
     mediaDeOdd: () => mediaDeOdd,
+    normalizarTexto: () => normalizarTexto,
     ordemDaAba: () => ordemDaAba,
+    paraISO: () => paraISO,
     parseCurrency: () => parseCurrency,
     parseDateTimestamp: () => parseDateTimestamp,
     parseOdd: () => parseOdd,
     parseResultado: () => parseResultado,
     parseUnidades: () => parseUnidades,
     reaisParaUnidades: () => reaisParaUnidades,
-    taxaDeAcerto: () => taxaDeAcerto
+    taxaDeAcerto: () => taxaDeAcerto,
+    timestampDoISO: () => timestampDoISO
   });
 
   // src/lib/constants.ts
@@ -113,6 +117,18 @@ var Contas = (() => {
     const year = parseInt(parts[2], 10);
     if (Number.isNaN(day) || Number.isNaN(month) || Number.isNaN(year)) return 0;
     return Date.UTC(year, month, day);
+  }
+  function paraISO(dateStr) {
+    if (!dateStr || dateStr === SEM_DATA) return "";
+    const [d, m, a] = dateStr.split("/");
+    if (!d || !m || !a) return "";
+    return `${a}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+  }
+  function timestampDoISO(iso) {
+    if (!iso) return 0;
+    const [a, m, d] = iso.split("-").map((n) => parseInt(n, 10));
+    if (!a || !m || !d) return 0;
+    return Date.UTC(a, m - 1, d);
   }
   function inicioDeHoje(ref = /* @__PURE__ */ new Date()) {
     const partes = new Intl.DateTimeFormat("en-CA", {
@@ -585,6 +601,15 @@ var Contas = (() => {
     const tamanho = formatarDecimal(Math.abs(unidades), 2);
     if (ehZero(unidades) || unidades > 0) return `${tamanho}u`;
     return `-${tamanho}u`;
+  }
+
+  // src/lib/texto.ts
+  function normalizarTexto(valor) {
+    return Array.from(valor.toLowerCase().normalize("NFD")).filter((c) => {
+      var _a;
+      const cp = (_a = c.codePointAt(0)) != null ? _a : 0;
+      return cp < 768 || cp > 879;
+    }).join("").trim();
   }
   return __toCommonJS(contas_exports);
 })();

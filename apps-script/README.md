@@ -2,8 +2,8 @@
 
 Vitrine pública dos números do grupo enquanto o site não tem onde morar
 (issue #177). É **ponte**: sai de cena quando a Vercel entrar, e por isso não
-tenta ser o site inteiro — sem logos de casa, sem filtros, sem as outras
-telas.
+tenta ser o site inteiro — sem logos de casa, sem as outras telas, e com um
+recorte do que o site filtra.
 
 ## O que é cada arquivo
 
@@ -171,8 +171,9 @@ JSON é pior que nenhum cache.
 - **Logos das casas e selos de esporte** — casa e esporte saem como texto.
 - **A visão "todos os meses"**, que o site tem em `/historico`. Exigiria ler as
   seis abas numa tacada; um mês por vez já cobre o uso.
-- **Busca por texto, intervalo de datas e faixa de odd**, que o site tem no
-  feed. Os quatro filtros aqui (resultado, esporte, adm, casa) cobrem o grosso.
+- **A faixa de odd**, que o site tem no feed. O resto do conjunto do site está
+  aqui: resultado, esporte, adm, casa, intervalo de datas, janela do gráfico e
+  busca por texto (#205).
 - **Estatísticas e ranking de adms** como telas próprias.
 - **Idioma.** O painel está em português; o site vai ao ar em inglês. Se a
   ponte durar, isto vira divergência visível e precisa de decisão.

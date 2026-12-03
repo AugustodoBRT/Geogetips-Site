@@ -304,6 +304,108 @@ h1 {
 
 .limpar:hover { color: var(--text); }
 
+/* ------------------------------------------------- período, janela e busca */
+
+/* O atributo hidden vale por uma regra do navegador (display: none), e
+   qualquer classe do autor que declare display ganha dela. A janela usa
+   inline-flex: escondida, ela continuava desenhando o próprio fundo — um
+   borrão de 8px ao lado das datas, que é só o padding. O !important aqui é
+   para hidden significar escondido em qualquer controle, agora e depois. */
+[hidden] { display: none !important; }
+
+/* Campo de data e de busca: a mesma pílula dos filtros, mas digitável. O site
+   usa input[type=date] por isso mesmo — o calendário nativo é o controle que
+   o aparelho já sabe desenhar, e no celular ele vira a roda de data. */
+.campo {
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 6px 12px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.campo:hover { border-color: var(--accent); }
+
+.campo:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* A busca cresce no espaço que sobra, mas nunca estoura o trilho no celular. */
+.campo-busca {
+  cursor: text;
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 340px;
+}
+
+.ate {
+  color: var(--text-3);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+/* A janela é controle do gráfico, e fica visualmente ligada a ele: mesmo
+   trilho do período, separada por um respiro em vez de um título próprio. */
+.trilho-janela {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  background: var(--bg-tinted);
+  border-radius: 100px;
+  padding: 4px;
+  margin-left: auto;
+}
+
+.trilho-janela .pilula[aria-pressed="true"] {
+  background: var(--pilula);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* Em tela estreita estas duas linhas se dobram sozinhas, porque cada linha a
+   mais aqui empurra os KPIs para fora da primeira tela do celular — é o
+   mesmo motivo de o FILTROS_VISIVEIS existir.
+
+   O min-width: 100% que o bloco de 640px dá a todo .titulo-filtro manda
+   o título para uma linha só dele. Para estas duas vale o contrário: a
+   janela ocupa o espaço que sobra ao lado de "Período", e o campo de busca
+   fica ao lado de "Busca". As datas, que não cabem ao lado de mais nada,
+   ganham a linha inteira por uma quebra forçada antes delas. */
+@media (max-width: 640px) {
+  .trilho-periodo .titulo-filtro,
+  .trilho-busca .titulo-filtro { min-width: auto; }
+
+  .trilho-periodo .titulo-filtro { order: -2; }
+  .trilho-periodo .trilho-janela { order: -1; margin-left: auto; }
+  .trilho-periodo::after { content: ""; order: 0; flex-basis: 100%; height: 0; }
+  .trilho-periodo .campo,
+  .trilho-periodo .ate,
+  .trilho-periodo .limpar,
+  .trilho-periodo .invertido { order: 1; }
+
+  .campo-busca { max-width: none; flex-basis: 120px; }
+  .campo { padding: 5px 10px; min-height: 30px; }
+
+  /* São oito trilhos; 4px a menos em cada respiro devolve 28px aos KPIs.
+     Não chega para trazê-los de volta à primeira tela — num 375x812 eles
+     começam uns 12px abaixo da dobra, contra 688px antes da #205 —, mas é o
+     que dá para apertar sem espremer o toque nas pílulas. */
+  .controles { gap: 10px; }
+}
+
+/* O aviso de intervalo invertido. Dizer "nenhuma aposta" seria verdade e
+   inútil: a tela diz o que houve e oferece trocar as pontas. */
+.invertido {
+  color: var(--text-2);
+  font-size: 0.78rem;
+}
+
 /* ------------------------------------------------------------------ feed */
 
 .feed { margin-top: 12px; }
