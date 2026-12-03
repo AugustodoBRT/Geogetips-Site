@@ -39,10 +39,34 @@
      */
     var FILTROS_VISIVEIS = 10;
 
+    var MS_POR_DIA = 86400000;
+
+    /**
+     * As janelas do gráfico, iguais às do /painel do site.
+     *
+     * Janela maior que o recorte da aba desenha o mesmo traço que "Tudo" —
+     * numa aba de mês, 30D, 90D e Tudo seriam três botões para o mesmo
+     * gráfico. Só entra janela menor que o que a aba cobre; "Tudo" fica
+     * sempre.
+     */
+    var JANELAS = [
+      { id: "7D", dias: 7 },
+      { id: "30D", dias: 30 },
+      { id: "90D", dias: 90 },
+      { id: "120D", dias: 120 },
+      { id: "Tudo", dias: null },
+    ];
+
     var estado = {
       aba: D.aba,
       apostas: D.apostas,
       filtros: { esporte: [], tipster: [], casa: [], resultado: [] },
+      /** Datas em "YYYY-MM-DD", que é o que input[type=date] fala. */
+      de: "",
+      ate: "",
+      /** Recorta só o gráfico. Ver `pintarCurva`. */
+      janela: "Tudo",
+      busca: "",
       aberto: {},
       limite: PAGINA,
       carregando: false,
@@ -76,25 +100,251 @@
       });
     }
 
+    function periodoAtivo() {
+      return estado.de !== "" || estado.ate !== "";
+    }
+
+    /** Quem digita a data direto no campo consegue pôr o fim antes do começo. */
+    function invertido() {
+      return estado.de !== "" && estado.ate !== "" && estado.de > estado.ate;
+    }
+
+    /**
+     * O texto da aposta, normalizado uma vez e guardado na própria aposta.
+     *
+     * `normalizarTexto` monta array por caractere, e sem o cache a busca
+     * refazia isso em quatro campos de mil e trezentas apostas **a cada
+     * tecla** — no celular o campo engasgava. As apostas são trocadas inteiras
+     * quando o mês muda, então o cache morre junto e não tem como envelhecer.
+     */
+    function chaveDeBusca(bet) {
+      if (bet.textoBusca === undefined) {
+        bet.textoBusca = Contas.normalizarTexto(
+          bet.partida + " " + bet.tip + " " + bet.casa + " " + bet.tipster
+        );
+      }
+      return bet.textoBusca;
+    }
+
     /** Filtro vazio não restringe nada — é "todos", não "nenhum". */
-    function passa(bet) {
+    function passa(bet, alvo, deTs, ateTs) {
       var f = estado.filtros;
       if (f.esporte.length && f.esporte.indexOf(bet.esporte) === -1) return false;
       if (f.tipster.length && f.tipster.indexOf(bet.tipster) === -1) return false;
       if (f.casa.length && f.casa.indexOf(bet.casa) === -1) return false;
       if (f.resultado.length && f.resultado.indexOf(bet.resultado) === -1) return false;
+
+      if (deTs || ateTs) {
+        var ts = Contas.parseDateTimestamp(bet.data);
+        // Aposta sem data legível fica de fora de qualquer recorte no tempo:
+        // não há onde colocá-la, e incluí-la seria afirmar que ela cabe.
+        if (!ts) return false;
+        if (deTs && ts < deTs) return false;
+        if (ateTs && ts > ateTs) return false;
+      }
+
+      if (alvo && chaveDeBusca(bet).indexOf(alvo) === -1) return false;
       return true;
     }
 
     function filtradas() {
-      return estado.apostas.filter(passa);
+      // Normalizar o que foi digitado e converter as pontas do intervalo é
+      // trabalho de uma vez, não de cada aposta.
+      var alvo = estado.busca ? Contas.normalizarTexto(estado.busca) : "";
+      var deTs = estado.de ? Contas.timestampDoISO(estado.de) : 0;
+      var ateTs = estado.ate ? Contas.timestampDoISO(estado.ate) : 0;
+      return estado.apostas.filter(function (b) {
+        return passa(b, alvo, deTs, ateTs);
+      });
     }
 
     function algumFiltro() {
       var f = estado.filtros;
       return (
-        f.esporte.length + f.tipster.length + f.casa.length + f.resultado.length > 0
+        f.esporte.length + f.tipster.length + f.casa.length + f.resultado.length > 0 ||
+        periodoAtivo() ||
+        estado.busca !== ""
       );
+    }
+
+    function limparTudo() {
+      estado.filtros = { esporte: [], tipster: [], casa: [], resultado: [] };
+      estado.de = "";
+      estado.ate = "";
+      estado.busca = "";
+      // O campo de busca é do HTML e não é repintado: zerar o estado sem zerar
+      // o campo deixaria a tela dizendo que filtra por um texto que não filtra.
+      $("busca").value = "";
+      estado.janela = janelaPadrao();
+      estado.limite = PAGINA;
+      pintar();
+    }
+
+    /* ------------------------------------------------- período e janela */
+
+    /**
+     * Quantos dias de calendário a aba cobre, contando só o que já foi vivido.
+     *
+     * Pendente de jogo futuro tem data à frente de hoje e esticaria o recorte
+     * para um pedaço de calendário que ainda não aconteceu — e aí 30D passaria
+     * a caber numa aba de mês, virando um botão que desenha o mesmo que Tudo.
+     */
+    function diasDaAba() {
+      var hoje = Contas.inicioDeHoje();
+      var vividos = [];
+      estado.apostas.forEach(function (b) {
+        var ts = Contas.parseDateTimestamp(b.data);
+        if (ts > 0 && ts <= hoje) vividos.push(ts);
+      });
+      if (!vividos.length) return 0;
+      var fim = Math.max.apply(null, vividos);
+      var comeco = Math.min.apply(null, vividos);
+      return (fim - comeco) / MS_POR_DIA + 1;
+    }
+
+    function janelasDisponiveis() {
+      var dias = diasDaAba();
+      return JANELAS.filter(function (j) {
+        return j.dias === null || j.dias < dias;
+      });
+    }
+
+    /** Trinta dias quando a aba dá para tanto; senão, o que a aba tiver. */
+    function janelaPadrao() {
+      var tem30 = janelasDisponiveis().some(function (j) {
+        return j.id === "30D";
+      });
+      return tem30 ? "30D" : "Tudo";
+    }
+
+    function janelaAtiva() {
+      var escolhida = JANELAS.filter(function (j) {
+        return j.id === estado.janela;
+      });
+      return escolhida.length ? escolhida[0] : null;
+    }
+
+    function pintarJanela() {
+      var alvo = $("janela");
+      alvo.innerHTML = "";
+
+      // Intervalo escolhido à mão vence a janela: são dois controles do mesmo
+      // eixo, e deixar os dois na tela só faz o leitor adivinhar qual manda.
+      // Com uma opção só ("Tudo"), não há escolha a oferecer.
+      var disponiveis = janelasDisponiveis();
+      if (periodoAtivo() || disponiveis.length < 2) {
+        alvo.hidden = true;
+        return;
+      }
+      alvo.hidden = false;
+
+      // Mês trocado, a aba pode ser mais curta: janela que não cabe mais
+      // deixaria o gráfico sem nenhum botão aceso.
+      var cabe = disponiveis.some(function (j) {
+        return j.id === estado.janela;
+      });
+      if (!cabe) estado.janela = "Tudo";
+
+      disponiveis.forEach(function (j) {
+        var b = document.createElement("button");
+        b.className = "pilula";
+        b.type = "button";
+        b.textContent = j.id;
+        b.setAttribute("aria-pressed", String(j.id === estado.janela));
+        b.onclick = function () {
+          estado.janela = j.id;
+          pintar();
+        };
+        alvo.appendChild(b);
+      });
+    }
+
+    function pintarPeriodo() {
+      var de = $("de");
+      var ate = $("ate");
+
+      // Os limites saem dos dias que a aba tem: o calendário não oferece dia
+      // que não existe na planilha. Datas em ISO ordenam como texto.
+      var datas = [];
+      estado.apostas.forEach(function (b) {
+        var iso = Contas.paraISO(b.data);
+        if (iso) datas.push(iso);
+      });
+      datas.sort();
+      var min = datas.length ? datas[0] : "";
+      var max = datas.length ? datas[datas.length - 1] : "";
+
+      de.value = estado.de;
+      ate.value = estado.ate;
+      de.min = min;
+      de.max = estado.ate || max;
+      ate.min = estado.de || min;
+      ate.max = max;
+
+      $("limpar-periodo").hidden = !periodoAtivo();
+
+      var aviso = $("invertido");
+      aviso.innerHTML = "";
+      if (invertido()) {
+        aviso.hidden = false;
+        aviso.appendChild(document.createTextNode("O fim vem antes do começo. "));
+        var trocar = document.createElement("button");
+        trocar.className = "limpar";
+        trocar.type = "button";
+        trocar.textContent = "trocar as pontas";
+        trocar.onclick = function () {
+          var antes = estado.de;
+          estado.de = estado.ate;
+          estado.ate = antes;
+          estado.limite = PAGINA;
+          pintar();
+        };
+        aviso.appendChild(trocar);
+      } else {
+        aviso.hidden = true;
+      }
+
+      pintarJanela();
+    }
+
+    /**
+     * Liga os controles que moram no HTML — uma vez, e não a cada pintura.
+     *
+     * `pintarPeriodo` reescreve o valor dos campos de data, o que é inofensivo
+     * neles; o de busca ele não toca de propósito, senão brigaria com quem
+     * está digitando.
+     */
+    function ligarControles() {
+      $("de").onchange = function () {
+        estado.de = this.value;
+        estado.limite = PAGINA;
+        pintar();
+      };
+      $("ate").onchange = function () {
+        estado.ate = this.value;
+        estado.limite = PAGINA;
+        pintar();
+      };
+      $("limpar-periodo").onclick = function () {
+        estado.de = "";
+        estado.ate = "";
+        estado.limite = PAGINA;
+        pintar();
+      };
+
+      var espera = null;
+      $("busca").oninput = function () {
+        var valor = this.value;
+        clearTimeout(espera);
+        // Um respiro antes de refiltrar: a cada tecla isso refiltra mil e
+        // trezentas apostas e repinta curva e feed, e no celular o campo
+        // engasgava.
+        espera = setTimeout(function () {
+          estado.busca = valor;
+          estado.limite = PAGINA;
+          pintar();
+        }, 180);
+      };
     }
 
     function alternar(campo, valor) {
@@ -191,11 +441,7 @@
         limpar.className = "limpar";
         limpar.type = "button";
         limpar.textContent = "Limpar filtros";
-        limpar.onclick = function () {
-          estado.filtros = { esporte: [], tipster: [], casa: [], resultado: [] };
-          estado.limite = PAGINA;
-          pintar();
-        };
+        limpar.onclick = limparTudo;
         alvo.appendChild(limpar);
       }
     }
@@ -257,10 +503,18 @@
     function pintarCurva(bets) {
       var alvo = $("curva");
 
+      // Dia à frente de hoje fica fora: pendente de jogo futuro tem lucro 0 e
+      // desenharia uma reta plana para frente, como se a banca tivesse
+      // parado. É a regra do gráfico do site.
+      var hoje = Contas.inicioDeHoje();
+      var dias = Contas.agruparPorDia(bets).filter(function (d) {
+        var ts = Contas.parseDateTimestamp(d.data);
+        return ts > 0 && ts <= hoje;
+      });
+
       // agruparPorDia devolve na ordem do feed (recente primeiro, longo prazo
       // no fim); a curva precisa do contrário. O lucro de cada dia vem pronto
       // de lá — nenhuma regra nova aqui.
-      var dias = Contas.agruparPorDia(bets).slice();
       dias.sort(function (a, b) {
         return Contas.parseDateTimestamp(a.data) - Contas.parseDateTimestamp(b.data);
       });
@@ -268,11 +522,40 @@
       var acumulado = 0;
       var pontos = dias.map(function (d) {
         acumulado += d.lucro;
-        return { data: d.data, lucro: Math.round(acumulado * 100) / 100 };
+        return {
+          data: d.data,
+          lucro: Math.round(acumulado * 100) / 100,
+          ts: Contas.parseDateTimestamp(d.data),
+        };
       });
 
+      // A janela recorta **depois** de acumular, e recorta só o gráfico: em
+      // 7D a curva mostra o nível em que a banca estava naqueles sete dias, e
+      // não uma curva reiniciada em zero. Os cartões e o feed continuam
+      // falando do recorte inteiro — quem mexe neles é o período.
+      //
+      // O fim da janela é o último dia com aposta, que já está limitado a
+      // hoje pelo filtro acima: numa aba de mês passado, contar de hoje para
+      // trás cairia fora dos dados e deixaria o gráfico vazio.
+      var janela = janelaAtiva();
+      var recortado = false;
+      if (!periodoAtivo() && janela && janela.dias !== null && pontos.length) {
+        var fim = pontos[pontos.length - 1].ts;
+        var comeco = fim - (janela.dias - 1) * MS_POR_DIA;
+        var dentro = pontos.filter(function (p) {
+          return p.ts >= comeco;
+        });
+        recortado = dentro.length < pontos.length;
+        pontos = dentro;
+      }
+
       if (pontos.length < 2) {
-        alvo.innerHTML = '<div class="vazio">Um dia só não desenha curva.</div>';
+        var recado = !pontos.length
+          ? "Nenhum dia fechado no recorte."
+          : recortado
+            ? "A janela escolhida tem um dia só."
+            : "Um dia só não desenha curva.";
+        alvo.innerHTML = '<div class="vazio">' + recado + "</div>";
         return;
       }
 
@@ -391,11 +674,12 @@
         .withSuccessHandler(function (apostas) {
           estado.aba = mes;
           estado.apostas = apostas;
-          estado.filtros = { esporte: [], tipster: [], casa: [], resultado: [] };
-          estado.limite = PAGINA;
           estado.carregando = false;
           document.body.classList.remove("carregando");
-          pintar();
+          // Mês novo, recorte novo: data de setembro escolhida à mão não
+          // seleciona nada em outubro, e a janela se mede pela aba. Zerar
+          // tudo é mais honesto que deixar a tela filtrada pelo mês anterior.
+          limparTudo();
         })
         .withFailureHandler(function (erro) {
           estado.carregando = false;
@@ -410,12 +694,15 @@
     function pintar() {
       var bets = filtradas();
       pintarMeses();
+      pintarPeriodo();
       pintarFiltros();
       pintarCartoes(bets);
       pintarCurva(bets);
       pintarFeed(bets);
     }
 
+    ligarControles();
+    estado.janela = janelaPadrao();
     pintar();
   })();
 </script>
