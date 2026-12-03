@@ -103,6 +103,23 @@ describe("lerAbaPublica", () => {
   // E o de antes da faxina, que a leitura tem de continuar entendendo.
   const OUTUBRO_ANTIGO = '"","DATA","ESPORTE"\n"","05/10/2026","Futebol"';
 
+  /*
+   * Um cabeçalho COMPLETO, com as oito obrigatórias e uma de stake.
+   *
+   * Os dois de cima não têm: com DATA e ESPORTE só, o `localizarCabecalho`
+   * não reconhece cabeçalho nenhum e a leitura cai no caminho antigo. É por
+   * isso que eles continuaram passando quando a #207 mudou a regra — e é
+   * justamente por isso que a linha de enfeite precisa de fixture própria.
+   */
+  const COLUNAS =
+    '"DATA","ESPORTE","ADM","PARTIDA","TIP","CASA","ODD","RESULTADO","STAKE_U"';
+  const APOSTA =
+    '"05/10/2026","Futebol","Marcelo","A x B","Over 2.5","Bet365","1,85","GREEN","2"';
+  const COMPLETO = `${COLUNAS}\n${APOSTA}`;
+  // O que o gviz devolve quando a aba tem um título antes da tabela: ele
+  // rotula as colunas com o enfeite, e o cabeçalho de verdade desce.
+  const COM_ENFEITE = `"Resultados do GeogeTips",,,,,,,,\n${COLUNAS}\n${APOSTA}`;
+
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -134,6 +151,61 @@ describe("lerAbaPublica", () => {
 
   // A planilha mudou de forma uma vez e vai mudar de novo; a leitura segue as
   // duas sem ninguém combinar com ela.
+  /*
+   * A assimetria que a #207 fechou.
+   *
+   * O caminho com credencial procurava o cabeçalho nas dez primeiras linhas;
+   * este fixava a linha 0. E é **este** que roda em produção, onde não há
+   * credencial — a tolerância morava no caminho que o site não usa no ar.
+   */
+  it("acha o cabeçalho mesmo com uma linha de enfeite antes dele", async () => {
+    comResposta({ ok: true, corpo: COM_ENFEITE });
+    const r = await lerAbaPublica(PLANILHA, "Outubro26", { mes: 10, ano2: 26 });
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      // O cabeçalho é o de verdade, e não o enfeite que o gviz rotulou.
+      expect(r.cabecalho).toContain("RESULTADO");
+      expect(r.cabecalho[0]).toBe("DATA");
+      // E a aposta não virou cabeçalho nem se perdeu no corte.
+      expect(r.linhas).toHaveLength(1);
+      expect(r.linhas[0][0]).toBe("05/10/2026");
+    }
+  });
+
+  it("com a aba limpa, a leitura não muda em nada", async () => {
+    comResposta({ ok: true, corpo: COMPLETO });
+    const r = await lerAbaPublica(PLANILHA, "Outubro26", { mes: 10, ano2: 26 });
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.cabecalho[0]).toBe("DATA");
+      expect(r.linhas).toHaveLength(1);
+      expect(r.linhas[0][0]).toBe("05/10/2026");
+    }
+  });
+
+  // Pular mais do que o cabeçalho descartaria apostas reais, e já aconteceu
+  // uma vez. O corte é onde o cabeçalho está, nunca um número combinado.
+  it("não corta aposta nenhuma ao pular o enfeite", async () => {
+    const tres = `"Resultados",,,,,,,,\n${COLUNAS}\n${APOSTA}\n${APOSTA}\n${APOSTA}`;
+    comResposta({ ok: true, corpo: tres });
+    const r = await lerAbaPublica(PLANILHA, "Outubro26");
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.linhas).toHaveLength(3);
+  });
+
+  // A conferência de mês lê a DATA pelo cabeçalho (#197). Com o enfeite, ela
+  // precisa ler o cabeçalho certo — senão a aba some da lista em silêncio.
+  it("a conferência de mês usa o cabeçalho achado, e não o enfeite", async () => {
+    comResposta({ ok: true, corpo: COM_ENFEITE });
+    const fora = await lerAbaPublica(PLANILHA, "Novembro26", { mes: 11, ano2: 26 });
+    expect(fora.ok).toBe(false);
+    if (!fora.ok) expect(fora.motivo).toBe("outro-mes");
+
+    comResposta({ ok: true, corpo: COM_ENFEITE });
+    const dentro = await lerAbaPublica(PLANILHA, "Outubro26", { mes: 10, ano2: 26 });
+    expect(dentro.ok).toBe(true);
+  });
+
   it("devolve as linhas também na forma antiga, com a coluna A de enfeite", async () => {
     comResposta({ ok: true, corpo: OUTUBRO_ANTIGO });
     const r = await lerAbaPublica(PLANILHA, "Outubro26", { mes: 10, ano2: 26 });

@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import {
+  COLUNAS_DE_STAKE,
+  COLUNAS_ESPERADAS,
   linhasParaBets,
   linkSeguro,
   localizarCabecalho,
@@ -337,5 +340,75 @@ describe("parseUnidades", () => {
   it("devolve zero para vazio, e não um", () => {
     expect(parseUnidades("")).toBe(0);
     expect(parseUnidades("abc")).toBe(0);
+  });
+});
+
+/**
+ * A frase que ensina a forma da planilha a quem vê o erro (#207).
+ *
+ * Ela chega à tela, pela cadeia `throw` → campo `error` da API → `setErro`. E
+ * ficou meses errada: nomeava TIPSTER e "VALOR ou UNIDADES" depois de a #199
+ * eleger ADM e STAKE_U. Nada a prendia, porque era string datilografada.
+ *
+ * Agora sai de `COLUNAS_ESPERADAS`, derivada de `NOMES` e `OBRIGATORIOS` — e
+ * estas asserções são o que torna a derivação visível.
+ */
+describe("as colunas que a mensagem de erro nomeia", () => {
+  it("são as oito obrigatórias, pelo nome canônico de cada uma", () => {
+    expect(COLUNAS_ESPERADAS).toEqual([
+      "DATA",
+      "ESPORTE",
+      "ADM",
+      "PARTIDA",
+      "TIP",
+      "CASA",
+      "ODD",
+      "RESULTADO",
+    ]);
+  });
+
+  it("nomeiam o canônico, e não o sinônimo histórico", () => {
+    // O defeito que a #207 consertou, em uma linha.
+    expect(COLUNAS_ESPERADAS).toContain("ADM");
+    expect(COLUNAS_ESPERADAS).not.toContain("TIPSTER");
+  });
+
+  it("as duas de stake vêm com a canônica primeiro", () => {
+    expect(COLUNAS_DE_STAKE).toEqual(["STAKE_U", "VALOR"]);
+  });
+
+  it("a frase do site é composta da lista, e não datilografada", () => {
+    // Datilografar a lista de volta é exatamente o que a deixou envelhecer:
+    // ela nomeou TIPSTER por meses sem nada acusar.
+    const codigo = readFileSync("src/lib/sheets.ts", "utf8");
+    const i = codigo.indexOf("function mensagemDeCabecalho");
+    expect(i, "a função sumiu de sheets.ts").toBeGreaterThan(-1);
+    const corpo = codigo.slice(i, i + 800);
+
+    expect(corpo).toContain("COLUNAS_ESPERADAS");
+    expect(corpo).toContain("COLUNAS_DE_STAKE");
+    expect(corpo).not.toContain("DATA, ESPORTE, ");
+  });
+
+  /*
+   * A gêmea datilografada do painel-ponte.
+   *
+   * `apps-script/Painel.gs` repete a frase à mão: ela não passa pelo gerador,
+   * porque `mensagemDeCabecalho` mora em `sheets.ts`, que o bundle não leva.
+   * Enquanto for cópia, o que impede as duas de divergirem é esta leitura.
+   * Desduplicar de verdade é a #208.
+   */
+  it("a gêmea do painel-ponte nomeia as mesmas colunas", () => {
+    const painel = readFileSync("apps-script/Painel.gs", "utf8");
+    const i = painel.indexOf("não tem um cabeçalho reconhecível");
+    expect(i, "a frase sumiu do painel-ponte").toBeGreaterThan(-1);
+    const frase = painel.slice(i, i + 400);
+
+    for (const coluna of [...COLUNAS_ESPERADAS, ...COLUNAS_DE_STAKE]) {
+      expect(frase, `o painel não nomeia ${coluna}`).toContain(coluna);
+    }
+    // E não ficou com os nomes de antes da #199.
+    expect(frase).not.toContain("TIPSTER");
+    expect(frase).not.toContain("UNIDADES");
   });
 });

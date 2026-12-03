@@ -142,6 +142,30 @@ const OBRIGATORIOS = [
   "resultado",
 ] as const;
 
+/**
+ * Os nomes canônicos das colunas obrigatórias, em caixa alta.
+ *
+ * Derivado de `NOMES` e `OBRIGATORIOS`, e **não datilografado**: é daqui que
+ * sai a frase que ensina a forma da planilha a quem vê o erro de leitura, e
+ * essa frase não pode envelhecer sozinha. Já envelheceu uma vez — dizia
+ * TIPSTER e "VALOR ou UNIDADES" meses depois de a #199 eleger ADM e STAKE_U,
+ * e chegava assim à tela.
+ */
+export const COLUNAS_ESPERADAS: readonly string[] = OBRIGATORIOS.map((campo) =>
+  NOMES[campo][0].toUpperCase()
+);
+
+/**
+ * As duas colunas de aposta, das quais basta uma.
+ *
+ * Na ordem em que a frase as oferece: primeiro a canônica de hoje, depois a
+ * que a migração ainda aceita.
+ */
+export const COLUNAS_DE_STAKE: readonly string[] = [
+  NOMES.unidades[0].toUpperCase(),
+  NOMES.valor[0].toUpperCase(),
+];
+
 /** Minúsculas, sem acento e sem espaço de sobra: "LUCRO/PERDA" casa com "lucro/perda". */
 function normalizar(texto: string): string {
   return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
@@ -218,9 +242,15 @@ export function colunaDeData(linha: readonly string[]): number {
 /**
  * Procura o cabeçalho nas primeiras linhas e devolve onde os dados começam.
  *
- * A aba do grupo tem duas linhas de enfeite antes do cabeçalho, e fixar a
- * linha 4 era a outra metade da suposição posicional. Procurar resolve as
- * duas: o cabeçalho pode subir ou descer sem combinar com ninguém.
+ * A aba do grupo **tinha** duas linhas de enfeite antes do cabeçalho, e fixar
+ * a linha 4 era a outra metade da suposição posicional. Hoje a aba está limpa
+ * e o cabeçalho é a primeira linha — mas procurar resolve as duas formas, e é
+ * o que permite ao cabeçalho subir ou descer sem combinar com ninguém.
+ *
+ * Os **dois** leitores passam por aqui: o que tem credencial, em `sheets.ts`,
+ * e o público, em `planilhaPublica.ts`. O público fixava a linha 0 até a #207,
+ * e é ele que roda em produção — onde não há credencial. A tolerância morava
+ * só no caminho que o site não usa no ar.
  */
 export function localizarCabecalho(
   linhas: readonly (readonly string[])[],
