@@ -12,8 +12,8 @@ mensagem de commit, o que conferir antes de abrir o PR e o que o CI cobra —
 está em **[AGENTS.md](AGENTS.md)**, e vale igual para gente e para assistente de
 qualquer modelo.
 
-[Issues abertas](https://github.com/AugustodoBRT/Geogetips-Site/issues) ·
-[Pull requests](https://github.com/AugustodoBRT/Geogetips-Site/pulls)
+[Issues abertas](https://github.com/maneloliver33/Geogetips-Site/issues) ·
+[Pull requests](https://github.com/maneloliver33/Geogetips-Site/pulls)
 
 ---
 
@@ -52,7 +52,7 @@ qualquer modelo.
 
 ### 1. Clonar o Repositório e Instalar Dependências
 ```bash
-git clone https://github.com/AugustodoBRT/Geogetips-Site.git
+git clone https://github.com/maneloliver33/Geogetips-Site.git
 cd Geogetips-Site
 npm install
 ```
