@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { CORES } from "@/lib/cores";
 import { ImageResponse } from "next/og";
 import { MarcaG } from "@/components/MarcaG";
@@ -6,6 +8,7 @@ import { computeStatsFromBets } from "@/lib/stats";
 import { MOCK_BETS } from "@/lib/data";
 import { ABA_TODOS } from "@/lib/constants";
 import { ehZero, formatarInteiro, formatarTaxa, formatarUnidades } from "@/lib/format";
+import { fontesDaImagem } from "@/lib/fontes";
 import { textoDoCompartilhamento } from "@/texto/compartilhamento";
 import { textoDaHome } from "@/texto/home";
 
@@ -36,8 +39,17 @@ const RODAPE = T.rodape;
  * assim o Google responde com TrueType. `text=` recorta a fonte ao que a
  * imagem escreve: alguns KB em vez da família inteira.
  *
- * Se a busca falhar, a imagem sai assim mesmo, na fonte genérica: preview de
- * link sem fonte bonita é melhor que preview nenhum.
+ * Se a busca falhar, a imagem sai assim mesmo, na fonte de recurso do
+ * repositório: preview de link sem fonte bonita é melhor que preview nenhum.
+ *
+ * Isso era promessa e não acontecia (#184). Com as quatro buscas falhando, a
+ * lista de fontes ficava vazia, o Satori lançava `No fonts are loaded` e o
+ * **build morria** na prerenderização desta rota. Quem monta a lista agora é
+ * `fontesDaImagem`, em `src/lib/fontes.ts`, e ela nunca sai vazia.
+ *
+ * O teto é de 15 s, e não de 5: numa tarde de rede ruim o `fonts.gstatic.com`
+ * respondeu em 10 106 ms, dentro do que vale a pena esperar para ter a fonte
+ * de verdade. Passado o teto, a face cai no recurso sem derrubar nada.
  */
 async function carregarFonte(
   familia: string,
@@ -46,15 +58,38 @@ async function carregarFonte(
   try {
     const css = await fetch(
       `https://fonts.googleapis.com/css2?family=${familia}&text=${encodeURIComponent(texto)}`,
-      { signal: AbortSignal.timeout(5000) }
+      { signal: AbortSignal.timeout(15000) }
     ).then((r) => r.text());
     const url = css.match(/src: url\((.+?)\) format\('(?:opentype|truetype)'\)/)?.[1];
     if (!url) return null;
-    const resposta = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    const resposta = await fetch(url, { signal: AbortSignal.timeout(15000) });
     return resposta.ok ? await resposta.arrayBuffer() : null;
   } catch {
     return null;
   }
+}
+
+/**
+ * A fonte de recurso, do próprio repositório. O porquê está em
+ * `src/lib/fontes.ts`, ao lado da licença dela.
+ *
+ * Mora em `public/` e é **lida do disco**, não buscada. A primeira tentativa
+ * foi `fetch(new URL("./fonte.ttf", import.meta.url))`, que é a forma que a
+ * documentação do Next mostra — e ela falha aqui: o Next transforma o arquivo
+ * num endereço do site (`/_next/static/media/...`), e durante a
+ * prerenderização não há base para o `fetch` resolver endereço relativo.
+ * Saía `TypeError: Failed to parse URL`, trocando um build morto por outro.
+ *
+ * `public/` resolve os dois tempos: existe em disco no build e vai inteiro
+ * para o pacote, então vale também numa revalidação sob demanda.
+ *
+ * Não tem teto nem `catch`: falhar aqui é arquivo faltando no pacote, e isso
+ * tem de aparecer.
+ */
+async function fonteDeRecurso(): Promise<ArrayBuffer> {
+  const caminho = path.join(process.cwd(), "public", "fontes", "dm-serif-display.ttf");
+  const bytes = await readFile(caminho);
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
 }
 
 export default async function OpenGraphImage() {
@@ -100,42 +135,26 @@ export default async function OpenGraphImage() {
   // Tudo que a Inter escreve na imagem, para o recorte da fonte levar só isso.
   const textoInter = [...metricas.flatMap((m) => [m.rotulo, m.valor]), RODAPE].join("");
 
-  const [serif, serifItalico, interNegrito, interMedio] = await Promise.all([
-    carregarFonte("DM+Serif+Display", `GeogeTips${TITULO_1}`),
-    carregarFonte("DM+Serif+Display:ital@1", TITULO_2),
-    carregarFonte("Inter:wght@700", textoInter),
-    carregarFonte("Inter:wght@600", textoInter),
+  // A ordem destas quatro é contrato com `FACES_DA_IMAGEM`: o casamento é por
+  // posição. Trocar uma sem trocar a outra daria à face os bytes da vizinha.
+  const [recurso, buscadas] = await Promise.all([
+    fonteDeRecurso(),
+    Promise.all([
+      carregarFonte("DM+Serif+Display", `GeogeTips${TITULO_1}`),
+      carregarFonte("DM+Serif+Display:ital@1", TITULO_2),
+      carregarFonte("Inter:wght@700", textoInter),
+      carregarFonte("Inter:wght@600", textoInter),
+    ]),
   ]);
 
-  const fontes = [
-    serif && {
-      name: "DM Serif Display",
-      data: serif,
-      weight: 400 as const,
-      style: "normal" as const,
-    },
-    serifItalico && {
-      name: "DM Serif Display",
-      data: serifItalico,
-      weight: 400 as const,
-      style: "italic" as const,
-    },
-    interNegrito && {
-      name: "Inter",
-      data: interNegrito,
-      weight: 700 as const,
-      style: "normal" as const,
-    },
-    interMedio && {
-      name: "Inter",
-      data: interMedio,
-      weight: 600 as const,
-      style: "normal" as const,
-    },
-  ].filter((f) => f !== null);
+  const fontes = fontesDaImagem(buscadas, recurso);
 
-  const SERIF = serif ? "DM Serif Display" : "serif";
-  const SANS = interNegrito ? "Inter" : "sans-serif";
+  // Toda face tem bytes agora, inclusive quando a busca falhou, então o nome
+  // da família não degrada mais junto: era `serif ? "DM Serif Display" :
+  // "serif"`, e o ramo genérico nunca chegava a desenhar — o Satori já tinha
+  // lançado.
+  const SERIF = "DM Serif Display";
+  const SANS = "Inter";
 
   return new ImageResponse(
     <div
