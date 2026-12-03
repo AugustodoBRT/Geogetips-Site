@@ -220,9 +220,13 @@ function apostasDaAba(aba) {
   var achado = Contas.localizarCabecalho(linhas);
   if (!achado) {
     throw new Error(
+      // Gêmea datilografada da de `src/lib/sheets.ts`, que desde a #207 é
+      // derivada de `linhas.ts`. Esta não passa pelo gerador, então
+      // `src/lib/sheets.test.ts` lê este arquivo e cobra que as duas nomeiem
+      // as mesmas colunas. Desduplicar de verdade é a #208.
       'A aba "' + aba + '" não tem um cabeçalho reconhecível. São esperadas as ' +
-        "colunas DATA, ESPORTE, TIPSTER, PARTIDA, TIP, CASA, ODD e RESULTADO, " +
-        "mais VALOR ou UNIDADES."
+        "colunas DATA, ESPORTE, ADM, PARTIDA, TIP, CASA, ODD e RESULTADO, " +
+        "mais STAKE_U ou VALOR."
     );
   }
 

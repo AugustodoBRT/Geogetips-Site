@@ -7,7 +7,7 @@
  * primeira aba da planilha. Por isso toda aba lida é validada pelo conteúdo.
  */
 
-import { colunaDeData } from "./linhas";
+import { colunaDeData, localizarCabecalho } from "./linhas";
 
 const BASE = "https://docs.google.com/spreadsheets/d";
 
@@ -192,12 +192,36 @@ export async function lerAbaPublica(
   }
 
   const todas = parseCsv(texto);
-  // O gviz já consome a linha de cabeçalho da planilha e devolve os dados a
-  // partir da segunda linha do CSV. Pular mais que uma descartaria apostas
-  // reais — foi exatamente o que aconteceu antes desta correção.
-  const linhas = todas.slice(1).filter((l) => l.some((c) => c.trim() !== ""));
 
-  const cabecalho = todas[0] ?? [];
+  /*
+   * Onde está o cabeçalho — procurado, e não fixado na linha 0 (#207).
+   *
+   * O gviz consome a primeira linha da aba como rótulo de coluna e devolve o
+   * resto. Com a aba limpa de hoje as duas coisas coincidem: a linha 0 do CSV
+   * **é** o cabeçalho, `localizarCabecalho` o acha ali, e a leitura não muda
+   * em nada.
+   *
+   * Com uma linha de enfeite antes do cabeçalho elas deixam de coincidir: o
+   * gviz rotula as colunas com o enfeite, o cabeçalho de verdade desce para o
+   * meio dos dados, e fixar a linha 0 fazia a aba inteira ser recusada. O
+   * caminho com credencial já procurava; este não — e é este que roda em
+   * produção, onde não há credencial.
+   *
+   * Sem cabeçalho achado, fica exatamente como antes: linha 0, dados a partir
+   * da 1. Quem recusa a aba é o `mapaDeCabecalho` adiante, com a frase que
+   * explica a forma esperada — e não esta função, que de propósito não afirma
+   * nada sobre a aba.
+   *
+   * Pular mais do que o cabeçalho descartaria apostas reais, e já aconteceu:
+   * por isso o corte é onde ele está, e não um número combinado.
+   */
+  const achado = localizarCabecalho(todas);
+  const primeiraDeDados = achado ? achado.primeiraLinha : 1;
+  const cabecalho = todas[primeiraDeDados - 1] ?? [];
+  const linhas = todas
+    .slice(primeiraDeDados)
+    .filter((l) => l.some((c) => c.trim() !== ""));
+
   const colunaData = colunaDeData(cabecalho);
   /*
    * Sem coluna DATA não há conferência de mês possível, e a aba segue.

@@ -10,6 +10,8 @@ import {
 } from "./planilhaPublica";
 import { GRUPO_PADRAO, GRUPOS, type Grupo, type IdGrupo } from "./grupos";
 import {
+  COLUNAS_DE_STAKE,
+  COLUNAS_ESPERADAS,
   linhasParaBets,
   localizarCabecalho,
   mapaDeCabecalho,
@@ -257,10 +259,13 @@ function mensagemDeFalha(motivo?: MotivoDeFalha): string {
  * falha, nunca como dado.
  */
 function mensagemDeCabecalho(tab: string): string {
+  // A lista sai de `linhas.ts`, que é quem decide os nomes. Datilografada
+  // aqui, ela ficou meses nomeando TIPSTER e UNIDADES depois de a #199 eleger
+  // ADM e STAKE_U — e esta frase **chega à tela**, pela cadeia do `throw`.
+  const esperadas = COLUNAS_ESPERADAS.join(", ").replace(/, ([^,]+)$/, " e $1");
   return (
     `A aba "${tab}" não tem um cabeçalho reconhecível. ` +
-    "São esperadas as colunas DATA, ESPORTE, TIPSTER, PARTIDA, TIP, CASA, ODD " +
-    "e RESULTADO, mais VALOR ou UNIDADES."
+    `São esperadas as colunas ${esperadas}, mais ${COLUNAS_DE_STAKE.join(" ou ")}.`
   );
 }
 
