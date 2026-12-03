@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { ROTA } from "./rotas";
 
 /**
  * O recorte por adm no feed.
@@ -8,7 +9,7 @@ import { expect, test } from "@playwright/test";
  * filtrar, é defeito que passa por tsc e por lint sem reclamar.
  */
 test("escolher um adm encolhe o feed", async ({ page }) => {
-  await page.goto("/apostas");
+  await page.goto(ROTA.apostas);
 
   // O rodapé "Exibindo N de M" só aparece acima de cem apostas, e o modo
   // demonstração tem onze — então quem conta aqui são as linhas do feed.

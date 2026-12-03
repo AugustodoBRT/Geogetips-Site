@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { ROTA } from "./rotas";
 
 /**
  * O intervalo de datas do Painel.
@@ -23,7 +24,7 @@ function botoesDeJanela(page: import("@playwright/test").Page) {
 }
 
 test("o intervalo recorta a tela e esconde a janela do gráfico", async ({ page }) => {
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
 
   const kpis = page.getByRole("region", { name: "Indicadores do período" });
   await expect(kpis).toBeVisible({ timeout: 15_000 });
@@ -63,7 +64,7 @@ test("o intervalo recorta a tela e esconde a janela do gráfico", async ({ page 
 });
 
 test("um dia só é o intervalo com as duas pontas iguais", async ({ page }) => {
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
   await expect(page.getByRole("region", { name: "Indicadores do período" })).toBeVisible({
     timeout: 15_000,
   });

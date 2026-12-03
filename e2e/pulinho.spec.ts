@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { semRolagemSuave } from "./ajudantes";
+import { ROTA } from "./rotas";
 
 /**
  * O card clicável sobe no hover.
@@ -34,7 +35,7 @@ async function confereQueSobe(page: Page, card: Locator) {
 }
 
 test("o card de Estatísticas sobe no hover", async ({ page }) => {
-  await page.goto("/estatisticas");
+  await page.goto(ROTA.estatisticas);
   await confereQueSobe(
     page,
     page.getByRole("button", { name: "Ver todas as casas em detalhe" })
@@ -42,7 +43,7 @@ test("o card de Estatísticas sobe no hover", async ({ page }) => {
 });
 
 test("o card do adm sobe no hover, como o de Estatísticas", async ({ page }) => {
-  await page.goto("/adms");
+  await page.goto(ROTA.adms);
   await confereQueSobe(
     page,
     page.getByRole("button", { name: /^Ver o desempenho de / }).first()

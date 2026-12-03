@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { ROTA } from "./rotas";
 
 /**
  * O calendário de lucro por dia do Painel (#67).
@@ -25,7 +26,7 @@ function valor(texto: string): number {
 }
 
 test("os dias somam o total do mês", async ({ page }) => {
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
   const dias = calendario(page).getByRole("link");
   await expect(dias.first()).toBeVisible({ timeout: 15_000 });
 
@@ -52,7 +53,7 @@ test("os dias somam o total do mês", async ({ page }) => {
 });
 
 test("tocar num dia abre o feed com as apostas dele", async ({ page }) => {
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
   const dia = calendario(page).getByRole("link").first();
   await expect(dia).toBeVisible({ timeout: 15_000 });
   const rotulo = (await dia.getAttribute("aria-label")) ?? "";
@@ -71,7 +72,7 @@ test("tocar num dia abre o feed com as apostas dele", async ({ page }) => {
 });
 
 test("com intervalo no Painel, os dias de fora ficam sem cor", async ({ page }) => {
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
   const primeiro = calendario(page).getByRole("link").first();
   await expect(primeiro).toBeVisible({ timeout: 15_000 });
   const data = ((await primeiro.getAttribute("aria-label")) ?? "").slice(0, 10);

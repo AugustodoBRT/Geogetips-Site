@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { problemasDoMedidor, textosSemContraste } from "./ajudantes";
+import { ROTA, dentro } from "./rotas";
 
 /**
  * Tema claro e escuro (#62).
@@ -26,7 +27,7 @@ test("o botão troca o tema, e a escolha vale depois de recarregar e de navegar"
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
   const botao = page.getByRole("button", { name: "Tema escuro" });
   await expect(botao).toHaveAttribute("aria-pressed", "false");
   expect(await tema(page)).toBe("claro");
@@ -40,7 +41,7 @@ test("o botão troca o tema, e a escolha vale depois de recarregar e de navegar"
   expect(await tema(page)).toBe("escuro");
 
   await page.getByRole("link", { name: "Apostas", exact: true }).first().click();
-  await expect(page).toHaveURL(/\/apostas/);
+  await expect(page).toHaveURL(dentro("apostas"));
   expect(await tema(page)).toBe("escuro");
 
   await page.getByRole("button", { name: "Tema escuro" }).click();
@@ -51,7 +52,7 @@ test("sem escolha, segue o aparelho — inclusive quando ele troca com a página
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/");
+  await page.goto(ROTA.home);
   expect(await tema(page)).toBe("escuro");
 
   await page.emulateMedia({ colorScheme: "light" });
@@ -61,7 +62,7 @@ test("sem escolha, segue o aparelho — inclusive quando ele troca com a página
 test("a escolha guardada vale mais que o aparelho", async ({ page }) => {
   await guardarEscolha(page, "claro");
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/");
+  await page.goto(ROTA.home);
   expect(await tema(page)).toBe("claro");
 
   // E o aparelho trocar não passa por cima dela.
@@ -84,7 +85,7 @@ test("abrir já no escuro não pisca branco", async ({ page }) => {
       observador.disconnect();
     }).observe(document, { childList: true, subtree: true });
   });
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
 
   expect(
     await page.evaluate(
@@ -109,7 +110,7 @@ test("com 'reduzir movimento', a home hidrata sem erro e não perde o tema", asy
   page.on("console", (m) => m.type() === "error" && erros.push(m.text()));
   await guardarEscolha(page, "escuro");
 
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto(ROTA.home, { waitUntil: "networkidle" });
   await page.waitForTimeout(500);
   expect(erros).toEqual([]);
   expect(await tema(page)).toBe("escuro");
@@ -118,11 +119,11 @@ test("com 'reduzir movimento', a home hidrata sem erro e não perde o tema", asy
 
 const TELAS = [
   "/",
-  "/painel",
-  "/apostas",
-  "/historico",
-  "/adms",
-  "/estatisticas",
+  ROTA.painel,
+  ROTA.apostas,
+  ROTA.historico,
+  ROTA.adms,
+  ROTA.estatisticas,
   "/nao-existe",
 ];
 
@@ -151,7 +152,7 @@ for (const nome of ["escuro", "claro"] as const) {
       falhas.push(...daTela.falhas.map((f) => `${tela} ${f}`));
 
       // O que só aparece com clique: diálogo e lista suspensa.
-      if (tela === "/apostas") {
+      if (tela === ROTA.apostas) {
         await page
           .getByRole("button", { name: /^Ver detalhes: / })
           .first()
@@ -162,7 +163,7 @@ for (const nome of ["escuro", "claro"] as const) {
         falhas.push(...doDetalhe.falhas.map((f) => `${tela} [detalhe] ${f}`));
         await page.keyboard.press("Escape");
       }
-      if (tela === "/estatisticas") {
+      if (tela === ROTA.estatisticas) {
         await page.getByRole("button", { name: "Ver todas as casas em detalhe" }).click();
         await expect(page.getByRole("dialog")).toBeVisible({ timeout: 15_000 });
         const dasCasas = await textosSemContraste(page);

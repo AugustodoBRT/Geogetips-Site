@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { ROTA } from "./rotas";
 
 /**
  * A marca, o G orbital (#64).
@@ -20,7 +21,7 @@ async function coresDaMarca(page: Page) {
 
 test("a marca da barra acompanha o tema", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/");
+  await page.goto(ROTA.home);
 
   // O desenho é enfeite: quem lê a tela ouve o nome, não "imagem".
   await expect(

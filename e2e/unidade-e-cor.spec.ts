@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { verEmDinheiro } from "./ajudantes";
+import { ROTA } from "./rotas";
 
 /**
  * A cor não mente sobre o número escrito ao lado dela (#103).
@@ -40,7 +41,7 @@ const LUCRO_QUE_ZERA = 2.5;
  * quem usa, e é ele que tem de resultar no estado testado.
  */
 async function guardarUnidadeMinima(page: Page) {
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
   await verEmDinheiro(page);
   const campo = page.getByLabel("Valor de 1 unidade em reais");
   await expect(campo).toBeVisible({ timeout: 15_000 });
@@ -197,9 +198,9 @@ async function zerosComSinal(page: Page) {
  * dia existir — o teste passava contra código quebrado, por corrida.
  */
 const TELAS = [
-  { rota: "/painel", ancora: "Top Esportes" },
-  { rota: "/estatisticas", ancora: "Top Esportes" },
-  { rota: "/apostas", ancora: "24/08/2026" },
+  { rota: ROTA.painel, ancora: "Top Esportes" },
+  { rota: ROTA.estatisticas, ancora: "Top Esportes" },
+  { rota: ROTA.apostas, ancora: "24/08/2026" },
 ] as const;
 
 for (const { rota, ancora } of TELAS) {
@@ -225,7 +226,7 @@ test('no Histórico, o mês que encolheu até "R$ 0,00" não sai colorido', asyn
 }) => {
   await guardarUnidadeMinima(page);
   await comMesQueZera(page);
-  await page.goto("/historico");
+  await page.goto(ROTA.historico);
   // A tabela por mês é a última coisa a aparecer: esperar por ela garante que o
   // cartão consolidado e as barras já estão na página.
   await expect(page.getByRole("table")).toBeVisible({ timeout: 15_000 });
@@ -241,7 +242,7 @@ test("o calendário não pinta a célula de um dia que escreve R$ 0,00", async (
   page,
 }) => {
   await guardarUnidadeMinima(page);
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
 
   // 24/08 fechou em +R$ 4,50 no mock: positivo de verdade, mas no piso da
   // unidade o valor convertido imprime zero. Era o caso que pintava a célula

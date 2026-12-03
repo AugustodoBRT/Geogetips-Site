@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { ROTA, fim } from "./rotas";
 
 /**
  * O teste do véu fantasma.
@@ -31,7 +32,7 @@ async function confereQueOVeuCobreATela(page: Page) {
 }
 
 test("o detalhe da aposta abre, fecha e devolve o clique à página", async ({ page }) => {
-  await page.goto("/apostas");
+  await page.goto(ROTA.apostas);
 
   const primeira = page.locator("main button").filter({ hasText: /x / }).first();
   await primeira.waitFor({ state: "visible", timeout: 15_000 });
@@ -54,12 +55,12 @@ test("o detalhe da aposta abre, fecha e devolve o clique à página", async ({ p
 
   // E o teste que de fato importa: o clique seguinte chega ao link.
   await page.getByRole("link", { name: "Painel", exact: true }).first().click();
-  await expect(page).toHaveURL(/\/painel$/);
+  await expect(page).toHaveURL(fim("painel"));
 });
 
 test("o menu do celular abre, fecha e devolve o clique à página", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/apostas");
+  await page.goto(ROTA.apostas);
 
   await page.getByRole("button", { name: "Abrir menu" }).click();
   const menu = page.locator("#menu-mobile");
@@ -77,11 +78,11 @@ test("o menu do celular abre, fecha e devolve o clique à página", async ({ pag
   await page.getByRole("button", { name: "Abrir menu" }).click();
   await expect(menu).toBeVisible();
   await page.getByRole("link", { name: "Adms", exact: true }).first().click();
-  await expect(page).toHaveURL(/\/adms$/);
+  await expect(page).toHaveURL(fim("adms"));
 });
 
 test("os cards de Estatísticas abrem o detalhe completo", async ({ page }) => {
-  await page.goto("/estatisticas");
+  await page.goto(ROTA.estatisticas);
 
   const card = page.getByRole("button", { name: "Ver todas as casas em detalhe" });
   await expect(card).toBeVisible({ timeout: 15_000 });
@@ -111,11 +112,11 @@ test("os cards de Estatísticas abrem o detalhe completo", async ({ page }) => {
 
   // E o clique seguinte chega ao seu alvo.
   await page.getByRole("link", { name: "Painel", exact: true }).first().click();
-  await expect(page).toHaveURL(/\/painel$/);
+  await expect(page).toHaveURL(fim("painel"));
 });
 
 test("o card do adm abre o detalhe por casa e por esporte", async ({ page }) => {
-  await page.goto("/adms");
+  await page.goto(ROTA.adms);
 
   const card = page.getByRole("button", { name: /^Ver o desempenho de / }).first();
   await expect(card).toBeVisible({ timeout: 15_000 });
@@ -136,5 +137,5 @@ test("o card do adm abre o detalhe por casa e por esporte", async ({ page }) => 
   await expect(card).toBeFocused();
 
   await page.getByRole("link", { name: "Painel", exact: true }).first().click();
-  await expect(page).toHaveURL(/\/painel$/);
+  await expect(page).toHaveURL(fim("painel"));
 });

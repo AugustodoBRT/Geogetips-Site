@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { ROTA } from "./rotas";
 
 /**
  * O que a tela diz para quem não a enxerga, e o tamanho do que se toca.
@@ -21,7 +22,7 @@ const MARCAS_DE_LINGUA: Record<string, RegExp> = {
 };
 
 test("o idioma declarado é o idioma do texto", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(ROTA.home);
   const lang = await page.locator("html").getAttribute("lang");
   const texto = (await page.locator("main").innerText()).toLowerCase();
 
@@ -52,7 +53,7 @@ test("o idioma declarado é o idioma do texto", async ({ page }) => {
 test("os números animados se leem como número, e não dígito a dígito", async ({
   page,
 }) => {
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
   const kpis = page.getByRole("region", { name: "Indicadores do período" });
   await expect(kpis).toBeVisible({ timeout: 15_000 });
   // Unidade é a linguagem padrão da tela desde a #186; o que esta prova
@@ -74,7 +75,7 @@ test("os números animados se leem como número, e não dígito a dígito", asyn
 test("o título da home se lê inteiro, sem depender de aria-label em span", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto(ROTA.home);
   const titulo = page.getByRole("heading", { level: 1 });
   await expect(titulo).toHaveAccessibleName(
     /^Suas apostas merecem matemática de verdade\.?$/
@@ -171,7 +172,7 @@ async function alvosPequenos(page: Page) {
   return { ...dentro, porFora };
 }
 
-for (const rota of ["/painel", "/apostas", "/historico", "/estatisticas", "/adms"]) {
+for (const rota of [ROTA.painel, ROTA.apostas, ROTA.historico, ROTA.estatisticas, ROTA.adms]) {
   test(`nenhum alvo de toque abaixo de 24 px em ${rota}`, async ({ page }) => {
     await page.goto(rota);
     await expect(page.locator(".animate-shimmer")).toHaveCount(0, { timeout: 15_000 });
@@ -311,11 +312,11 @@ async function pluraisColados(page: Page) {
  * - `/painel?grupo=sigma&de=2026-08-27&ate=2026-08-27` — um dia com uma aposta.
  */
 const ESTADOS_COM_UM = [
-  "/apostas?odd=alta",
-  "/estatisticas",
-  "/adms",
-  "/historico?grupo=sigma",
-  "/painel?grupo=sigma&de=2026-08-27&ate=2026-08-27",
+  `${ROTA.apostas}?odd=alta`,
+  ROTA.estatisticas,
+  ROTA.adms,
+  `${ROTA.historico}?grupo=sigma`,
+  `${ROTA.painel}?grupo=sigma&de=2026-08-27&ate=2026-08-27`,
 ];
 
 for (const rota of ESTADOS_COM_UM) {

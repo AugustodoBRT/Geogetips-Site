@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { ROTA } from "./rotas";
 
 /**
  * Números que precisam bater com a planilha também na escrita (#87).
@@ -20,7 +21,7 @@ function valorDoCartao(page: Page, regiao: string, rotulo: string) {
 }
 
 test("o dia só com pendentes sai sem sinal e sem cor de lucro", async ({ page }) => {
-  await page.goto("/apostas?resultado=pendente");
+  await page.goto(`${ROTA.apostas}?resultado=pendente`);
   const cabecalhos = page.locator("main h2 button[aria-expanded]");
   await expect(cabecalhos.first()).toBeVisible({ timeout: 15_000 });
 
@@ -47,7 +48,7 @@ test("o dia só com pendentes sai sem sinal e sem cor de lucro", async ({ page }
 
 test("sem red no recorte, a maior red diz Nenhuma", async ({ page }) => {
   // 27/08 só tem greens no modo demonstração.
-  await page.goto("/painel?de=2026-08-27&ate=2026-08-27");
+  await page.goto(`${ROTA.painel}?de=2026-08-27&ate=2026-08-27`);
   const bloco = page.getByRole("region", { name: "Atenção" });
   const red = bloco
     .locator("div")
@@ -62,7 +63,7 @@ test("ROI com duas casas e taxa com uma, também nos cartões animados", async (
 }) => {
   // 24/08: uma green, uma red e uma anulada. Taxa de 50% e ROI de 1,8%, que
   // saíam "50%" e "+1,8%" ao lado das tabelas com "50,0%" e "+1,80%".
-  await page.goto("/painel?de=2026-08-24&ate=2026-08-24");
+  await page.goto(`${ROTA.painel}?de=2026-08-24&ate=2026-08-24`);
   await expect(valorDoCartao(page, "Indicadores do período", "ROI")).toHaveText(
     "+1,80%",
     {
@@ -94,7 +95,7 @@ test("aposta de longo prazo não estica as janelas do gráfico", async ({ page }
       await rota.fulfill({ response: resposta, json });
     }
   );
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
   const evolucao = page.getByRole("region", { name: /Evolução da Banca/ });
   await expect(evolucao.getByRole("img")).toBeVisible({ timeout: 15_000 });
   // As apostas vividas cobrem 23/08 a 27/08: nenhuma janela menor que isso.

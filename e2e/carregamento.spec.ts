@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { ROTA } from "./rotas";
 
 /**
  * Os dois tipos de espera.
@@ -25,7 +26,7 @@ async function atrasarApi(page: import("@playwright/test").Page, ms: number) {
 
 test("a primeira carga mostra esqueleto e depois o conteúdo", async ({ page }) => {
   await atrasarApi(page, 2000);
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
 
   // O esqueleto está no HTML pré-renderizado: aparece antes de qualquer
   // JavaScript rodar. É por isso que não há `loading.tsx` de rota.
@@ -37,7 +38,7 @@ test("a primeira carga mostra esqueleto e depois o conteúdo", async ({ page }) 
 });
 
 test("atualizar não apaga a tela, só mostra progresso", async ({ page }) => {
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
 
   const kpis = page.getByRole("region", { name: "Indicadores do período" });
   await expect(kpis).toBeVisible({ timeout: 15_000 });
@@ -56,7 +57,7 @@ test("atualizar não apaga a tela, só mostra progresso", async ({ page }) => {
 });
 
 test("trocar de aba troca o conteúdo pelo esqueleto", async ({ page }) => {
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
 
   const kpis = page.getByRole("region", { name: "Indicadores do período" });
   await expect(kpis).toBeVisible({ timeout: 15_000 });

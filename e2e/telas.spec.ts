@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { ROTA, fim } from "./rotas";
 
 /**
  * As seis telas abrem e mostram conteúdo.
@@ -11,11 +12,11 @@ import { expect, test } from "@playwright/test";
 
 const TELAS = [
   { caminho: "/", nome: "Home", marca: "Suas apostas merecem" },
-  { caminho: "/painel", nome: "Painel", marca: "Painel de Performance" },
-  { caminho: "/apostas", nome: "Apostas", marca: "Feed de Apostas" },
-  { caminho: "/historico", nome: "Histórico", marca: "Histórico Mês a Mês" },
-  { caminho: "/adms", nome: "Adms", marca: "Performance dos Adms" },
-  { caminho: "/estatisticas", nome: "Estatísticas", marca: "Estatísticas" },
+  { caminho: ROTA.painel, nome: "Painel", marca: "Painel de Performance" },
+  { caminho: ROTA.apostas, nome: "Apostas", marca: "Feed de Apostas" },
+  { caminho: ROTA.historico, nome: "Histórico", marca: "Histórico Mês a Mês" },
+  { caminho: ROTA.adms, nome: "Adms", marca: "Performance dos Adms" },
+  { caminho: ROTA.estatisticas, nome: "Estatísticas", marca: "Estatísticas" },
 ];
 
 for (const tela of TELAS) {
@@ -47,8 +48,8 @@ for (const tela of TELAS) {
 }
 
 test("a navegação leva de uma tela à outra", async ({ page }) => {
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
   await page.getByRole("link", { name: "Apostas", exact: true }).first().click();
-  await expect(page).toHaveURL(/\/apostas$/);
+  await expect(page).toHaveURL(fim("apostas"));
   await expect(page.getByRole("heading", { name: "Feed de Apostas" })).toBeVisible();
 });

@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { semRolagemSuave } from "./ajudantes";
+import { ROTA } from "./rotas";
 
 /**
  * Os dias do feed de Apostas, que recolhem e expandem.
@@ -24,7 +25,7 @@ async function contagemDoCabecalho(cabecalho: Locator) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/apostas");
+  await page.goto(ROTA.apostas);
   await expect(cartoes(page).first()).toBeVisible({ timeout: 15_000 });
 });
 

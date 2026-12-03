@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { ROTA } from "./rotas";
 
 /**
  * Desde quando o histórico existe, na faixa de números da home (#70).
@@ -14,7 +15,7 @@ test("a home diz desde quando o histórico existe e quantos dias teve aposta", a
   const html = await (await request.get("/")).text();
   expect(html).toMatch(/apostas registradas desde [a-zç]+ de \d{4}/);
 
-  await page.goto("/");
+  await page.goto(ROTA.home);
   // O número e o texto moram no mesmo elemento, em nós separados.
   await expect(
     page.getByText(/apostas registradas desde [a-zç]+ de \d{4}/)
