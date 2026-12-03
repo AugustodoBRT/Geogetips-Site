@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ABA_TODOS,
+  enderecoDoSite,
   abaCurta,
   abaDoMesAtual,
   abaValida,
@@ -121,5 +122,67 @@ describe("reaisParaUnidades", () => {
     expect(reaisParaUnidades(250)).toBe(2.5);
     expect(reaisParaUnidades(-100)).toBe(-1);
     expect(reaisParaUnidades(0)).toBe(0);
+  });
+});
+
+/**
+ * O endereço público do site, conferido na borda (#210).
+ *
+ * Os dois erros abaixo cabem numa caixa de texto do painel da Vercel, e os
+ * dois já estavam possíveis: a barra final saía calada como barra dupla no
+ * sitemap, e o valor sem esquema matava o build de produção inteiro com uma
+ * mensagem que não dizia qual variável estava errada.
+ */
+describe("o endereço do site", () => {
+  const PADRAO = "https://geogetips.vercel.app";
+
+  it("sem variável definida, cai no padrão", () => {
+    expect(enderecoDoSite(undefined)).toBe(PADRAO);
+    expect(enderecoDoSite("")).toBe(PADRAO);
+    expect(enderecoDoSite("   ")).toBe(PADRAO);
+  });
+
+  it("tira a barra final, que viraria barra dupla no sitemap", () => {
+    expect(enderecoDoSite("https://geogetips.com/")).toBe("https://geogetips.com");
+    expect(enderecoDoSite("https://geogetips.com///")).toBe("https://geogetips.com");
+  });
+
+  it("não mexe em quem já está certo", () => {
+    expect(enderecoDoSite("https://geogetips.com")).toBe("https://geogetips.com");
+  });
+
+  it("recusa valor sem esquema, e a mensagem nomeia a variável", () => {
+    // Antes isto era `Invalid URL` vindo do layout raiz, no meio da
+    // prerenderização, sem dizer o que estava errado.
+    expect(() => enderecoDoSite("geogetips.com")).toThrow(/NEXT_PUBLIC_SITE_URL/);
+    // E mostra o valor que veio, para quem lê o log não ter de adivinhar.
+    expect(() => enderecoDoSite("geogetips.com")).toThrow(/geogetips\.com/);
+    /*
+     * A mensagem **específica**, e não só o nome da variável.
+     *
+     * A bateria pegou isto: sem a conferência de esquema, `geogetips.com` cai
+     * no `new URL`, que lança, e a mensagem genérica também nomeia a variável
+     * — então uma asserção só por `NEXT_PUBLIC_SITE_URL` ficava verde com a
+     * conferência removida.
+     */
+    expect(() => enderecoDoSite("geogetips.com")).toThrow(/começar com https/);
+  });
+
+  it("recusa esquema que não é http, mesmo quando o endereço parseia", () => {
+    // `new URL("ftp://geogetips.com")` não lança. Quem recusa aqui é a
+    // conferência de esquema, e este é o caso em que ela não tem substituto.
+    expect(() => enderecoDoSite("ftp://geogetips.com")).toThrow(/começar com https/);
+  });
+
+  it("recusa endereço que não parseia", () => {
+    expect(() => enderecoDoSite("https://")).toThrow(/NEXT_PUBLIC_SITE_URL/);
+  });
+
+  it("aceita http, que é o que um servidor local serve", () => {
+    expect(enderecoDoSite("http://localhost:3000/")).toBe("http://localhost:3000");
+  });
+
+  it("espaço em volta não derruba nada", () => {
+    expect(enderecoDoSite("  https://geogetips.com/  ")).toBe("https://geogetips.com");
   });
 });
