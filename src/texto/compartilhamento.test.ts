@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { FACES_DA_IMAGEM } from "@/lib/fontes";
 import { textoDoCompartilhamento } from "./compartilhamento";
 
 /**
@@ -102,5 +103,69 @@ describe("o recorte da fonte da imagem", () => {
     expect(comTitulo).toHaveLength(2);
     expect(comTitulo.filter((c) => c.includes("TITULO_1"))).toHaveLength(1);
     expect(comTitulo.filter((c) => c.includes("TITULO_2"))).toHaveLength(1);
+  });
+});
+
+/**
+ * O guarda da fonte de recurso (#184).
+ *
+ * A lista de fontes do Satori não pode sair vazia: era assim que uma rede
+ * lenta derrubava o build inteiro, e não só a imagem. `src/lib/fontes.test.ts`
+ * prende a regra; o que falta prender é a **fiação**, que é o que este arquivo
+ * sabe ler.
+ *
+ * Duas coisas podem desfazer o conserto sem que nenhum teste de valor perceba:
+ * alguém volta a montar a lista à mão no gerador, ou alguém troca a ordem das
+ * quatro buscas sem trocar `FACES_DA_IMAGEM` — e aí cada face recebe os bytes
+ * da vizinha, o que sai como desenho errado, não como erro.
+ */
+describe("a fonte de recurso da imagem", () => {
+  const codigo = readFileSync("src/app/opengraph-image.tsx", "utf8");
+  // Sem comentário, para a varredura não tropeçar na própria documentação: o
+  // docblock do gerador **cita** `import.meta.url` para contar por que aquela
+  // forma foi abandonada. Mesmo motivo de `codigoSemComentario`, em
+  // `lib/padroes.test.ts` e `texto/forma.test.ts`.
+  const semComentario = codigo
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/^[ \t]*\/\/.*$/gm, "");
+
+  it("a lista de fontes é montada pela regra, e não à mão no gerador", () => {
+    expect(codigo).toContain("fontesDaImagem(buscadas, recurso)");
+    // A montagem antiga filtrava nulos e podia chegar vazia ao Satori.
+    expect(codigo).not.toContain(".filter((f) => f !== null)");
+  });
+
+  it("a fonte de recurso vem do disco, e não da rede", () => {
+    // Lida de `public/`, com `readFile`. A forma que a documentação do Next
+    // mostra — `fetch(new URL(..., import.meta.url))` — foi tentada e falha
+    // na prerenderização: o Next vira o arquivo num endereço do site e o
+    // `fetch` não tem base para resolvê-lo.
+    expect(codigo).toContain('path.join(process.cwd(), "public", "fontes"');
+    expect(codigo).toContain("await readFile(caminho)");
+    expect(semComentario).not.toContain("import.meta.url");
+  });
+
+  it("a ordem das quatro buscas é a mesma de FACES_DA_IMAGEM", () => {
+    // O casamento é por posição. Esta é a metade que lê o gerador; a outra
+    // está em `lib/fontes.test.ts`, que lê a tabela.
+    const ordem = [...codigo.matchAll(/carregarFonte\(\s*"([^"]+)"/g)].map((m) => m[1]);
+    expect(ordem).toEqual([
+      "DM+Serif+Display",
+      "DM+Serif+Display:ital@1",
+      "Inter:wght@700",
+      "Inter:wght@600",
+    ]);
+    expect(ordem.map((f) => f.split(":")[0].replace(/\+/g, " "))).toEqual(
+      FACES_DA_IMAGEM.map((f) => f.name)
+    );
+  });
+
+  it("o teto da busca cabe no que a rede já levou", () => {
+    // Medido: 10 106 ms numa tarde ruim. Cinco segundos não cobriam.
+    const tetos = [...codigo.matchAll(/AbortSignal\.timeout\((\d+)\)/g)].map((m) =>
+      Number(m[1])
+    );
+    expect(tetos.length).toBeGreaterThan(0);
+    for (const t of tetos) expect(t).toBeGreaterThanOrEqual(10106);
   });
 });
