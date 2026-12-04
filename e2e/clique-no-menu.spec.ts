@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { ROTA, dentro, fim } from "./rotas";
 
 /**
  * Resposta ao clique no menu com a rede lenta.
@@ -14,7 +15,7 @@ async function segurarOPainel(page: Page): Promise<() => void> {
   const solto = new Promise<void>((resolver) => {
     soltar = resolver;
   });
-  await page.route(/\/painel\?_rsc=/, async (rota) => {
+  await page.route(dentro("painel", "\\?_rsc="), async (rota) => {
     await solto;
     await rota.continue();
   });
@@ -24,7 +25,7 @@ async function segurarOPainel(page: Page): Promise<() => void> {
 test("o link do menu acende no clique e apaga quando a tela chega", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const soltar = await segurarOPainel(page);
-  await page.goto("/");
+  await page.goto(ROTA.home);
 
   const link = page
     .getByRole("navigation", { name: "Navegação principal" })
@@ -35,17 +36,17 @@ test("o link do menu acende no clique e apaga quando a tela chega", async ({ pag
   await link.click();
   await expect(ponto).toHaveCSS("opacity", "1");
   // Ainda na tela antiga: o ponto é o único sinal de que o clique pegou.
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(fim("home"));
 
   soltar();
-  await expect(page).toHaveURL(/\/painel$/);
+  await expect(page).toHaveURL(fim("painel"));
   await expect(ponto).toHaveCSS("opacity", "0");
 });
 
 test("no celular, a linha do menu mostra o mesmo ponto", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const soltar = await segurarOPainel(page);
-  await page.goto("/");
+  await page.goto(ROTA.home);
 
   await page.getByRole("button", { name: "Abrir menu" }).click();
   const link = page
@@ -55,5 +56,5 @@ test("no celular, a linha do menu mostra o mesmo ponto", async ({ page }) => {
   await expect(link.locator('[data-indicador="navegacao"]')).toHaveCSS("opacity", "1");
 
   soltar();
-  await expect(page).toHaveURL(/\/painel$/);
+  await expect(page).toHaveURL(fim("painel"));
 });

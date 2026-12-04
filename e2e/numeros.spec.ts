@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { verEmDinheiro } from "./ajudantes";
+import { ROTA } from "./rotas";
 
 /**
  * Os dois defeitos que mexiam com número na tela, achados na varredura.
@@ -11,7 +12,7 @@ import { verEmDinheiro } from "./ajudantes";
  */
 
 test("unidade digitada com ponto de milhar vale mil, não um", async ({ page }) => {
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
   await verEmDinheiro(page);
   const campo = page.getByLabel("Valor de 1 unidade em reais");
   await expect(campo).toBeVisible({ timeout: 15_000 });
@@ -28,7 +29,7 @@ test("unidade digitada com ponto de milhar vale mil, não um", async ({ page }) 
 });
 
 test("unidade fora dos limites é recusada, e a tela diz", async ({ page }) => {
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
   await verEmDinheiro(page);
   const campo = page.getByLabel("Valor de 1 unidade em reais");
   await expect(campo).toBeVisible({ timeout: 15_000 });
@@ -44,7 +45,7 @@ test("unidade fora dos limites é recusada, e a tela diz", async ({ page }) => {
 });
 
 test("a busca acha o time escrito com e sem acento", async ({ page }) => {
-  await page.goto("/apostas");
+  await page.goto(ROTA.apostas);
   const busca = page.getByLabel("Buscar apostas");
   await expect(busca).toBeVisible({ timeout: 15_000 });
 

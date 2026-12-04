@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { ROTA, dentro } from "./rotas";
 
 /**
  * O que a revisão da main já mesclada encontrou (#93): zero pintado de verde,
@@ -16,7 +17,7 @@ function cartao(page: Page, regiao: string, rotulo: string) {
 
 test("no Painel, o período sem aposta não sai em verde", async ({ page }) => {
   // Um dia sem aposta nenhuma: lucro e ROI fecham em zero.
-  await page.goto("/painel?de=2026-09-02&ate=2026-09-02");
+  await page.goto(`${ROTA.painel}?de=2026-09-02&ate=2026-09-02`);
   const lucro = cartao(page, "Indicadores do período", "Lucro no Período");
   await expect(lucro).toBeVisible({ timeout: 15_000 });
   await expect(lucro.locator(".sr-only").first()).toHaveText(/^0,00u$/);
@@ -53,7 +54,7 @@ test("no Histórico, o mês que fechou em zero não sai em verde nem com sinal",
       await rota.fulfill({ response: resposta, json });
     }
   );
-  await page.goto("/historico");
+  await page.goto(ROTA.historico);
   const linha = page.getByRole("table").locator("tbody tr").first();
   await expect(linha).toBeVisible({ timeout: 15_000 });
 
@@ -70,7 +71,7 @@ test("no Histórico, o mês que fechou em zero não sai em verde nem com sinal",
 test("o link da própria página não devolve quem está no Sigma para o gratuito", async ({
   page,
 }) => {
-  await page.goto("/historico?grupo=sigma");
+  await page.goto(`${ROTA.historico}?grupo=sigma`);
   const sigma = page.getByRole("group", { name: "Grupo" }).getByRole("button", {
     name: "Sigma",
   });
@@ -82,13 +83,13 @@ test("o link da própria página não devolve quem está no Sigma para o gratuit
     .click();
 
   // O grupo não é recorte: ele fica, e a tela continua no Sigma.
-  await expect(page).toHaveURL(/\/historico\?grupo=sigma$/);
+  await expect(page).toHaveURL(dentro("historico", "\\?grupo=sigma$"));
   await expect(sigma).toHaveAttribute("aria-pressed", "true", { timeout: 15_000 });
 });
 
 test("o logo fecha o menu do celular na própria home", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/");
+  await page.goto(ROTA.home);
   await page.getByRole("button", { name: "Abrir menu" }).click();
   await expect(page.locator("#menu-mobile")).toBeVisible();
 
@@ -121,7 +122,7 @@ test("o logo fecha o menu do celular na própria home", async ({ page }) => {
  * confere que colar o plural em `painel.ts` deixa isto vermelho.
  */
 test("uma aposta só não vira '1 apostas' nas listas", async ({ page }) => {
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
   const casas = page.getByRole("region", { name: "Top Casas" });
   await expect(casas).toContainText("1 aposta ·", { timeout: 15_000 });
   for (const regiao of ["Top Casas", "Top Esportes", "Ranking de Adms"]) {

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { ROTA } from "./rotas";
 
 /**
  * O celular e o link compartilhado, os dois lugares onde o site é visto de
@@ -10,7 +11,7 @@ const CELULAR = { width: 375, height: 812 };
 
 test("no celular os indicadores do Painel ficam dois por linha", async ({ page }) => {
   await page.setViewportSize(CELULAR);
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
 
   const kpis = page.getByRole("region", { name: "Indicadores do período" });
   await expect(kpis).toBeVisible({ timeout: 15_000 });
@@ -42,7 +43,7 @@ test("no celular as funcionalidades da home são uma lista, sem carrossel preso"
   page,
 }) => {
   await page.setViewportSize(CELULAR);
-  await page.goto("/");
+  await page.goto(ROTA.home);
 
   const titulo = page.getByRole("heading", { name: /Tudo que você precisa/ });
   await titulo.scrollIntoViewIfNeeded();
@@ -74,7 +75,7 @@ test("a home já chega no celular com a lista, antes de qualquer script rodar", 
     viewport: CELULAR,
   });
   const page = await contexto.newPage();
-  await page.goto("/");
+  await page.goto(ROTA.home);
 
   await expect(page.getByRole("heading", { name: "Registro automático" })).toBeVisible();
   await expect(page.locator("main .sticky:visible")).toHaveCount(0);
@@ -83,7 +84,7 @@ test("a home já chega no celular com a lista, antes de qualquer script rodar", 
 
 test("na tela larga o carrossel de profundidade continua", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/");
+  await page.goto(ROTA.home);
   await expect(page.locator("main .sticky:visible")).toHaveCount(1);
 });
 

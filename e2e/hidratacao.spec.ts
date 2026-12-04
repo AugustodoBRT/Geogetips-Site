@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { ROTA } from "./rotas";
 
 /**
  * A hidratação não pode quebrar por causa da ordem em que os chunks carregam
@@ -83,13 +84,13 @@ function* elementos(v: unknown): Generator<Elemento> {
 // em qualquer página, e conferir custa um pedido.
 const TELAS = [
   "/",
-  "/painel",
-  "/apostas",
-  "/historico",
-  "/adms",
-  "/estatisticas",
-  "/perguntas",
-  "/calculadora",
+  ROTA.painel,
+  ROTA.apostas,
+  ROTA.historico,
+  ROTA.adms,
+  ROTA.estatisticas,
+  ROTA.perguntas,
+  ROTA.calculadora,
 ];
 
 for (const caminho of TELAS) {
@@ -166,7 +167,7 @@ test("com o chunk do error.tsx atrasado, a Home hidrata sem erro", async ({ page
   page.on("console", (m) => m.type() === "error" && erros.push(m.text()));
   page.on("pageerror", (e) => erros.push(e.message));
 
-  await page.goto("/");
+  await page.goto(ROTA.home);
   // Sem isto, um nome de chunk diferente numa atualização do Next deixaria o
   // teste verde sem ter atrasado nada.
   expect(

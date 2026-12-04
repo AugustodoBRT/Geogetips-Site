@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { conferirQueMediu, textosSemContraste } from "./ajudantes";
+import { ROTA, dentro } from "./rotas";
 
 /**
  * Os dois grupos: o gratuito e o GeogeTips - Sigma (#72).
@@ -62,7 +63,7 @@ test("grupo que não existe responde 404, e nunca os dados de outro", async ({
 test("escolher o Sigma no Painel põe o grupo no endereço e avisa do atraso", async ({
   page,
 }) => {
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
   await expect(seletor(page).getByRole("button", { name: "Grátis" })).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -82,7 +83,7 @@ test("escolher o Sigma no Painel põe o grupo no endereço e avisa do atraso", a
     .getByRole("region", { name: "Últimas Apostas Registradas" })
     .getByRole("link", { name: /Ver todas/ })
     .click();
-  await expect(page).toHaveURL(/\/apostas\?.*grupo=sigma/);
+  await expect(page).toHaveURL(dentro("apostas", "\\?.*grupo=sigma"));
   await expect(seletor(page).getByRole("button", { name: "Sigma" })).toHaveAttribute(
     "aria-pressed",
     "true"
@@ -94,7 +95,7 @@ test("escolher o Sigma no Painel põe o grupo no endereço e avisa do atraso", a
 test("no Sigma, os dias do calendário e do risco e o CSV levam o grupo", async ({
   page,
 }) => {
-  await page.goto("/painel?grupo=sigma");
+  await page.goto(`${ROTA.painel}?grupo=sigma`);
   const dia = page
     .getByRole("region", { name: "Lucro por dia" })
     .getByRole("link")
@@ -108,7 +109,7 @@ test("no Sigma, os dias do calendário e do risco e o CSV levam o grupo", async 
   await expect(pior).toHaveAttribute("href", /[?&]grupo=sigma/);
 
   await pior.click();
-  await expect(page).toHaveURL(/\/apostas\?.*grupo=sigma/);
+  await expect(page).toHaveURL(dentro("apostas", "\\?.*grupo=sigma"));
   const botao = page.getByRole("button", { name: "Baixar CSV" });
   await expect(botao).toBeEnabled();
   const [download] = await Promise.all([page.waitForEvent("download"), botao.click()]);
@@ -116,7 +117,7 @@ test("no Sigma, os dias do calendário e do risco e o CSV levam o grupo", async 
 });
 
 test("o link do Histórico do Sigma abre o Histórico do Sigma", async ({ page }) => {
-  await page.goto("/historico?grupo=sigma");
+  await page.goto(`${ROTA.historico}?grupo=sigma`);
   await expect(seletor(page).getByRole("button", { name: "Sigma" })).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -126,7 +127,7 @@ test("o link do Histórico do Sigma abre o Histórico do Sigma", async ({ page }
 });
 
 test("a lista de espera leva à página do Sigma na prop.ag", async ({ page }) => {
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
   const link = page.getByRole("link", { name: "Entrar na lista de espera" });
   await expect(link).toHaveAttribute("href", "https://prop.ag/exemplo-sigma");
   await expect(link).toHaveAttribute("target", "_blank");
@@ -139,7 +140,7 @@ for (const tema of ["claro", "escuro"] as const) {
     const contexto = await browser.newContext({ reducedMotion: "reduce" });
     const page = await contexto.newPage();
     await page.addInitScript((v) => localStorage.setItem("geogetips-tema", v), tema);
-    await page.goto("/painel?grupo=sigma", { waitUntil: "networkidle" });
+    await page.goto(`${ROTA.painel}?grupo=sigma`, { waitUntil: "networkidle" });
     await expect(page.getByText(/com 3 dias de atraso/)).toBeVisible();
     const varredura = await textosSemContraste(page);
     conferirQueMediu(varredura, `painel do Sigma no tema ${tema}`);

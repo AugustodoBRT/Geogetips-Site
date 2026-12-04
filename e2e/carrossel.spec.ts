@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { semRolagemSuave } from "./ajudantes";
+import { ROTA } from "./rotas";
 
 /**
  * O carrossel de profundidade da home, na tela larga.
@@ -12,7 +13,7 @@ import { semRolagemSuave } from "./ajudantes";
  */
 test("no centro da vez de cada card, só ele está visível", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/");
+  await page.goto(ROTA.home);
   await semRolagemSuave(page);
 
   const carrossel = page.locator("main .sticky:visible").locator("xpath=..");

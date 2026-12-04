@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { conferirQueMediu, textosSemContraste } from "./ajudantes";
+import { ROTA } from "./rotas";
 
 /**
  * A calculadora de valor esperado (#71).
@@ -19,16 +20,16 @@ async function preencher(page: Page, campos: Record<string, string>) {
 }
 
 test("fica fora do menu, do rodapé, do sitemap e da busca", async ({ page, request }) => {
-  await page.goto("/calculadora");
+  await page.goto(ROTA.calculadora);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-  await expect(page.locator('a[href="/calculadora"]')).toHaveCount(0);
+  await expect(page.locator(`a[href="${ROTA.calculadora}"]`)).toHaveCount(0);
 
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  expect(sitemap).not.toContain("/calculadora");
+  expect(sitemap).not.toContain(ROTA.calculadora);
 });
 
 test("odd justa: 1,90 contra 1,90 e 2,10 encontrada dá +5%", async ({ page }) => {
-  await page.goto("/calculadora");
+  await page.goto(ROTA.calculadora);
   await expect(resultado(page)).toContainText("Preencha as odds");
 
   await preencher(page, {
@@ -44,7 +45,7 @@ test("odd justa: 1,90 contra 1,90 e 2,10 encontrada dá +5%", async ({ page }) =
 
 // Casa escreve odd com três casas. Lida como dinheiro, "1.850" seria 1.850.
 test("odd com três casas e ponto é lida como decimal", async ({ page }) => {
-  await page.goto("/calculadora");
+  await page.goto(ROTA.calculadora);
   await preencher(page, {
     "Odd analisada": "1.850",
     "Odd contrária": "1.850",
@@ -55,7 +56,7 @@ test("odd com três casas e ponto é lida como decimal", async ({ page }) => {
 });
 
 test("odd inválida avisa no campo e não calcula", async ({ page }) => {
-  await page.goto("/calculadora");
+  await page.goto(ROTA.calculadora);
   await preencher(page, {
     "Odd analisada": "0,95",
     "Odd contrária": "1,90",
@@ -70,7 +71,7 @@ test("odd inválida avisa no campo e não calcula", async ({ page }) => {
 });
 
 test("mercado de 3 resultados pede duas odds contrárias", async ({ page }) => {
-  await page.goto("/calculadora");
+  await page.goto(ROTA.calculadora);
   await page.getByLabel("Resultados do mercado", { exact: true }).selectOption("3");
   await preencher(page, {
     "Odd analisada": "2,00",
@@ -85,7 +86,7 @@ test("mercado de 3 resultados pede duas odds contrárias", async ({ page }) => {
 test("hold: o modo vai para o endereço e volta depois de recarregar", async ({
   page,
 }) => {
-  await page.goto("/calculadora");
+  await page.goto(ROTA.calculadora);
   await page.getByRole("button", { name: "Hold", exact: true }).click();
   await expect(page).toHaveURL(/\?modo=hold$/);
 
@@ -105,7 +106,7 @@ test("hold: o modo vai para o endereço e volta depois de recarregar", async ({
 });
 
 test("surebet divide o valor, ou avisa quando não existe", async ({ page }) => {
-  await page.goto("/calculadora?modo=surebet");
+  await page.goto(`${ROTA.calculadora}?modo=surebet`);
   await preencher(page, {
     "Odd do resultado 1": "2,10",
     "Odd do resultado 2": "2,10",
@@ -119,7 +120,7 @@ test("surebet divide o valor, ou avisa quando não existe", async ({ page }) => 
 });
 
 test("múltiplas: exemplo, seleção nova e remoção", async ({ page }) => {
-  await page.goto("/calculadora?modo=multipla");
+  await page.goto(`${ROTA.calculadora}?modo=multipla`);
   await page.getByText("Como usar").click();
   await page.getByRole("button", { name: "Preencher com o exemplo" }).click();
   await expect(resultado(page)).toContainText("+7,29%");
@@ -137,7 +138,7 @@ test("múltiplas: exemplo, seleção nova e remoção", async ({ page }) => {
 test("a stake de Kelly sai em unidades, e a fração e a banca ficam guardadas", async ({
   page,
 }) => {
-  await page.goto("/calculadora");
+  await page.goto(ROTA.calculadora);
   await preencher(page, {
     "Odd analisada": "1,90",
     "Odd contrária": "1,90",
@@ -176,7 +177,7 @@ test("a stake de Kelly sai em unidades, e a fração e a banca ficam guardadas",
 test("sem valor, o Kelly manda não apostar; com valor alto demais, pede conferência", async ({
   page,
 }) => {
-  await page.goto("/calculadora");
+  await page.goto(ROTA.calculadora);
   await preencher(page, {
     "Odd analisada": "1,90",
     "Odd contrária": "1,90",
@@ -194,7 +195,7 @@ test("sem valor, o Kelly manda não apostar; com valor alto demais, pede confer�
 test("hold e múltiplas também dão a stake; surebet não, porque o valor é dividido", async ({
   page,
 }) => {
-  await page.goto("/calculadora?modo=hold");
+  await page.goto(`${ROTA.calculadora}?modo=hold`);
   await preencher(page, {
     "Odd de referência": "2,00",
     "Hold (margem da casa)": "10",
@@ -216,7 +217,7 @@ test("hold e múltiplas também dão a stake; surebet não, porque o valor é di
 });
 
 test("odd justa vai até 8 resultados", async ({ page }) => {
-  await page.goto("/calculadora");
+  await page.goto(ROTA.calculadora);
   const seletor = page.getByLabel("Resultados do mercado", { exact: true });
   await expect(seletor.locator("option")).toHaveCount(7);
   await seletor.selectOption("8");
@@ -231,7 +232,7 @@ test("odd justa vai até 8 resultados", async ({ page }) => {
 });
 
 test("surebet vai até 4 resultados", async ({ page }) => {
-  await page.goto("/calculadora?modo=surebet");
+  await page.goto(`${ROTA.calculadora}?modo=surebet`);
   const seletor = page.getByLabel("Resultados do mercado", { exact: true });
   await expect(seletor.locator("option")).toHaveCount(3);
   await seletor.selectOption("4");
@@ -247,7 +248,7 @@ test("surebet vai até 4 resultados", async ({ page }) => {
 test("a odd se arruma enquanto se digita e fica com duas ou três casas ao sair", async ({
   page,
 }) => {
-  await page.goto("/calculadora");
+  await page.goto(ROTA.calculadora);
   const analisada = page.getByLabel("Odd analisada", { exact: true });
   const contraria = page.getByLabel("Odd contrária", { exact: true });
 
@@ -279,7 +280,7 @@ test("a odd se arruma enquanto se digita e fica com duas ou três casas ao sair"
 test("com a referência completa, a odd justa aparece antes da odd encontrada", async ({
   page,
 }) => {
-  await page.goto("/calculadora");
+  await page.goto(ROTA.calculadora);
   await preencher(page, { "Odd analisada": "1,90", "Odd contrária": "1,90" });
   await expect(resultado(page)).toContainText("Falta a odd encontrada");
   await expect(resultado(page)).toContainText("2,00");
@@ -299,7 +300,7 @@ test("com a referência completa, a odd justa aparece antes da odd encontrada", 
 });
 
 test("a lista diz só quantos resultados o mercado tem", async ({ page }) => {
-  await page.goto("/calculadora");
+  await page.goto(ROTA.calculadora);
   const opcoes = await page
     .getByLabel("Resultados do mercado", { exact: true })
     .locator("option")
@@ -312,7 +313,7 @@ test("a lista diz só quantos resultados o mercado tem", async ({ page }) => {
 test("a odd justa sai com três casas, e 2,78 contra 2,781 não tem valor", async ({
   page,
 }) => {
-  await page.goto("/calculadora");
+  await page.goto(ROTA.calculadora);
   await page.getByLabel("Resultados do mercado", { exact: true }).selectOption("3");
   await preencher(page, {
     "Odd analisada": "2,62",
@@ -326,7 +327,7 @@ test("a odd justa sai com três casas, e 2,78 contra 2,781 não tem valor", asyn
 });
 
 test("hold mostra a margem e o payout", async ({ page }) => {
-  await page.goto("/calculadora?modo=hold");
+  await page.goto(`${ROTA.calculadora}?modo=hold`);
   await preencher(page, {
     "Odd de referência": "2,00",
     "Hold (margem da casa)": "10",
@@ -340,7 +341,7 @@ test("hold mostra a margem e o payout", async ({ page }) => {
 test("surebet arredonda as apostas e mostra o lucro garantido e o máximo", async ({
   page,
 }) => {
-  await page.goto("/calculadora?modo=surebet");
+  await page.goto(`${ROTA.calculadora}?modo=surebet`);
   await preencher(page, { "Odd do resultado 1": "2,08", "Odd do resultado 2": "2,02" });
   await expect(resultado(page)).toContainText("R$ 2,47");
 
@@ -354,7 +355,7 @@ test("surebet arredonda as apostas e mostra o lucro garantido e o máximo", asyn
 });
 
 test("surebet que o arredondamento come tem a própria mensagem", async ({ page }) => {
-  await page.goto("/calculadora?modo=surebet");
+  await page.goto(`${ROTA.calculadora}?modo=surebet`);
   // 2,001 e 2,000 somam 99,98%: existe. Com R$ 10, as apostas de R$ 5,00
   // voltam 10,01 e 10,00, e não sobra lucro.
   await preencher(page, {
@@ -371,7 +372,7 @@ test("no celular, o resumo aparece logo depois dos campos e leva ao resultado", 
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/calculadora");
+  await page.goto(ROTA.calculadora);
   await preencher(page, {
     "Odd analisada": "1,90",
     "Odd contrária": "1,90",
@@ -396,7 +397,7 @@ for (const tema of ["claro", "escuro"] as const) {
     await page.addInitScript((v) => localStorage.setItem("geogetips-tema", v), tema);
 
     // Com aposta de valor, sem valor e com erro no campo, para medir as três cores.
-    await page.goto("/calculadora", { waitUntil: "networkidle" });
+    await page.goto(ROTA.calculadora, { waitUntil: "networkidle" });
     await preencher(page, {
       "Odd analisada": "1,90",
       "Odd contrária": "1,90",

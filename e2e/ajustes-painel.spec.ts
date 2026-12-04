@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { ROTA } from "./rotas";
 
 /**
  * Os ajustes de #80 no Painel e no menu.
@@ -10,7 +11,7 @@ import { expect, test } from "@playwright/test";
  */
 
 test("o seletor mostra só o mês, sem o prefixo de aba", async ({ page }) => {
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
   const seletor = page.locator("#seletor-painel");
   await expect(seletor.locator("option").nth(1)).toHaveText(/^\S+\d{2}$/, {
     timeout: 15_000,
@@ -26,7 +27,7 @@ test("o seletor mostra só o mês, sem o prefixo de aba", async ({ page }) => {
 test("o bloco Atenção tem a maior alta ao lado da maior queda e não tem mais reds seguidos", async ({
   page,
 }) => {
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
   const bloco = page.getByRole("region", { name: "Atenção" });
   await expect(bloco.getByText("Maior queda")).toBeVisible({ timeout: 15_000 });
   await expect(bloco).toContainText(
@@ -60,7 +61,7 @@ test("o bloco Atenção tem a maior alta ao lado da maior queda e não tem mais 
 test("cada dia do calendário mostra unidade, e dinheiro quando pedido", async ({
   page,
 }) => {
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
   const dia = page
     .getByRole("region", { name: "Lucro por dia" })
     .getByRole("link")
@@ -91,7 +92,7 @@ test("no celular o dia fica resumido, porque o valor inteiro não cabe", async (
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
   const dia = page
     .getByRole("region", { name: "Lucro por dia" })
     .getByRole("link")
@@ -103,7 +104,7 @@ test("no celular o dia fica resumido, porque o valor inteiro não cabe", async (
 });
 
 test("Lucro por dia vem antes de Top Casas", async ({ page }) => {
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
   const calendario = page.getByRole("region", { name: "Lucro por dia" });
   const casas = page.getByRole("region", { name: "Top Casas" });
   await expect(calendario.getByRole("link").first()).toBeVisible({ timeout: 15_000 });
@@ -116,7 +117,7 @@ test("Lucro por dia vem antes de Top Casas", async ({ page }) => {
 
 test("no celular, o menu tem a FAQ depois de Estatísticas", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/");
+  await page.goto(ROTA.home);
   await page.getByRole("button", { name: "Abrir menu" }).click();
   const itens = await page
     .getByRole("navigation", { name: "Menu" })

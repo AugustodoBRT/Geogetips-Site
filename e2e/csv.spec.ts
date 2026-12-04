@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { ROTA } from "./rotas";
 
 /**
  * Baixar o recorte do feed em CSV (#69).
@@ -9,7 +10,7 @@ import { expect, test } from "@playwright/test";
  */
 
 test("baixa o recorte do filtro, com o nome dele", async ({ page }) => {
-  await page.goto("/apostas?resultado=green");
+  await page.goto(`${ROTA.apostas}?resultado=green`);
   const botao = page.getByRole("button", { name: "Baixar CSV" });
   await expect(botao).toBeEnabled({ timeout: 15_000 });
 
@@ -34,7 +35,7 @@ test("baixa o recorte do filtro, com o nome dele", async ({ page }) => {
 });
 
 test("sem aposta no filtro, não há o que baixar", async ({ page }) => {
-  await page.goto("/apostas?q=zzzz-nada-aqui");
+  await page.goto(`${ROTA.apostas}?q=zzzz-nada-aqui`);
   await expect(page.getByText("Nenhuma aposta corresponde aos filtros.")).toBeVisible({
     timeout: 15_000,
   });

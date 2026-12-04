@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { conferirQueMediu, textosSemContraste } from "./ajudantes";
+import { ROTA, dentro } from "./rotas";
 
 /**
  * Perguntas frequentes e o método dos números (#66).
@@ -26,7 +27,7 @@ test("a página abre com o método e as perguntas, legível sem JavaScript", asy
     reducedMotion: "reduce",
   });
   const page = await contexto.newPage();
-  await page.goto("/perguntas");
+  await page.goto(ROTA.perguntas);
 
   await expect(
     page.getByRole("heading", { level: 1, name: "Perguntas frequentes" })
@@ -43,7 +44,7 @@ test("a página abre com o método e as perguntas, legível sem JavaScript", asy
 test("os dados estruturados são um FAQPage válido, com todas as perguntas", async ({
   page,
 }) => {
-  await page.goto("/perguntas");
+  await page.goto(ROTA.perguntas);
   const json = await page.locator('script[type="application/ld+json"]').textContent();
   const dados = JSON.parse(json ?? "{}");
   expect(dados["@type"]).toBe("FAQPage");
@@ -57,27 +58,27 @@ test("os dados estruturados são um FAQPage válido, com todas as perguntas", as
 });
 
 test("o ROI do Painel leva à explicação dele", async ({ page }) => {
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
   await page.getByRole("link", { name: "Lucro sobre o total apostado" }).click();
-  await expect(page).toHaveURL(/\/perguntas#roi$/);
+  await expect(page).toHaveURL(dentro("perguntas", "#roi$"));
   await expect(page.locator("#roi")).toBeInViewport();
 });
 
 test("menu, rodapé e home apontam para a página", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(ROTA.home);
   await expect(
     page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", {
       name: "FAQ",
     })
-  ).toHaveAttribute("href", "/perguntas");
+  ).toHaveAttribute("href", ROTA.perguntas);
   await expect(
     page.getByRole("contentinfo").getByRole("link", { name: "FAQ" })
-  ).toHaveAttribute("href", "/perguntas");
+  ).toHaveAttribute("href", ROTA.perguntas);
   await expect(
     page.getByRole("link", { name: "Outras dúvidas frequentes" })
-  ).toHaveAttribute("href", "/perguntas");
+  ).toHaveAttribute("href", ROTA.perguntas);
 
-  await page.goto("/perguntas");
+  await page.goto(ROTA.perguntas);
   await expect(
     page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", {
       name: "FAQ",
@@ -90,7 +91,7 @@ for (const tema of ["claro", "escuro"] as const) {
     const contexto = await browser.newContext({ reducedMotion: "reduce" });
     const page = await contexto.newPage();
     await page.addInitScript((v) => localStorage.setItem("geogetips-tema", v), tema);
-    await page.goto("/perguntas", { waitUntil: "networkidle" });
+    await page.goto(ROTA.perguntas, { waitUntil: "networkidle" });
     await abrirTodas(page);
     await page.waitForTimeout(300);
     const varredura = await textosSemContraste(page);

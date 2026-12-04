@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { ROTA, fim } from "./rotas";
 
 /**
  * Os defeitos de tela da varredura, cada um do tamanho que apareceu.
@@ -12,7 +13,7 @@ const CELULAR = { width: 375, height: 812 };
 
 test("no celular a tip da última aposta cabe inteira na linha dela", async ({ page }) => {
   await page.setViewportSize(CELULAR);
-  await page.goto("/painel");
+  await page.goto(ROTA.painel);
 
   const secao = page.getByRole("region", { name: "Últimas Apostas Registradas" });
   await expect(secao).toBeVisible({ timeout: 15_000 });
@@ -31,7 +32,7 @@ test("no celular a tip da última aposta cabe inteira na linha dela", async ({ p
 });
 
 test("o card de Top Esportes começa no topo, e não no meio", async ({ page }) => {
-  await page.goto("/estatisticas");
+  await page.goto(ROTA.estatisticas);
 
   const esportes = page.getByRole("button", { name: "Ver todos os esportes em detalhe" });
   const casas = page.getByRole("button", { name: "Ver todas as casas em detalhe" });
@@ -54,7 +55,7 @@ test("no celular o diálogo das casas mostra o resultado sem arrastar", async ({
   page,
 }) => {
   await page.setViewportSize(CELULAR);
-  await page.goto("/estatisticas");
+  await page.goto(ROTA.estatisticas);
 
   await page.getByRole("button", { name: "Ver todas as casas em detalhe" }).click();
   const dialogo = page.getByRole("dialog");
@@ -84,7 +85,7 @@ test("no celular o diálogo das casas mostra o resultado sem arrastar", async ({
 });
 
 test("a rosca de resultados soma 100%", async ({ page }) => {
-  await page.goto("/estatisticas");
+  await page.goto(ROTA.estatisticas);
 
   const legenda = page.getByText(/^\d+ \(\d+%\)$/);
   await expect(legenda.first()).toBeVisible({ timeout: 15_000 });
@@ -121,11 +122,11 @@ test("o endereço errado responde em português", async ({ page }) => {
 
   // E oferece caminho de volta que funciona.
   await page.getByRole("link", { name: /Voltar para o início/ }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(fim("home"));
 });
 
 test("intervalo invertido se explica e se conserta num clique", async ({ page }) => {
-  await page.goto("/apostas");
+  await page.goto(ROTA.apostas);
   // Os campos existem antes dos dados, e os limites do calendário só chegam com
   // a aba carregada — ler antes disso pulava o teste em silêncio.
   await expect(page.getByRole("button", { name: /^Ver detalhes: / }).first()).toBeVisible(
