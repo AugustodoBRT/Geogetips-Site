@@ -13,6 +13,7 @@ import { BlocoDeRisco } from "@/components/BlocoDeRisco";
 import { useBets } from "@/hooks/useBets";
 import { useEstadoNaUrl } from "@/hooks/useEstadoNaUrl";
 import { AvisoAtraso, SeletorGrupo } from "@/components/SeletorGrupo";
+import { caminho } from "@/lib/caminhos";
 import { ehGrupo, grupoParaEndereco } from "@/lib/grupos";
 import { SecaoTelegram } from "@/components/Telegram";
 import { LinkPlanilha } from "@/components/LinkPlanilha";
@@ -717,10 +718,10 @@ export default function PainelPage() {
             </div>
             {/* O ROI daqui conta anuladas e pendentes no investido, como a
                 planilha. Quem compara com outro grupo precisa saber disso, e a
-                explicação mora em /perguntas. */}
+                explicação mora na página de perguntas. */}
             <div className="text-xs font-medium text-[var(--text-2)] pt-1 border-t border-tinta/[0.04]">
               <Link
-                href="/perguntas#roi"
+                href={`${caminho("perguntas")}#roi`}
                 className="inline-block py-[5px] -my-[5px] underline decoration-dotted decoration-tinta/30 underline-offset-2 hover:text-[var(--accent)] hover:decoration-[var(--accent)] transition-colors"
               >
                 {T.indicadores.roi.rodape}
@@ -1183,7 +1184,7 @@ export default function PainelPage() {
                 {T.esportes.titulo}
               </h2>
               <Link
-                href={comAba("/estatisticas", activeTab, grupo)}
+                href={comAba(caminho("estatisticas"), activeTab, grupo)}
                 className="text-xs font-bold text-[var(--accent)] hover:underline flex items-center gap-1 shrink-0 py-[5px] -my-[5px]"
               >
                 <span>{T.esportes.link}</span>
@@ -1292,7 +1293,7 @@ export default function PainelPage() {
               {T.casas.titulo}
             </h2>
             <Link
-              href={comAba("/estatisticas", activeTab, grupo)}
+              href={comAba(caminho("estatisticas"), activeTab, grupo)}
               className="text-xs font-bold text-[var(--accent)] hover:underline flex items-center gap-1 shrink-0 py-[5px] -my-[5px]"
             >
               <span>{T.casas.link}</span>
@@ -1363,7 +1364,7 @@ export default function PainelPage() {
                 abria o mês inteiro. Os dias do calendário e do bloco Atenção
                 já levavam a data. */}
             <Link
-              href={`/apostas${escreverConsulta({
+              href={`${caminho("apostas")}${escreverConsulta({
                 aba: abaParaEndereco(activeTab),
                 grupo: grupoParaEndereco(grupo),
                 de,
@@ -1481,7 +1482,7 @@ export default function PainelPage() {
             </div>
 
             <Link
-              href={comAba("/adms", activeTab, grupo)}
+              href={comAba(caminho("adms"), activeTab, grupo)}
               className="text-xs font-bold text-[var(--accent)] hover:underline flex items-center gap-1 py-[5px] -my-[5px]"
             >
               <span>{T.ranking.link}</span>

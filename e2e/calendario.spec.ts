@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { ROTA } from "./rotas";
+import { dentro, ROTA } from "./rotas";
 
 /**
  * O calendário de lucro por dia do Painel (#67).
@@ -63,7 +63,7 @@ test("tocar num dia abre o feed com as apostas dele", async ({ page }) => {
 
   await dia.click();
   await expect(page).toHaveURL(
-    new RegExp(`/apostas\\?.*de=${a}-${m}-${d}&ate=${a}-${m}-${d}`)
+    dentro("apostas", `\\?.*de=${a}-${m}-${d}&ate=${a}-${m}-${d}`)
   );
   await expect(page.getByText(`(dia ${data})`)).toBeVisible();
   await expect(
@@ -79,7 +79,7 @@ test("com intervalo no Painel, os dias de fora ficam sem cor", async ({ page }) 
   const [d, m, a] = data.split("/");
   const iso = `${a}-${m}-${d}`;
 
-  await page.goto(`/painel?de=${iso}&ate=${iso}`);
+  await page.goto(`${ROTA.painel}?de=${iso}&ate=${iso}`);
   await expect(calendario(page).locator(`td[data-dia="${iso}"]`)).not.toHaveAttribute(
     "data-fora",
     /.*/

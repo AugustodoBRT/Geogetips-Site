@@ -11,6 +11,7 @@ import {
   BarChart3,
   Bot,
 } from "lucide-react";
+import { caminho } from "@/lib/caminhos";
 import { getBetsFromTab, USANDO_MOCK } from "@/lib/sheets";
 import { computeStatsFromBets, type BetStats } from "@/lib/stats";
 import { MOCK_BETS } from "@/lib/data";
@@ -132,7 +133,7 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-center justify-center gap-3">
             <BotaoTelegram />
             <Link
-              href="/painel"
+              href={caminho("painel")}
               className="px-7 py-3 bg-transparent text-[var(--text)] text-sm font-semibold border border-tinta/15 rounded-full hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-all inline-flex items-center gap-2"
             >
               <span>{T.verResultados}</span>
@@ -360,7 +361,7 @@ export default async function HomePage() {
 
           <Revelar atraso={0.12}>
             <Link
-              href="/perguntas"
+              href={caminho("perguntas")}
               className="inline-flex items-center gap-2 mt-12 text-sm font-semibold text-[var(--text)] hover:text-[var(--accent)] transition-colors"
             >
               <span>{T.passos.link}</span>

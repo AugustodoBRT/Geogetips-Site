@@ -5,7 +5,7 @@ import { contagem, type Periodo, type Trecho } from "./forma";
  * O texto da tela do Painel.
  *
  * Oitenta e seis entradas, tiradas de três arquivos: as 1513 linhas de
- * `src/app/painel/page.tsx`, as 278 de `components/BlocoDeRisco.tsx` e as 313
+ * `src/app/[locale]/dashboard/page.tsx`, as 278 de `components/BlocoDeRisco.tsx` e as 313
  * de `components/CalendarioDeLucro.tsx`. Uma delas é lista de sete pares — os
  * dias da semana —, então as oitenta e seis somam noventa e nove frases. Nove
  * são montadas por ternário porque mudam quando há intervalo de datas na tela.
@@ -149,10 +149,10 @@ const PAINEL = {
    * O nome do período leva o destaque comum; o intervalo leva o papel
    * `recorte`, que esta tela desenha com `<strong>`. Ver `Trecho`, em forma.ts.
    *
-   * `/apostas` tem a mesma frase na forma — "Feed cronológico de **Agosto26**
+   * Apostas tem a mesma frase na forma — "Feed cronológico de **Agosto26**
    * (24/08 a 26/08)." — e lá o parêntese **não** tem destaque nenhum. É a mesma
    * divergência de duas telas que o resto deste arquivo registra; quem extrair
-   * `/apostas` encontra o outro lado dela.
+   * Apostas encontra o outro lado dela.
    */
   escopo: (r: Recorte): Trecho[] => [
     `Métricas consolidadas, evolução real da banca e atividades ${r.aba.prefixo} `,

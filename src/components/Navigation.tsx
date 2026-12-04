@@ -11,19 +11,20 @@ import { BotaoTelegram, IconeTelegram } from "@/components/Telegram";
 import { textoDoTelegram } from "@/texto/telegram";
 import { BotaoTema } from "@/components/BotaoTema";
 import { MarcaG } from "@/components/MarcaG";
+import { caminho } from "@/lib/caminhos";
 import { TELEGRAM_URL } from "@/lib/constants";
 import { textoDaMoldura } from "@/texto/moldura";
 
 const T = textoDaMoldura();
 
 const navItems = [
-  { label: T.rotas.home, href: "/" },
-  { label: T.rotas.painel, href: "/painel" },
-  { label: T.rotas.apostas, href: "/apostas" },
-  { label: T.rotas.historico, href: "/historico" },
-  { label: T.rotas.adms, href: "/adms" },
-  { label: T.rotas.estatisticas, href: "/estatisticas" },
-  { label: T.rotas.perguntas, href: "/perguntas" },
+  { label: T.rotas.home, href: caminho("home") },
+  { label: T.rotas.painel, href: caminho("painel") },
+  { label: T.rotas.apostas, href: caminho("apostas") },
+  { label: T.rotas.historico, href: caminho("historico") },
+  { label: T.rotas.adms, href: caminho("adms") },
+  { label: T.rotas.estatisticas, href: caminho("estatisticas") },
+  { label: T.rotas.perguntas, href: caminho("perguntas") },
 ];
 
 /**
@@ -119,7 +120,7 @@ function Navigation() {
           {/* Fecha o menu como os outros links: na home o caminho não muda,
               e ele ficava aberto com a página travada sem rolagem. */}
           <LinkInterno
-            href="/"
+            href={caminho("home")}
             onClick={() => setAberto(false)}
             className="flex items-center gap-2.5 group"
           >

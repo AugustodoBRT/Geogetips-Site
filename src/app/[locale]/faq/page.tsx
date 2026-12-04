@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { LinkPlanilha } from "@/components/LinkPlanilha";
 import { SecaoTelegram } from "@/components/Telegram";
-import { metadadosDaPagina } from "@/lib/metadados";
+import { metadadosDaRota, type ParamsDeIdioma } from "@/lib/metadados";
 import { textoDasRotas } from "@/texto/rotas";
 import { textoDasPerguntas } from "@/texto/perguntas";
 
@@ -24,10 +24,9 @@ import {
  */
 const CONTEUDO = T.conteudo(valoresDaUnidade());
 
-export const metadata = metadadosDaPagina({
-  ...textoDasRotas().perguntas,
-  caminho: "/perguntas",
-});
+export function generateMetadata({ params }: ParamsDeIdioma) {
+  return metadadosDaRota("perguntas", textoDasRotas().perguntas, params);
+}
 
 /** Link de uma resposta: para fora do site abre em outra aba, dentro dele navega. */
 function LinkDaResposta({ acao }: { acao: Acao }) {

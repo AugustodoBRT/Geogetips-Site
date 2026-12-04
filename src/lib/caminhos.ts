@@ -1,0 +1,154 @@
+/**
+ * Os endereços do site: que idiomas existem, e o slug de cada rota.
+ *
+ * ## Chave em português, slug em inglês (#128)
+ *
+ * A chave é identificador e **não se traduz**; o slug é o que a pessoa lê na
+ * barra de endereço e muda com o idioma. É a mesma divisão que o resto do
+ * dicionário já usa, e o docblock de `src/texto/rotas.ts` a previu com estas
+ * palavras: *"o caminho da rota não entra. Ele é identificador"*.
+ *
+ * Então `painel` continua sendo a chave em todo lugar — em `rotas.ts`, em
+ * `moldura.ts`, no 404 — e só o que sai na URL vira `dashboard`.
+ *
+ * ## Por que `tipsters` e não `admins`
+ *
+ * "Adm" é o jargão do grupo para quem envia as entradas. O equivalente em
+ * inglês desse papel é *tipster*, não administrador — `admins` diria outra
+ * coisa. E `stats` em vez de `statistics` por ser o que as pessoas digitam.
+ *
+ * ## Um idioma, com o encanamento de dois
+ *
+ * `IDIOMAS` tem um item só, e o que esta mudança compra é não precisar de uma
+ * **reforma de rotas** depois: é o motivo de ela acontecer **antes** de
+ * publicar — com endereço indexado, mover as sete rotas custaria
+ * redirecionamento e o que o buscador já tiver guardado.
+ *
+ * O que o segundo idioma ainda vai cobrar, para não prometer demais: a
+ * seleção por pedido nos links. Hoje eles chamam `caminho(chave)` sem
+ * idioma, ou seja, usam `IDIOMA_PADRAO` — o que é sempre certo com um idioma
+ * só. `caminhos.test.ts` tem uma trava que fica vermelha quando `IDIOMAS`
+ * crescer, e lista os arquivos, um por um.
+ *
+ * O que **não** vai cobrar: o segmento `[locale]`, o `hreflang`, o sitemap
+ * (que já é idioma × rota) e o `middleware` — esses leem `IDIOMAS` e dobram
+ * sozinhos.
+ */
+
+/** Os idiomas que o site publica hoje. */
+export const IDIOMAS = ["en"] as const;
+
+export type Idioma = (typeof IDIOMAS)[number];
+
+/** O idioma de `/`, para onde a raiz redireciona. */
+export const IDIOMA_PADRAO: Idioma = "en";
+
+/**
+ * Em que língua está o texto que cada idioma publicado serve **hoje**.
+ *
+ * Não é redundante com `IDIOMAS`, e a diferença é o estado em que o projeto
+ * está: a rota `/en` existe, o dicionário em `src/texto` ainda está em
+ * português. O segmento da URL diz **qual edição** é a página; o `lang` do
+ * `<html>`, o `og:locale` e a chave do `hreflang` dizem **em que língua estão
+ * os bytes** dela. São perguntas diferentes, e hoje as respostas diferem.
+ *
+ * Dizer `en` aqui antes de traduzir não seria um detalhe: o leitor de tela
+ * leria português com fonética inglesa, e o buscador indexaria a página na
+ * língua errada — e o `hreflang` mandaria o buscador servir a página a quem
+ * fala inglês. Com `pt-BR`, o que sai é verdade: *a versão pt-BR desta
+ * página está em `/en`*.
+ *
+ * `e2e/acessibilidade.spec.ts` confere justamente isso — que o idioma
+ * declarado é o idioma do texto — e fica vermelho se esta tabela mentir.
+ *
+ * Fechar a #218 é trocar a linha de baixo por
+ * `{ en: { lang: "en", og: "en_US" } }` e apagar esta tabela.
+ */
+const TEXTO_EM: Record<Idioma, { lang: string; og: string }> = {
+  en: { lang: "pt-BR", og: "pt_BR" },
+};
+
+/**
+ * A etiqueta do texto de um idioma: `lang` para o `<html>`, `og` para o
+ * Open Graph.
+ *
+ * São dois formatos da mesma coisa, e nenhum sai do outro por substituição:
+ * `pt-BR` vira `pt_BR`, mas `en` precisa de região (`en_US`) que o primeiro
+ * não tem. Por isso a tabela guarda os dois.
+ */
+export function textoEm(idioma: Idioma): { lang: string; og: string } {
+  return TEXTO_EM[idioma];
+}
+
+/**
+ * O slug de cada rota, sem o prefixo de idioma.
+ *
+ * A home é `""` e não `"/"`: o caminho dela é o próprio prefixo (`/en`), e uma
+ * barra a mais aqui sairia como `/en/` no sitemap e no canônico.
+ */
+const SLUG = {
+  home: "",
+  painel: "/dashboard",
+  apostas: "/bets",
+  historico: "/history",
+  adms: "/tipsters",
+  estatisticas: "/stats",
+  perguntas: "/faq",
+  calculadora: "/calculator",
+} as const;
+
+export type ChaveDeRota = keyof typeof SLUG;
+
+/** As chaves, para quem precisa percorrer todas (o sitemap, os testes). */
+export const CHAVES_DE_ROTA = Object.keys(SLUG) as ChaveDeRota[];
+
+/**
+ * O caminho público de uma rota, já com o idioma.
+ *
+ * `caminho("home")` dá `/en`; `caminho("painel")` dá `/en/dashboard`.
+ */
+export function caminho(chave: ChaveDeRota, idioma: Idioma = IDIOMA_PADRAO): string {
+  return `/${idioma}${SLUG[chave]}`;
+}
+
+/**
+ * O idioma é um dos publicados?
+ *
+ * O segmento `[locale]` casa com **qualquer** coisa, então sem esta pergunta
+ * `/qualquer-coisa` renderizaria a home com `lang="qualquer-coisa"`. Quem a
+ * usa é o layout do segmento, junto de `generateStaticParams`.
+ */
+export function idiomaPublicado(valor: string): valor is Idioma {
+  return (IDIOMAS as readonly string[]).includes(valor);
+}
+
+/**
+ * Os primeiros segmentos que não vivem sob o idioma.
+ *
+ * `/api/*` é dado, e não página. `/icon` e `/opengraph-image` são os arquivos
+ * de metadado do Next, que ficam na raiz de `app/` — e por isso respondem sem
+ * prefixo. `_next` é o próprio empacotador.
+ *
+ * `robots.txt` e `sitemap.xml` não estão na lista porque já têm ponto no nome,
+ * e `destinoDoIdioma` deixa passar tudo o que tem ponto.
+ */
+export const FORA_DO_IDIOMA = ["api", "_next", "icon", "opengraph-image"] as const;
+
+/**
+ * Para onde um endereço sem idioma tem de ir — ou `null`, se ele fica onde está.
+ *
+ * É a decisão do `middleware`, aqui fora para poder ser testada sem subir
+ * servidor. Com ela, `/nao-existe` vira `/en/nao-existe` e cai na página de 404
+ * do site; sem ela, cairia na tela padrão do Next, em inglês e sem o menu —
+ * que é exatamente o que `e2e/menu-e-casas.spec.ts` proibiu.
+ *
+ * Quem tem ponto no nome passa direto: é arquivo de `public/` (as fontes, o
+ * ícone) ou endereço de norma (`robots.txt`, `sitemap.xml`).
+ */
+export function destinoDoIdioma(pathname: string): string | null {
+  const primeiro = pathname.split("/")[1] ?? "";
+  if (idiomaPublicado(primeiro)) return null;
+  if ((FORA_DO_IDIOMA as readonly string[]).includes(primeiro)) return null;
+  if (pathname.includes(".")) return null;
+  return `/${IDIOMA_PADRAO}${pathname === "/" ? "" : pathname}`;
+}

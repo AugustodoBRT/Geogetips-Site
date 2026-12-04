@@ -1,30 +1,32 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Compass } from "lucide-react";
+import { caminho } from "@/lib/caminhos";
 import { textoDaMoldura } from "@/texto/moldura";
 import { textoDaPaginaNaoEncontrada } from "@/texto/naoEncontrada";
 
 const T = textoDaMoldura();
 const N = textoDaPaginaNaoEncontrada();
 
-export const metadata: Metadata = {
-  title: N.titulo,
-  // Página de erro não tem o que indexar, e ainda faria o buscador guardar um
-  // endereço quebrado como se fosse conteúdo.
-  robots: { index: false, follow: true },
-};
-
 const ATALHOS = [
-  { href: "/painel", nome: T.rotas.painel, texto: N.atalhos.painel },
-  { href: "/apostas", nome: T.rotas.apostas, texto: N.atalhos.apostas },
-  { href: "/historico", nome: T.rotas.historico, texto: N.atalhos.historico },
-  { href: "/adms", nome: T.rotas.adms, texto: N.atalhos.adms },
-  { href: "/estatisticas", nome: T.rotas.estatisticas, texto: N.atalhos.estatisticas },
-  { href: "/perguntas", nome: T.rotas.perguntas, texto: N.atalhos.perguntas },
+  { href: caminho("painel"), nome: T.rotas.painel, texto: N.atalhos.painel },
+  { href: caminho("apostas"), nome: T.rotas.apostas, texto: N.atalhos.apostas },
+  { href: caminho("historico"), nome: T.rotas.historico, texto: N.atalhos.historico },
+  { href: caminho("adms"), nome: T.rotas.adms, texto: N.atalhos.adms },
+  {
+    href: caminho("estatisticas"),
+    nome: T.rotas.estatisticas,
+    texto: N.atalhos.estatisticas,
+  },
+  { href: caminho("perguntas"), nome: T.rotas.perguntas, texto: N.atalhos.perguntas },
 ];
 
 /**
  * O 404 do site.
+ *
+ * O `title` e o `robots` **não** moram aqui: estão em `[...resto]/page.tsx`,
+ * que é a rota que casa um endereço errado. O `metadata` de um
+ * `not-found.tsx` só vale na rota `/_not-found`, e desde a #128 essa rota é a
+ * interna do Next — um `metadata` aqui seria lido por ninguém.
  *
  * Sem este arquivo, o Next serve a tela dele: "404 — This page could not be
  * found", em inglês, com o título da home. Num site em português que vive de
@@ -60,7 +62,7 @@ export default function NaoEncontrada() {
         </nav>
 
         <Link
-          href="/"
+          href={caminho("home")}
           className="inline-flex items-center gap-2 mt-6 px-4 py-2 rounded-full bg-[var(--text)] text-[var(--bg)] text-xs font-bold hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-opacity"
         >
           <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />

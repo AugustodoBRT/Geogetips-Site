@@ -10,13 +10,16 @@ import { ROTA } from "./rotas";
  */
 
 async function coresDaMarca(page: Page) {
-  return page.evaluate(() => {
-    const svg = document.querySelector("nav a[href='/'] svg");
+  // O caminho entra como argumento, e não escrito no seletor: este corpo
+  // roda **no navegador**, onde `ROTA` não existe. Foi o único literal de
+  // rota que o mapa da #128 não alcançou de primeira, justamente por isso.
+  return page.evaluate((home) => {
+    const svg = document.querySelector(`nav a[href='${home}'] svg`);
     const traco = svg?.querySelector("path");
     const no = svg?.querySelector("circle");
     if (!traco || !no) return null;
     return { traco: getComputedStyle(traco).stroke, no: getComputedStyle(no).fill };
-  });
+  }, ROTA.home);
 }
 
 test("a marca da barra acompanha o tema", async ({ page }) => {

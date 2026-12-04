@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ROTA } from "./rotas";
+import { dentro, ROTA } from "./rotas";
 
 /**
  * O bloco de risco do Painel (#68).
@@ -49,7 +49,7 @@ test("a data do pior dia abre o feed daquele dia", async ({ page }) => {
 
   await pior.click();
   await expect(page).toHaveURL(
-    new RegExp(`/apostas\\?.*de=${a}-${m}-${d}&ate=${a}-${m}-${d}`)
+    dentro("apostas", `\\?.*de=${a}-${m}-${d}&ate=${a}-${m}-${d}`)
   );
   await expect(page.getByText(`(dia ${data})`)).toBeVisible();
 });

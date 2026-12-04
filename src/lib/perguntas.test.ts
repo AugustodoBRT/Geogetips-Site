@@ -145,8 +145,8 @@ describe("a fronteira com a camada de texto", () => {
         .filter((a) => a !== undefined)
         .map((a) => [a.id, a.href])
     );
-    expect(porId.feed).toBe("/apostas");
-    expect(porId.adms).toBe("/adms");
+    expect(porId.feed).toBe("/en/bets");
+    expect(porId.adms).toBe("/en/tipsters");
     expect(porId.ajuda).toBe("https://jogadoresanonimos.com.br");
     expect(porId.telegram).toContain("t.me/");
     expect(porId.planilha).toContain("docs.google.com");

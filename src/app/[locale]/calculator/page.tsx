@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { CalculadoraEV } from "@/components/CalculadoraEV";
+import { caminho, idiomaPublicado } from "@/lib/caminhos";
+import type { ParamsDeIdioma } from "@/lib/metadados";
 import { textoDaCalculadora } from "@/texto/calculadora";
 import { textoDasRotas } from "@/texto/rotas";
 
@@ -10,13 +13,23 @@ import { textoDasRotas } from "@/texto/rotas";
  * pago. Até lá, a página existe só para quem tem o endereço: fica fora do menu,
  * fora do sitemap e pede para não ser indexada. Divulgar é tirar o `robots`
  * daqui, pôr a rota no `sitemap.ts` e um link no menu ou no rodapé.
+ *
+ * É a única rota que não passa por `metadadosDaRota` (#128): aquela função
+ * monta `hreflang`, `openGraph` e `twitter`, e numa página que pede para não
+ * ser indexada oferecer alternativas de idioma ao buscador é dizer duas
+ * coisas opostas. O canônico, esse sim, sai de `caminhos.ts` como o das
+ * outras — era o literal que envelhecia.
  */
-export const metadata: Metadata = {
-  title: textoDasRotas().calculadora.titulo,
-  description: textoDasRotas().calculadora.descricao,
-  alternates: { canonical: "/calculadora" },
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({ params }: ParamsDeIdioma): Promise<Metadata> {
+  const { locale } = await params;
+  if (!idiomaPublicado(locale)) notFound();
+  return {
+    title: textoDasRotas().calculadora.titulo,
+    description: textoDasRotas().calculadora.descricao,
+    alternates: { canonical: caminho("calculadora", locale) },
+    robots: { index: false, follow: false },
+  };
+}
 
 export default function CalculadoraPage() {
   return (

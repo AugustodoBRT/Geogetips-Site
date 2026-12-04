@@ -164,7 +164,7 @@ function conferirQueLeuAPaleta(paleta: { ganho: string; perda: string; padrao: s
  *
  * Lê o **texto próprio** do elemento em vez de filtrar folhas. O motivo está
  * escrito no comentário de `zerosNaTela`, e vale igual aqui: o span colorido de
- * Estatísticas (`src/app/estatisticas/page.tsx:427-436`) carrega um `<span>` de
+ * Estatísticas (`src/app/[locale]/stats/page.tsx:427-436`) carrega um `<span>` de
  * ROI dentro, não é folha, e escapava desta varredura nas duas pontas — nem
  * como folha, nem pelo `textContent`, que ali é "+R$ 0,00ROI 0,0%".
  *
@@ -193,7 +193,7 @@ async function zerosComSinal(page: Page) {
 /**
  * Cada tela com uma âncora do trecho que interessa.
  *
- * Esperar por "algum R$ visível" não serve: em /apostas o cartão de resumo do
+ * Esperar por "algum R$ visível" não serve: em Apostas o cartão de resumo do
  * topo aparece antes do feed, e a página era amostrada antes de a pílula de cada
  * dia existir — o teste passava contra código quebrado, por corrida.
  */

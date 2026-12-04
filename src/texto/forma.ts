@@ -46,7 +46,7 @@ export function contagem(n: number, uma: string, varias: string): string {
 /**
  * Uma frase com marcação no meio, como **dado**.
  *
- * Nasceu em `/adms`, onde o escopo é "Assertividade e lucro por unidade de
+ * Nasceu em Adms, onde o escopo é "Assertividade e lucro por unidade de
  * **todos os meses**. A taxa considera apenas apostas finalizadas." — com o
  * nome do período em negrito no meio da frase.
  *
@@ -69,7 +69,7 @@ export function contagem(n: number, uma: string, varias: string): string {
  *
  * ## O `papel`, e por que ele não é estilo
  *
- * Sem papel é o destaque comum da tela — o que `/adms` e `/estatisticas` já
+ * Sem papel é o destaque comum da tela — o que Adms e Estatísticas já
  * desenham com `font-semibold text-[var(--text)]`.
  *
  * O Painel precisou de mais, porque a frase dele tem **dois** trechos
@@ -193,7 +193,7 @@ export function mesEAno({ ano, mes }: MesEAno): string {
  * ## Por que aqui, e não no dicionário de uma tela
  *
  * Porque duas precisam das mesmas palavras, em três lugares: o subtítulo do
- * Painel, o selo da janela do gráfico dele, e o subtítulo de `/apostas`. É a
+ * Painel, o selo da janela do gráfico dele, e o subtítulo de Apostas. É a
  * regra escrita no topo deste arquivo, a mesma que trouxe os doze meses.
  *
  * ## Vazio quando não há intervalo, e isso é contrato
@@ -235,8 +235,8 @@ export function intervaloEmPalavras(intervalo: Intervalo | null): string {
  *
  * ## Por que aqui, e não no dicionário de uma tela
  *
- * Porque **quatro** telas chamam isto: `/painel`, `/apostas`, `/estatisticas` e
- * `/adms`. É a regra escrita no topo deste arquivo, e `Periodo` já tinha subido
+ * Porque **quatro** telas chamam isto: Painel, Apostas, Estatísticas e
+ * Adms. É a regra escrita no topo deste arquivo, e `Periodo` já tinha subido
  * para cá pelo mesmo motivo.
  *
  * ## O nome do mês não passa por tradução
@@ -272,7 +272,7 @@ export function periodoDaAba(aba: Aba): Periodo {
  * ## "Geral" é homógrafo de uma sentinela, e os dois não podem encostar
  *
  * `ADM_GERAL`, em `lib/padroes.ts`, também vale "Geral": é o adm que a planilha
- * não informou, e `/apostas` **compara** contra ele para esconder o selo.
+ * não informou, e Apostas **compara** contra ele para esconder o selo.
  * Mesma palavra, papéis sem relação nenhuma.
  *
  * Esta aqui se traduz; aquela não. Unificar as duas por parecerem iguais faz o

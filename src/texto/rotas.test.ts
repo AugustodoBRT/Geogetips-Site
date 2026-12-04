@@ -22,21 +22,26 @@ import { textoDasRotas } from "./rotas";
  *
  * Mora no teste de propósito: o caminho é identificador e a chave é semântica,
  * e é justamente por não serem a mesma coisa que o dicionário não é indexado
- * por caminho. Na #128 os caminhos mudam e as chaves ficam — e então é esta
- * tabela que vai precisar de uma linha, não o dicionário.
+ * por caminho. A #128 previa que os caminhos mudassem e as chaves ficassem, e
+ * foi o que aconteceu: só esta tabela precisou de linha nova — o dicionário
+ * não foi tocado.
+ *
+ * Os valores são datilografados, e não saíram de `caminho()`. Se saíssem, o
+ * teste conferiria o sitemap contra a mesma função que o monta, e mudar o
+ * slug dos dois lados de uma vez ficaria verde.
  */
 const CHAVE_DO_CAMINHO = {
-  "/": "home",
-  "/painel": "painel",
-  "/apostas": "apostas",
-  "/historico": "historico",
-  "/adms": "adms",
-  "/estatisticas": "estatisticas",
-  "/perguntas": "perguntas",
+  "/en": "home",
+  "/en/dashboard": "painel",
+  "/en/bets": "apostas",
+  "/en/history": "historico",
+  "/en/tipsters": "adms",
+  "/en/stats": "estatisticas",
+  "/en/faq": "perguntas",
 } as const;
 
 function caminhosDoSitemap(): string[] {
-  return sitemap().map((p) => p.url.replace(SITE_URL, "") || "/");
+  return sitemap().map((p) => p.url.replace(SITE_URL, ""));
 }
 
 describe("nomes de rota", () => {
@@ -61,7 +66,7 @@ describe("nomes de rota", () => {
     // para quem tem o endereço — fora do menu, fora do sitemap, com noindex.
     // e2e/calculadora.spec.ts cobra a mesma coisa pelo outro lado.
     expect(textoDasRotas().calculadora.titulo).toBe("Calculadora de valor esperado");
-    expect(caminhosDoSitemap()).not.toContain("/calculadora");
+    expect(caminhosDoSitemap()).not.toContain("/en/calculator");
   });
 
   it("os nomes são, caractere a caractere, os que já estavam no código", () => {

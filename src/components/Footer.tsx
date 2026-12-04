@@ -2,18 +2,19 @@ import { Table2 } from "lucide-react";
 import { LinkInterno } from "@/components/LinkInterno";
 import { MarcaG } from "@/components/MarcaG";
 import { IconeTelegram, IconeX } from "@/components/Telegram";
+import { caminho } from "@/lib/caminhos";
 import { TELEGRAM_URL, PLANILHA_URL, X_URL } from "@/lib/constants";
 import { textoDaMoldura } from "@/texto/moldura";
 
 const T = textoDaMoldura();
 
 const LINKS = [
-  { label: T.rotas.painel, href: "/painel" },
-  { label: T.rotas.apostas, href: "/apostas" },
-  { label: T.rotas.historico, href: "/historico" },
-  { label: T.rotas.adms, href: "/adms" },
-  { label: T.rotas.estatisticas, href: "/estatisticas" },
-  { label: T.rotas.perguntas, href: "/perguntas" },
+  { label: T.rotas.painel, href: caminho("painel") },
+  { label: T.rotas.apostas, href: caminho("apostas") },
+  { label: T.rotas.historico, href: caminho("historico") },
+  { label: T.rotas.adms, href: caminho("adms") },
+  { label: T.rotas.estatisticas, href: caminho("estatisticas") },
+  { label: T.rotas.perguntas, href: caminho("perguntas") },
 ];
 
 export function Footer() {

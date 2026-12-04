@@ -158,7 +158,11 @@ for (const caminho of TELAS) {
 
 test("com o chunk do error.tsx atrasado, a Home hidrata sem erro", async ({ page }) => {
   let atrasados = 0;
-  await page.route("**/_next/static/chunks/app/error-*.js", async (rota) => {
+  // O `**` no meio, e não `app/error-*`: na #128 o `error.tsx` passou para
+  // `src/app/[locale]/`, e o chunk com ele — `chunks/app/[locale]/error-*`.
+  // Colchete é classe de caractere em glob, então o segmento não entra
+  // escrito; quem o atravessa é o `**`.
+  await page.route("**/_next/static/chunks/**/error-*.js", async (rota) => {
     atrasados++;
     await new Promise((r) => setTimeout(r, 1500));
     await rota.continue();

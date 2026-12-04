@@ -122,9 +122,10 @@ describe("texto da home", () => {
 
   it("o endereço desenhado na barra falsa é o mesmo caminho do botão", () => {
     // Um é texto na tela, o outro é o href de "Ver os resultados". A #128
-    // renomeia as rotas: no dia em que /painel virar outra coisa, os dois
-    // mudam, e só o href dá erro se ficar para trás.
-    expect(T.previa.endereco).toBe("/painel");
+    // renomeou a rota, e agora os dois saem de `caminho("painel")` — não dá
+    // mais para um mudar sem o outro. A literal fica aqui, datilografada, para
+    // o valor em si continuar afirmado em algum lugar.
+    expect(T.previa.endereco).toBe("/en/dashboard");
   });
 
   it("o título das funcionalidades vem em duas linhas, para quebrar onde quiser", () => {

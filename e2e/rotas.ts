@@ -9,7 +9,8 @@
  * duas linhas no site e de dezenas na suíte, e o diff do movimento ficava
  * impossível de revisar.
  *
- * Com o mapa, a mesma renomeação é **uma linha por rota**, aqui.
+ * Com o mapa, a mesma renomeação é **uma linha por rota**, aqui — e foi
+ * exatamente isso que o passo 2 da #128 fez: oito valores.
  *
  * ## O que este arquivo NÃO é
  *
@@ -35,14 +36,14 @@
  */
 
 export const ROTA = {
-  home: "/",
-  painel: "/painel",
-  apostas: "/apostas",
-  historico: "/historico",
-  adms: "/adms",
-  estatisticas: "/estatisticas",
-  perguntas: "/perguntas",
-  calculadora: "/calculadora",
+  home: "/en",
+  painel: "/en/dashboard",
+  apostas: "/en/bets",
+  historico: "/en/history",
+  adms: "/en/tipsters",
+  estatisticas: "/en/stats",
+  perguntas: "/en/faq",
+  calculadora: "/en/calculator",
 } as const;
 
 export type Chave = keyof typeof ROTA;
@@ -56,8 +57,9 @@ function escapar(texto: string): string {
  * Casa a URL que **termina** nesta rota.
  *
  * Por construtor, e não por interpolação dentro de uma literal de regex: o
- * caminho tem barra, e um dia terá prefixo de idioma com mais barras. Montar
- * `/${ROTA.painel}$/` à mão daria uma regex diferente da que se lê.
+ * caminho tem barra, e desde o passo 2 da #128 tem prefixo de idioma e mais
+ * uma. Montar `/${ROTA.painel}$/` à mão daria uma regex diferente da que se
+ * lê.
  */
 export function fim(chave: Chave): RegExp {
   return new RegExp(`${escapar(ROTA[chave])}$`);

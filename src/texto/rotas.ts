@@ -18,7 +18,7 @@
  * as duas coisas é a regra que o resto desta issue segue, e começa aqui.
  *
  * Os **nomes curtos** — os do menu, os do rodapé e os dos atalhos do 404 —
- * também ficam para depois. Hoje `/perguntas` aparece como "FAQ" no menu e como
+ * também ficam para depois. Hoje a rota de perguntas aparece como "FAQ" no menu e como
  * "Perguntas frequentes" no rodapé e no 404; decidir se isso vira um nome só é
  * decisão de produto, e decisão de produto não entra no trabalho que está
  * provando a forma.

@@ -24,6 +24,7 @@ import { ehGrupo, grupoParaEndereco } from "@/lib/grupos";
 import { useUnidade } from "@/hooks/useUnidade";
 import Link from "next/link";
 import { abaCurta, abaDoMesAtual } from "@/lib/constants";
+import { caminho } from "@/lib/caminhos";
 import { comAba } from "@/lib/endereco";
 import { textoDoHistorico } from "@/texto/historico";
 import { textoDasRotas } from "@/texto/rotas";
@@ -287,7 +288,7 @@ export default function HistoricoPage() {
                     não pode depender de animação terminar para estar correto. */}
                 {cronologico.map((m, i) => {
                   // Zero não é lucro: o mês zerado sai num toco neutro em cima
-                  // da linha, como a barra por esporte em /estatisticas.
+                  // da linha, como a barra por esporte em Estatísticas.
                   //
                   // O teste é sobre as UNIDADES, que é o que o rótulo escreve, e
                   // não sobre os reais (#103). As duas escalas zeram em pontos
@@ -404,7 +405,7 @@ export default function HistoricoPage() {
                             daquele mês, que é a pergunta natural depois de ver
                             a linha: o que aconteceu nele? */}
                         <Link
-                          href={comAba("/painel", m.aba, grupo)}
+                          href={comAba(caminho("painel"), m.aba, grupo)}
                           className="inline-flex items-center gap-1.5 py-[5px] -my-[5px] hover:text-[var(--accent)] hover:underline focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded"
                           title={T.tabela.irParaPainel(abaCurta(m.aba))}
                         >

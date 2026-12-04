@@ -1,12 +1,15 @@
 import { CORES, CORES_ESCURO } from "@/lib/cores";
 import { SITE_URL } from "@/lib/constants";
+import { caminho, type Idioma, IDIOMAS, idiomaPublicado, textoEm } from "@/lib/caminhos";
+import { idiomasAlternativos } from "@/lib/metadados";
 import { textoDaMoldura } from "@/texto/moldura";
 import { textoDasRotas } from "@/texto/rotas";
 import { SCRIPT_TEMA_INICIAL } from "@/lib/tema";
 import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
 import { Fragment } from "react";
 import { DM_Serif_Display, Inter, JetBrains_Mono } from "next/font/google";
-import "./globals.css";
+import "../globals.css";
 import { Navigation } from "@/components/Navigation";
 import { ProvedorDeMovimento } from "@/components/ProvedorDeMovimento";
 import { Footer } from "@/components/Footer";
@@ -34,45 +37,82 @@ const jetbrainsMono = JetBrains_Mono({
 
 const { titulo: TITULO, descricao: DESCRICAO } = textoDasRotas().home;
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: TITULO,
-    template: "%s · GeogeTips",
-  },
-  description: DESCRICAO,
-  applicationName: "GeogeTips",
-  alternates: { canonical: "/" },
-  // "tipster" fica só aqui: o site chama de adm, mas é o termo que as pessoas
-  // digitam no Google. Palavra-chave de busca, não rótulo de interface.
-  keywords: [
-    "apostas esportivas",
-    "grupo de apostas",
-    "tipster",
-    "gestão de banca",
-    "análise de apostas",
-    "palpites",
-    "ROI apostas",
-  ],
-  openGraph: {
-    type: "website",
-    locale: "pt_BR",
-    url: SITE_URL,
-    siteName: "GeogeTips",
-    title: TITULO,
+/** As páginas que o Next gera: uma árvore por idioma publicado. */
+export function generateStaticParams(): { locale: Idioma }[] {
+  return IDIOMAS.map((locale) => ({ locale }));
+}
+
+/**
+ * Fora de `generateStaticParams`, 404.
+ *
+ * O segmento `[locale]` casa com qualquer coisa, e sem isto `/qualquer-coisa`
+ * renderizaria a home inteira com `lang="qualquer-coisa"` — endereço que
+ * o buscador indexaria e que nunca deixaria de existir.
+ */
+export const dynamicParams = false;
+
+/** Os parãmetros da rota chegam como promessa no Next 15. */
+interface Props {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}
+
+/**
+ * Os metadados da home.
+ *
+ * ê `generateMetadata`, e não `export const metadata`, porque um `const`
+ * não vê os parãmetros da rota — e o canônico e o `lang` saem do
+ * idioma.
+ *
+ * O que ela tem e as páginas internas não: `metadataBase`, que resolve os
+ * caminhos relativos de todas elas; o `title.template`, que compõe o
+ * título das filhas; `keywords`; `applicationName`; e `robots`.
+ */
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  if (!idiomaPublicado(locale)) notFound();
+  const url = caminho("home", locale);
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: TITULO,
+      template: "%s · GeogeTips",
+    },
     description: DESCRICAO,
-  },
-  twitter: {
-    card: "summary_large_image",
-    site: "@GeogeTips",
-    title: TITULO,
-    description: DESCRICAO,
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+    applicationName: "GeogeTips",
+    alternates: { canonical: url, languages: idiomasAlternativos("home") },
+    // "tipster" fica só aqui: o site chama de adm, mas é o termo que as pessoas
+    // digitam no Google. Palavra-chave de busca, não rótulo de interface.
+    keywords: [
+      "apostas esportivas",
+      "grupo de apostas",
+      "tipster",
+      "gestão de banca",
+      "análise de apostas",
+      "palpites",
+      "ROI apostas",
+    ],
+    openGraph: {
+      type: "website",
+      locale: textoEm(locale).og,
+      url,
+      siteName: "GeogeTips",
+      title: TITULO,
+      description: DESCRICAO,
+    },
+    twitter: {
+      card: "summary_large_image",
+      site: "@GeogeTips",
+      title: TITULO,
+      description: DESCRICAO,
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+  };
+}
 
 export const viewport: Viewport = {
   // Pelo aparelho, para a primeira pintura. Quando a pessoa escolhe o
@@ -85,14 +125,18 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default async function RootLayout({ children, params }: Props) {
+  const { locale } = await params;
+  // `dynamicParams = false` já barra o que não está publicado; esta pergunta
+  // existe para o tipo: sem ela `locale` seria `string`, e o `lang` sairia
+  // com o que viesse na URL.
+  if (!idiomaPublicado(locale)) notFound();
+
   return (
     <html
-      lang="pt-BR"
+      // Do texto, e não do segmento: hoje `/en` serve português, e o `lang`
+      // descreve os bytes da página. Ver `TEXTO_EM` e a #218.
+      lang={textoEm(locale).lang}
       className={`${dmSerif.variable} ${inter.variable} ${jetbrainsMono.variable}`}
       // O script abaixo põe `data-tema` antes de o React chegar, e o servidor
       // não tem como saber o valor. A diferença é esperada; o aviso só vale

@@ -145,7 +145,7 @@ for (const nome of ["escuro", "claro"] as const) {
       await page.waitForTimeout(400);
       const daTela = await textosSemContraste(page);
       // As queixas sobre o MEDIDOR entram na mesma lista das queixas sobre a
-      // TELA, de propósito: assim uma vacuidade em /painel não aborta o laço e
+      // TELA, de propósito: assim uma vacuidade no Painel não aborta o laço e
       // suprime o relatório das outras seis telas. É o que o checar-cores.mjs
       // faz — junta tudo e sai uma vez.
       falhas.push(...problemasDoMedidor(daTela, tela));

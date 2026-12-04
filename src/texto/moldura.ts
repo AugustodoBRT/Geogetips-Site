@@ -70,7 +70,7 @@ const MOLDURA = {
    *
    * Não se confunde com "Conferir a planilha", do bloco do Telegram, nem com
    * "Planilha pública", do rodapé. Três frases, três lugares, três tamanhos
-   * de promessa — e a `/perguntas` tem uma quarta. Quem uniformizar decide
+   * de promessa — e a de perguntas tem uma quarta. Quem uniformizar decide
    * pelas quatro de uma vez.
    */
   planilha: "Conferir linha a linha na planilha",

@@ -99,7 +99,7 @@ test("a rosca de resultados soma 100%", async ({ page }) => {
 });
 
 /**
- * O 404 do Next vem em inglês de fábrica. `src/app/not-found.tsx` existe para
+ * O 404 do Next vem em inglês de fábrica. `src/app/[locale]/not-found.tsx` existe para
  * substituí-lo, e o comentário de lá diz por quê: num site que vive de parecer
  * confiável, o endereço errado não pode responder noutra língua.
  *
