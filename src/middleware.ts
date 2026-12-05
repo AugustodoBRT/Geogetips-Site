@@ -4,11 +4,9 @@ import { destinoDoIdioma } from "@/lib/caminhos";
 /**
  * Põe o prefixo de idioma em quem chegou sem ele (#128).
  *
- * `/` vai para `/en`, que foi a decisão; e `/nao-existe` vai para
- * `/en/nao-existe`, para cair na página de 404 **do site**. Sem isso o Next
- * mostraria a tela dele, em inglês e sem o menu: a raiz de `app/` não tem mais
- * `not-found.tsx`, porque o layout que desenha `<html>` mudou para dentro do
- * segmento `[locale]`.
+ * `/` vai para `/en`, que foi a decisão, e `/dashboard` vai para
+ * `/en/dashboard`: endereço sem o prefixo continua levando à página. O 404 não
+ * depende daqui — quem o serve é `src/app/not-found.tsx`, na raiz.
  *
  * ## 307, e não 308
  *

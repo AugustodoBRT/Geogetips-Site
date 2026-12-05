@@ -5,7 +5,7 @@
  * 74 linhas, e deixar metade extraída obrigaria a abrir o arquivo duas vezes
  * na mesma issue.
  *
- * O comentário de topo de `src/app/[locale]/not-found.tsx` explica por que esta página
+ * O comentário de topo de `src/app/not-found.tsx` explica por que esta página
  * existe — sem ela o Next responde "This page could not be found", em inglês.
  * Vale lembrar disso aqui porque, no dia da virada, **é o único arquivo do
  * site cujo motivo de existir muda de sentido**: a tela padrão em inglês deixa

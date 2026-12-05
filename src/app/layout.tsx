@@ -1,0 +1,166 @@
+import { CORES, CORES_ESCURO } from "@/lib/cores";
+import { SITE_URL } from "@/lib/constants";
+import { IDIOMA_PADRAO, textoEm } from "@/lib/caminhos";
+import { textoDaMoldura } from "@/texto/moldura";
+import { textoDasRotas } from "@/texto/rotas";
+import { SCRIPT_TEMA_INICIAL } from "@/lib/tema";
+import type { Metadata, Viewport } from "next";
+import { Fragment } from "react";
+import { DM_Serif_Display, Inter, JetBrains_Mono } from "next/font/google";
+import "./globals.css";
+import { Navigation } from "@/components/Navigation";
+import { ProvedorDeMovimento } from "@/components/ProvedorDeMovimento";
+import { Footer } from "@/components/Footer";
+import { UnidadeProvider } from "@/hooks/useUnidade";
+
+const dmSerif = DM_Serif_Display({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-serif",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-sans",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-mono",
+});
+
+const { titulo: TITULO, descricao: DESCRICAO } = textoDasRotas().home;
+
+/**
+ * O layout raiz: quem desenha `<html>`, `<body>` e a moldura do site.
+ *
+ * ## Por que ele está aqui, e não em `[locale]/layout.tsx`
+ *
+ * O padrão de i18n do Next põe o layout raiz dentro do segmento do idioma, para
+ * o `lang` sair do parâmetro da rota. A #128 fez isso, e **custou o 404**: sem
+ * um `layout.tsx` na raiz de `app/`, a rota interna `/_not-found` — a que o Next
+ * serve para endereço que não casa com rota nenhuma — fica sem moldura, e o que
+ * sai é a tela dele, em inglês.
+ *
+ * Pior: com o `<html>` dentro do segmento, um `notFound()` em renderização
+ * dinâmica derruba a casca do documento. O HTML servido virava
+ * `<html id="__next_error__">` — sem `lang`, sem as fontes, com o `<body>`
+ * vazio e o título da **home** no `<head>` —, e só a hidratação consertava.
+ * Para quem lê sem JS (o robô de prévia do Telegram, do WhatsApp, do Slack) o
+ * 404 era uma página branca anunciada como a home. Medido com `curl`, não
+ * suposto: o teste de tela passava porque o navegador hidrata.
+ *
+ * Com o layout aqui, `/_not-found` volta a ser gerado no build, completo e em
+ * português, e `[locale]/layout.tsx` fica só com o que depende do idioma.
+ *
+ * ## O `lang` enquanto há um idioma só
+ *
+ * O `lang` sai de `textoEm(IDIOMA_PADRAO)`, e não do parâmetro da rota: um
+ * layout de raiz não vê parâmetro de segmento. Isso vale **enquanto
+ * `IDIOMAS` tiver um item** — e é por isso que este arquivo está na lista
+ * `PENDENTES` de `src/lib/caminhos.test.ts`, que fica vermelha no dia em que o
+ * segundo idioma entrar. Ler a língua do pedido aqui não serve: `headers()`
+ * num layout de raiz torna **todas** as páginas dinâmicas, e as oito são
+ * estáticas hoje.
+ */
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: TITULO,
+    template: "%s · GeogeTips",
+  },
+  description: DESCRICAO,
+  applicationName: "GeogeTips",
+  // "tipster" fica só aqui: o site chama de adm, mas é o termo que as pessoas
+  // digitam no Google. Palavra-chave de busca, não rótulo de interface.
+  keywords: [
+    "apostas esportivas",
+    "grupo de apostas",
+    "tipster",
+    "gestão de banca",
+    "análise de apostas",
+    "palpites",
+    "ROI apostas",
+  ],
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
+export const viewport: Viewport = {
+  // Pelo aparelho, para a primeira pintura. Quando a pessoa escolhe o
+  // contrário do aparelho, o BotaoTema reescreve as duas tags.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: CORES.bg },
+    { media: "(prefers-color-scheme: dark)", color: CORES_ESCURO.bg },
+  ],
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html
+      // Do texto, e não do segmento: hoje `/en` serve português, e o `lang`
+      // descreve os bytes da página. Ver `TEXTO_EM` em `caminhos.ts`, e a #218.
+      lang={textoEm(IDIOMA_PADRAO).lang}
+      className={`${dmSerif.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      // O script abaixo põe `data-tema` antes de o React chegar, e o servidor
+      // não tem como saber o valor. A diferença é esperada; o aviso só vale
+      // para os atributos deste elemento, não para os filhos.
+      suppressHydrationWarning
+    >
+      <head>
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: texto fixo, montado no código a partir de uma constante; não passa nada vindo de fora. */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA_INICIAL }} />
+      </head>
+      <body className="antialiased min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)]">
+        {/* Os elementos animados saem do servidor com opacity 0, e só o JS os
+            revela. Sem JS o título da home ficaria invisível — isto garante
+            que a página continue legível de qualquer forma. */}
+        <noscript>
+          <style>{`
+            [style*="opacity:0"], [style*="opacity: 0"] {
+              opacity: 1 !important;
+              filter: none !important;
+              transform: none !important;
+            }
+          `}</style>
+        </noscript>
+        <a
+          href="#conteudo"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:bg-[var(--text)] focus:text-[var(--bg)] focus:rounded-full focus:text-xs focus:font-bold"
+        >
+          {textoDaMoldura().pularParaConteudo}
+        </a>
+        <ProvedorDeMovimento>
+          <UnidadeProvider>
+            <Navigation />
+            <main id="conteudo" className="flex-1">
+              {/* O Fragment com chave não é enfeite (#86). Este `children` é o
+                  roteador do Next, que recebe o componente do error.tsx como
+                  propriedade: se o chunk dele ainda não carregou quando o React
+                  chega aqui, o elemento fica pendente e a hidratação suspende.
+                  Suspendendo direto no <main>, o React do Next 15 às vezes
+                  retoma sem voltar o cursor e acusa o erro 418 de hidratação
+                  (react/react#37584); no Fragment, que vira nó próprio, retomar
+                  não mexe no cursor. Sem a chave o React desfaz o Fragment e o
+                  defeito volta. Vale o mesmo para um error.tsx num segmento
+                  cujo layout ponha `children` dentro de um elemento HTML.
+                  Pode sair quando o react-dom embutido no Next já tiver
+                  `popHydrationStateOnInterruptedWork` (react/react#35494, no
+                  react-dom 19.3.0). */}
+              <Fragment key="pagina">{children}</Fragment>
+            </main>
+            <Footer />
+          </UnidadeProvider>
+        </ProvedorDeMovimento>
+      </body>
+    </html>
+  );
+}

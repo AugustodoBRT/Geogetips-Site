@@ -138,12 +138,20 @@ export const FORA_DO_IDIOMA = ["api", "_next", "icon", "opengraph-image"] as con
  * Para onde um endereço sem idioma tem de ir — ou `null`, se ele fica onde está.
  *
  * É a decisão do `middleware`, aqui fora para poder ser testada sem subir
- * servidor. Com ela, `/nao-existe` vira `/en/nao-existe` e cai na página de 404
- * do site; sem ela, cairia na tela padrão do Next, em inglês e sem o menu —
- * que é exatamente o que `e2e/menu-e-casas.spec.ts` proibiu.
+ * servidor. Serve para **endereço sem o prefixo continuar funcionando**: `/`
+ * vai para `/en`, e `/dashboard` para `/en/dashboard`. Quem digita, cola de uma
+ * anotação antiga ou corta o prefixo da barra de endereço chega na página, em
+ * vez de num 404.
  *
- * Quem tem ponto no nome passa direto: é arquivo de `public/` (as fontes, o
- * ícone) ou endereço de norma (`robots.txt`, `sitemap.xml`).
+ * O que ela **não** faz é cuidar do 404: quem cuida é `src/app/not-found.tsx`,
+ * na raiz, que o Next serve para qualquer endereço sem rota. Então um caminho
+ * que não existe cai na página do site com ou sem o prefixo, e esta função não
+ * precisa adivinhar quais caminhos existem.
+ *
+ * Quem tem ponto no nome passa direto, e passar é o certo: é arquivo de
+ * `public/` (as fontes, o ícone) ou endereço de norma (`robots.txt`,
+ * `sitemap.xml`). Prefixar `/sitemap.xml` o esconderia; não prefixar
+ * `/index.html` o deixa cair no 404 do site, que é onde ele tem de cair.
  */
 export function destinoDoIdioma(pathname: string): string | null {
   const primeiro = pathname.split("/")[1] ?? "";

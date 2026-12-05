@@ -115,7 +115,8 @@ describe("o que o segundo idioma vai cobrar", () => {
     const PENDENTES = [
       "src/components/Navigation.tsx — os sete links do menu e a marca",
       "src/components/Footer.tsx — os seis links do rodapé",
-      "src/app/[locale]/not-found.tsx — os seis atalhos e o botão de voltar",
+      "src/app/not-found.tsx — os seis atalhos e o botão de voltar",
+      "src/app/layout.tsx — o `lang` do <html>, que hoje sai do idioma padrão",
       "src/app/[locale]/error.tsx — o botão de voltar ao início",
       "src/app/[locale]/page.tsx — os dois links da home",
       "src/app/[locale]/dashboard/page.tsx — os quatro links do painel",
