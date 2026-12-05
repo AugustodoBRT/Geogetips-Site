@@ -26,18 +26,18 @@ const C = T.conteudo(valoresDaUnidade());
 describe("texto da tela de perguntas", () => {
   it("a abertura diz de onde vêm as respostas", () => {
     expect(T.descricao).toBe(
-      "Como cada número do site é calculado, e o que costumam perguntar antes de " +
-        "entrar no grupo. Tudo sai da planilha pública, que continua aberta para " +
-        "conferência."
+      "How every number on the site is calculated, and what people usually ask " +
+        "before joining the group. It all comes from the public spreadsheet, which " +
+        "stays open for checking."
     );
   });
 
   it("as duas seções têm título, e a primeira tem subtítulo", () => {
-    expect(T.metodo.titulo).toBe("Como os números são calculados");
+    expect(T.metodo.titulo).toBe("How the numbers are calculated");
     expect(T.metodo.descricao).toBe(
-      "As mesmas contas que a planilha faz, para os números baterem linha a linha."
+      "The same maths the spreadsheet does, so the numbers match line by line."
     );
-    expect(T.grupo.titulo).toBe("Sobre o grupo");
+    expect(T.grupo.titulo).toBe("About the group");
   });
 
   it("nenhuma entrada de texto começa ou termina com espaço", () => {
@@ -59,12 +59,12 @@ describe("texto da tela de perguntas", () => {
 
 describe("os nomes curtos do método", () => {
   it("os seis saem como a tela escrevia", () => {
-    expect(T.termos.lucro).toBe("Lucro");
-    expect(T.termos.unidade).toBe("Unidade");
+    expect(T.termos.lucro).toBe("Profit");
+    expect(T.termos.unidade).toBe("Unit");
     expect(T.termos.roi).toBe("ROI");
-    expect(T.termos["taxa-de-acerto"]).toBe("Taxa de acerto");
-    expect(T.termos["maior-queda"]).toBe("Maior queda");
-    expect(T.termos["void-e-pendente"]).toBe("Void e pendente");
+    expect(T.termos["taxa-de-acerto"]).toBe("Win rate");
+    expect(T.termos["maior-queda"]).toBe("Max drawdown");
+    expect(T.termos["void-e-pendente"]).toBe("Void and pending");
   });
 
   it("há um nome para cada termo do método, e nenhum sobrando", () => {
@@ -83,10 +83,10 @@ describe("os nomes curtos do método", () => {
 
 describe("os rótulos dos links de resposta", () => {
   it("os cinco saem como a tela escrevia", () => {
-    expect(T.acoes.planilha).toBe("Abrir a planilha pública");
-    expect(T.acoes.feed).toBe("Ir para o feed de Apostas");
-    expect(T.acoes.adms).toBe("Ver os adms");
-    expect(T.acoes.telegram).toBe("Abrir o canal no Telegram");
+    expect(T.acoes.planilha).toBe("Open the public spreadsheet");
+    expect(T.acoes.feed).toBe("Go to the Bet Feed");
+    expect(T.acoes.adms).toBe("See the tipsters");
+    expect(T.acoes.telegram).toBe("Open the channel on Telegram");
     expect(T.acoes.ajuda).toBe("Jogadores Anônimos");
   });
 
@@ -103,6 +103,10 @@ describe("os rótulos dos links de resposta", () => {
     // Este teste fica vermelho se qualquer um dos dois mudar, para a mudança
     // passar por quem decide os dois. Não é proibição — é o aviso de que o par
     // existe, do mesmo jeito que `selos.ts` trata o "Futebol" sentinela.
+    //
+    // A #218 passou o resto do dicionário para o inglês e deixou este rótulo
+    // como está, por isso mesmo: é o nome próprio da organização que o `href`
+    // abre. Trocar os dois depende da decisão de jurisdição da #130.
     const ajuda = PERGUNTAS.find((p) => p.acao?.id === "ajuda");
     expect(T.acoes.ajuda).toBe("Jogadores Anônimos");
     expect(ajuda?.acao?.href).toBe("https://jogadoresanonimos.com.br");
@@ -134,12 +138,12 @@ describe("as dezessete perguntas", () => {
   // curto no `<dt>`. Elas existem para o `name` do JSON-LD, e é a única coisa
   // neste arquivo que nenhuma captura de tela mostraria.
   it("os seis termos do método têm a pergunta inteira, para o JSON-LD", () => {
-    expect(C.lucro.pergunta).toBe("Como o lucro é calculado?");
-    expect(C.unidade.pergunta).toBe("Quanto vale uma unidade?");
-    expect(C.roi.pergunta).toBe("Como o ROI é calculado?");
-    expect(C["taxa-de-acerto"].pergunta).toBe("Como a taxa de acerto é calculada?");
-    expect(C["maior-queda"].pergunta).toBe("O que é a maior queda?");
-    expect(C["void-e-pendente"].pergunta).toBe("O que são apostas void e pendentes?");
+    expect(C.lucro.pergunta).toBe("How is profit calculated?");
+    expect(C.unidade.pergunta).toBe("How much is one unit worth?");
+    expect(C.roi.pergunta).toBe("How is ROI calculated?");
+    expect(C["taxa-de-acerto"].pergunta).toBe("How is the win rate calculated?");
+    expect(C["maior-queda"].pergunta).toBe("What is max drawdown?");
+    expect(C["void-e-pendente"].pergunta).toBe("What are void and pending bets?");
   });
 });
 
@@ -147,9 +151,9 @@ describe("o que as respostas do método prometem sobre as contas", () => {
   // O texto repete a conta de stats.ts. Se a conta mudar e o texto não, a
   // página passa a explicar um número que o site não calcula mais.
   it("descreve o ROI e a taxa de acerto do jeito que o site calcula", () => {
-    expect(C.roi.resposta.join(" ")).toContain("anuladas e as pendentes");
+    expect(C.roi.resposta.join(" ")).toContain("includes void and pending bets");
     expect(C["taxa-de-acerto"].resposta.join(" ")).toContain(
-      "Voids e pendentes ficam de fora"
+      "Voids and pending bets are left out"
     );
   });
 });
@@ -169,17 +173,16 @@ describe("as frases que a biblioteca ainda alimenta", () => {
 
   it("a resposta da unidade escreve os quatro valores que recebeu", () => {
     expect(C.unidade.resposta[0]).toBe(
-      `Uma unidade (1u) vale ${v.uma}, então o valor em reais é o número de ` +
-        `unidades multiplicado por ${v.fator}: uma aposta de ${v.aposta.unidades}u ` +
-        `é de ${v.aposta.reais}, e um lucro de ${v.lucro.unidades}u é de ` +
-        `${v.lucro.reais}.`
+      `One unit (1u) is worth ${v.uma}, so the amount in reais is the number of ` +
+        `units multiplied by ${v.fator}: a bet of ${v.aposta.unidades}u is ` +
+        `${v.aposta.reais}, and a profit of ${v.lucro.unidades}u is ${v.lucro.reais}.`
     );
   });
 
   it("a resposta das travas cita a base pelo mesmo valor", () => {
     expect(C.travas.resposta[0]).toBe(
-      "O bot lê o limite informado em cada entrada e sinaliza quando a casa " +
-        `aceita menos do que a unidade recomendada (base 1u = ${v.uma}).`
+      "The bot reads the limit given in each tip and flags when the bookmaker " +
+        `accepts less than the recommended unit (base 1u = ${v.uma}).`
     );
   });
 
@@ -194,9 +197,9 @@ describe("as frases que a biblioteca ainda alimenta", () => {
       lucro: { unidades: "1,50", reais: "R$ 1,50" },
     });
     expect(outro.unidade.resposta[0]).toBe(
-      "Uma unidade (1u) vale R$ 1,00, então o valor em reais é o número de " +
-        "unidades multiplicado por 1: uma aposta de 7u é de R$ 7,00, e um lucro " +
-        "de 1,50u é de R$ 1,50."
+      "One unit (1u) is worth R$ 1,00, so the amount in reais is the number of " +
+        "units multiplied by 1: a bet of 7u is R$ 7,00, and a profit of 1,50u is " +
+        "R$ 1,50."
     );
     expect(outro.travas.resposta[0]).toContain("(base 1u = R$ 1,00)");
   });
@@ -230,26 +233,33 @@ describe("a conformidade do que o FAQ afirma", () => {
     .toLowerCase();
 
   it("não afirma que o grupo não tem canal pago", () => {
-    // Controle positivo, antes da negação: o que vem abaixo é uma regex em
-    // português, e regex em português para de casar quando o texto vira outra
-    // língua. Sem esta linha, a tradução do FAQ deixaria a guarda verde
-    // protegendo nada — ela não falharia, emudeceria, que é pior.
+    // Controle positivo, antes da negação: o que vem abaixo é uma regex numa
+    // língua, e regex numa língua para de casar quando o texto vira outra. Sem
+    // esta linha, a virada para o inglês da #218 teria deixado a guarda verde
+    // protegendo nada — ela não falharia, emudeceria, que é pior. Foi o que
+    // aconteceu de fato: a regex era `/não (existe|há|temos) (grupo|canal)
+    // pago/`, e as duas linhas mudaram juntas.
     //
-    // "não" é o próprio primeiro token da regex guardada: se ele sumir do
+    // "no" é o próprio primeiro token da regex guardada: se ele sumir do
     // texto, a negação abaixo é vazia por construção. Então esta asserção
     // vermelha é exatamente o aviso de que a de baixo parou de significar algo,
-    // e obriga quem traduzir a reescrever as duas juntas.
-    expect(tudo).toMatch(/\bnão\b/);
+    // e obriga quem traduzir de novo a reescrever as duas juntas.
+    expect(tudo).toMatch(/\bno\b/);
 
-    expect(tudo).not.toMatch(/não (existe|há|temos) (grupo|canal) pago/);
+    expect(tudo).not.toMatch(/no paid (group|channel)/);
   });
 
   // As três frases de risco do rodapé, do FAQ e da calculadora não têm nada que
   // as mantenha em sincronia (#130). O que este teste prende é a presença: a
   // tradução não pode perder o aviso no caminho.
+  //
+  // A #218 traduziu as frases ao pé da letra e deixou "Jogadores Anônimos",
+  // "CVV" e o 188 como estão — são nomes próprios e um telefone brasileiros, e
+  // inventar equivalente estrangeiro seria pior do que o aviso de outro país.
+  // A idade mínima e o canal de apoio continuam esperando a #130.
   it("mantém o aviso de risco e o caminho de ajuda", () => {
-    expect(tudo).toContain("risco de perda financeira");
+    expect(tudo).toContain("risk of financial loss");
     expect(tudo).toContain("188");
-    expect(tudo).toContain("18 anos");
+    expect(tudo).toContain("under 18");
   });
 });

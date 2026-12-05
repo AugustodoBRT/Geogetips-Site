@@ -34,14 +34,10 @@ test("o dia só com pendentes sai sem sinal e sem cor de lucro", async ({ page }
     await expect(selo).not.toHaveClass(/green|red/);
   }
   // O resumo do filtro também: pendente não deu lucro nem prejuízo.
-  await expect(page.getByText("Lucro do Filtro").locator("..")).toContainText(/0,00u/);
-  await expect(page.getByText("Lucro do Filtro").locator("..")).not.toContainText("+R$");
+  await expect(page.getByText("Filter Profit").locator("..")).toContainText(/0,00u/);
+  await expect(page.getByText("Filter Profit").locator("..")).not.toContainText("+R$");
   // Sem aposta decidida, o ROI é um traço, e o traço saía verde.
-  const roi = page
-    .getByText("ROI do Filtro")
-    .locator("..")
-    .locator(":scope > div")
-    .nth(1);
+  const roi = page.getByText("Filter ROI").locator("..").locator(":scope > div").nth(1);
   await expect(roi).toHaveText("—");
   await expect(roi).not.toHaveClass(/green|red/);
 });
@@ -49,12 +45,12 @@ test("o dia só com pendentes sai sem sinal e sem cor de lucro", async ({ page }
 test("sem red no recorte, a maior red diz Nenhuma", async ({ page }) => {
   // 27/08 só tem greens no modo demonstração.
   await page.goto(`${ROTA.painel}?de=2026-08-27&ate=2026-08-27`);
-  const bloco = page.getByRole("region", { name: "Atenção" });
+  const bloco = page.getByRole("region", { name: "Risk" });
   const red = bloco
     .locator("div")
-    .filter({ has: page.locator("dt", { hasText: "Maior red" }) });
-  await expect(red.locator("dd span").first()).toHaveText("Nenhuma", { timeout: 15_000 });
-  await expect(red).toContainText("Nenhuma red neste recorte");
+    .filter({ has: page.locator("dt", { hasText: "Biggest red" }) });
+  await expect(red.locator("dd span").first()).toHaveText("None", { timeout: 15_000 });
+  await expect(red).toContainText("No reds in this view");
   await expect(bloco).not.toContainText(/\+0,00u/);
 });
 
@@ -64,15 +60,10 @@ test("ROI com duas casas e taxa com uma, também nos cartões animados", async (
   // 24/08: uma green, uma red e uma anulada. Taxa de 50% e ROI de 1,8%, que
   // saíam "50%" e "+1,8%" ao lado das tabelas com "50,0%" e "+1,80%".
   await page.goto(`${ROTA.painel}?de=2026-08-24&ate=2026-08-24`);
-  await expect(valorDoCartao(page, "Indicadores do período", "ROI")).toHaveText(
-    "+1,80%",
-    {
-      timeout: 15_000,
-    }
-  );
-  await expect(
-    valorDoCartao(page, "Indicadores do período", "Taxa de Acerto")
-  ).toHaveText("50,0%");
+  await expect(valorDoCartao(page, "Period indicators", "ROI")).toHaveText("+1,80%", {
+    timeout: 15_000,
+  });
+  await expect(valorDoCartao(page, "Period indicators", "Win Rate")).toHaveText("50,0%");
 });
 
 test("aposta de longo prazo não estica as janelas do gráfico", async ({ page }) => {
@@ -96,9 +87,9 @@ test("aposta de longo prazo não estica as janelas do gráfico", async ({ page }
     }
   );
   await page.goto(ROTA.painel);
-  const evolucao = page.getByRole("region", { name: /Evolução da Banca/ });
+  const evolucao = page.getByRole("region", { name: /Bankroll Curve/ });
   await expect(evolucao.getByRole("img")).toBeVisible({ timeout: 15_000 });
   // As apostas vividas cobrem 23/08 a 27/08: nenhuma janela menor que isso.
   // Contando dezembro, 7D, 30D e 90D apareciam, e desenhavam o mesmo que Tudo.
-  await expect(evolucao.getByRole("button")).toHaveText(["Tudo"]);
+  await expect(evolucao.getByRole("button")).toHaveText(["All"]);
 });

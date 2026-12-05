@@ -123,7 +123,13 @@ export default defineConfig({
     // navegador aqui em Tóquio os números mudam e a suíte fica vermelha. Pinar
     // em São Paulo deixaria essa regressão passar.
     timezoneId: "Asia/Tokyo",
-    locale: "pt-BR",
+    // Desde a #218 o site serve inglês, e o navegador da suíte declara o
+    // mesmo. É declaração, não comportamento: o site não lê `Accept-Language`
+    // nem `navigator.language` — o formato de número sai de
+    // `LOCALE_DOS_NUMEROS`, e ler o cabeçalho num layout de raiz tornaria as
+    // oito páginas dinâmicas. Está aqui para o navegador não dizer uma coisa
+    // enquanto a página diz outra.
+    locale: "en-US",
   },
 
   webServer: {

@@ -11,12 +11,12 @@ import { ROTA, fim } from "./rotas";
  */
 
 const TELAS = [
-  { caminho: "/", nome: "Home", marca: "Suas apostas merecem" },
-  { caminho: ROTA.painel, nome: "Painel", marca: "Painel de Performance" },
-  { caminho: ROTA.apostas, nome: "Apostas", marca: "Feed de Apostas" },
-  { caminho: ROTA.historico, nome: "Histórico", marca: "Histórico Mês a Mês" },
-  { caminho: ROTA.adms, nome: "Adms", marca: "Performance dos Adms" },
-  { caminho: ROTA.estatisticas, nome: "Estatísticas", marca: "Estatísticas" },
+  { caminho: "/", nome: "Home", marca: "Your bets deserve" },
+  { caminho: ROTA.painel, nome: "Dashboard", marca: "Performance Dashboard" },
+  { caminho: ROTA.apostas, nome: "Bets", marca: "Bet Feed" },
+  { caminho: ROTA.historico, nome: "History", marca: "Month-by-Month History" },
+  { caminho: ROTA.adms, nome: "Tipsters", marca: "Tipster Performance" },
+  { caminho: ROTA.estatisticas, nome: "Stats", marca: "Stats" },
 ];
 
 for (const tela of TELAS) {
@@ -30,8 +30,8 @@ for (const tela of TELAS) {
     const resposta = await page.goto(tela.caminho);
     expect(resposta?.status()).toBe(200);
 
-    // Dentro do `main`, e não na página inteira: a marca de Estatísticas é
-    // só "Estatísticas", que é também o rótulo do link no menu — e o menu vem
+    // Dentro do `main`, e não na página inteira: a marca de Stats é só
+    // "Stats", que é também o rótulo do link no menu — e o menu vem
     // antes no DOM, então o `.first()` casava com a moldura. O teste de fumaça
     // dessa tela estava satisfeito sem a página ter renderizado nada.
     await expect(page.locator("main").getByText(tela.marca).first()).toBeVisible();
@@ -49,7 +49,7 @@ for (const tela of TELAS) {
 
 test("a navegação leva de uma tela à outra", async ({ page }) => {
   await page.goto(ROTA.painel);
-  await page.getByRole("link", { name: "Apostas", exact: true }).first().click();
+  await page.getByRole("link", { name: "Bets", exact: true }).first().click();
   await expect(page).toHaveURL(fim("apostas"));
-  await expect(page.getByRole("heading", { name: "Feed de Apostas" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Bet Feed" })).toBeVisible();
 });

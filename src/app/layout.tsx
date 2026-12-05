@@ -54,8 +54,8 @@ const { titulo: TITULO, descricao: DESCRICAO } = textoDasRotas().home;
  * 404 era uma página branca anunciada como a home. Medido com `curl`, não
  * suposto: o teste de tela passava porque o navegador hidrata.
  *
- * Com o layout aqui, `/_not-found` volta a ser gerado no build, completo e em
- * português, e `[locale]/layout.tsx` fica só com o que depende do idioma.
+ * Com o layout aqui, `/_not-found` volta a ser gerado no build, completo, e
+ * `[locale]/layout.tsx` fica só com o que depende do idioma.
  *
  * ## O `lang` enquanto há um idioma só
  *
@@ -75,16 +75,23 @@ export const metadata: Metadata = {
   },
   description: DESCRICAO,
   applicationName: "GeogeTips",
-  // "tipster" fica só aqui: o site chama de adm, mas é o termo que as pessoas
-  // digitam no Google. Palavra-chave de busca, não rótulo de interface.
+  // Termo de busca, não rótulo de interface: é o que a pessoa digita, com as
+  // palavras dela. Por isso não sai do glossário nem do dicionário — sete
+  // frases em inglês, porque público fora do Brasil não digita "apostas
+  // esportivas" nem "palpites", que eram os dois primeiros desta lista até a
+  // #218.
+  //
+  // "tipster" já não é exceção aqui: desde a #128 a rota é `/tipsters` e o
+  // site chama assim na tela. Antes, era o único lugar do projeto a usar a
+  // palavra, justamente porque é a que o Google recebe.
   keywords: [
-    "apostas esportivas",
-    "grupo de apostas",
-    "tipster",
-    "gestão de banca",
-    "análise de apostas",
-    "palpites",
-    "ROI apostas",
+    "sports betting tips",
+    "tipster results",
+    "public betting record",
+    "bankroll management",
+    "betting ROI",
+    "betting statistics",
+    "free telegram betting group",
   ],
   robots: {
     index: true,
@@ -106,8 +113,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
-      // Do texto, e não do segmento: hoje `/en` serve português, e o `lang`
-      // descreve os bytes da página. Ver `TEXTO_EM` em `caminhos.ts`, e a #218.
+      // Do texto, e não do segmento. Desde a #218 os dois coincidem, mas
+      // continua saindo de `TEXTO_EM`: é de lá que vem a região que o Open
+      // Graph exige, e é lá que a guarda de `acessibilidade.spec.ts` olha se
+      // um dia voltarem a divergir.
       lang={textoEm(IDIOMA_PADRAO).lang}
       className={`${dmSerif.variable} ${inter.variable} ${jetbrainsMono.variable}`}
       // O script abaixo põe `data-tema` antes de o React chegar, e o servidor

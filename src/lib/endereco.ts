@@ -73,9 +73,9 @@ export function abaDoEndereco(valor: string | undefined): string | undefined {
 /**
  * Um link interno que leva junto a aba e o grupo escolhidos.
  *
- * Sem isso, quem estava olhando Abril26 no Painel e clicava em "Ver todas"
+ * Sem isso, quem estava olhando Abril26 no Painel e clicava em "See all"
  * caía no feed do mês atual e tinha de escolher Abril26 de novo. O grupo vai
- * pelo mesmo motivo (#72): do Painel do Sigma, "Ver todas" abre as apostas do
+ * pelo mesmo motivo (#72): do Painel do Sigma, "See all" abre as apostas do
  * Sigma, e não as do gratuito.
  */
 export function comAba(

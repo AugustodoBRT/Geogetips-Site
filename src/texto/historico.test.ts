@@ -15,20 +15,24 @@ const T = textoDoHistorico();
 
 describe("texto do histórico", () => {
   it("as frases montadas saem como o JSX escrevia", () => {
-    expect(T.consolidado.legenda({ unidades: 4.61, meses: 3 })).toBe("+4,61u em 3 meses");
-    expect(T.consolidado.legenda({ unidades: -1.5, meses: 1 })).toBe("-1,50u em 1 mês");
-    expect(T.consolidado.emAndamento("ago/26")).toBe("· ago/26 em andamento");
+    expect(T.consolidado.legenda({ unidades: 4.61, meses: 3 })).toBe(
+      "+4,61u over 3 months"
+    );
+    expect(T.consolidado.legenda({ unidades: -1.5, meses: 1 })).toBe(
+      "-1,50u over 1 month"
+    );
+    expect(T.consolidado.emAndamento("ago/26")).toBe("· ago/26 in progress");
 
     expect(T.apostas.legenda({ greens: 5, reds: 3, voids: 0 })).toBe("5 Green · 3 Red");
     expect(T.apostas.legenda({ greens: 5, reds: 3, voids: 1 })).toBe(
       "5 Green · 3 Red · 1 Void"
     );
 
-    expect(T.taxa.legenda(0)).toBe("Nenhum mês negativo");
-    expect(T.taxa.legenda(1)).toBe("1 mês negativo");
-    expect(T.taxa.legenda(4)).toBe("4 meses negativos");
+    expect(T.taxa.legenda(0)).toBe("No negative months");
+    expect(T.taxa.legenda(1)).toBe("1 negative month");
+    expect(T.taxa.legenda(4)).toBe("4 negative months");
 
-    expect(T.tabela.irParaPainel("set/26")).toBe("Abrir o Painel de set/26");
+    expect(T.tabela.irParaPainel("set/26")).toBe("Open the Dashboard for set/26");
   });
 
   it("a lista falada das barras monta invólucro, item e separador", () => {
@@ -36,61 +40,59 @@ describe("texto do histórico", () => {
       T.barras.aria.item({ mes: "ago/26", unidades: 4.61 }),
       T.barras.aria.item({ mes: "set/26", unidades: -1.5 }),
     ];
-    expect(itens).toEqual(["ago/26 4,61 unidades", "set/26 -1,50 unidades"]);
+    expect(itens).toEqual(["ago/26 4,61 units", "set/26 -1,50 units"]);
 
     expect(
       T.barras.aria.involucro({
         meses: itens.length,
         lista: itens.join(T.barras.aria.separador),
       })
-    ).toBe("Resultado de 2 meses: ago/26 4,61 unidades, set/26 -1,50 unidades");
+    ).toBe("Result for 2 months: ago/26 4,61 units, set/26 -1,50 units");
   });
 
-  // Invertida na #180: cobrava "Resultado de 1 meses", para o conserto ser uma
+  // Invertida na #180: cobrava "Result for 1 months", para o conserto ser uma
   // decisão com vermelho junto. Agora cobra o singular, e o cartão e a tira
   // falam a mesma coisa.
   //
   // Alcançável em `/en/history?grupo=sigma`, onde o atraso de três dias deixa
   // uma aba de mês só.
   it("o aria das barras concorda com o cartão no singular", () => {
-    expect(T.barras.aria.involucro({ meses: 1, lista: "ago/26 4,61 unidades" })).toBe(
-      "Resultado de 1 mês: ago/26 4,61 unidades"
+    expect(T.barras.aria.involucro({ meses: 1, lista: "ago/26 4,61 units" })).toBe(
+      "Result for 1 month: ago/26 4,61 units"
     );
-    expect(contagem(1, "mês", "meses")).toBe("1 mês");
-    // "mês" é o caso que um guarda de plural ingênuo acusaria: o singular
-    // português termina em "s".
-    expect(T.barras.aria.involucro({ meses: 2, lista: "x" })).toContain("2 meses");
+    expect(contagem(1, "month", "months")).toBe("1 month");
+    expect(T.barras.aria.involucro({ meses: 2, lista: "x" })).toContain("2 months");
   });
 
   it("as entradas fixas são as que já estavam na tela", () => {
-    expect(T.selo).toBe("Consolidado");
-    expect(T.recarregar).toBe("Recarregar dados");
-    expect(T.vazio).toBe("Nenhum mês encontrado na planilha.");
+    expect(T.selo).toBe("Overall");
+    expect(T.recarregar).toBe("Reload data");
+    expect(T.vazio).toBe("No month found in the spreadsheet.");
     expect(T.escopo).toBe(
-      "Todos os meses da planilha lado a lado, incluindo os negativos. O ROI é recalculado sobre a soma do período — não é a média dos ROIs mensais."
+      "Every month in the spreadsheet side by side, negatives included. The ROI is recalculated on the period's total — it is not the average of the monthly ROIs."
     );
-    expect(T.consolidado.rotulo).toBe("Resultado Consolidado");
-    expect(T.roi.rotulo).toBe("ROI do Período");
-    expect(T.roi.legenda).toBe("Sobre a soma de tudo que foi apostado");
-    expect(T.apostas.rotulo).toBe("Apostas");
-    expect(T.taxa.rotulo).toBe("Taxa de Acerto");
-    expect(T.barras.titulo).toBe("Resultado por mês");
-    expect(T.barras.sub).toBe("Barras acima da linha são lucro, abaixo são prejuízo");
-    expect(T.barras.parcial).toBe("parcial");
-    expect(T.tabela.legenda).toBe(
-      "Resultados por mês: apostas, greens, reds, resultado e ROI"
-    );
+    // Os quatro cartões em caixa de título, como o português e como o Painel;
+    // a coluna da tabela, abaixo, é outro grupo e tem outra caixa.
+    expect(T.consolidado.rotulo).toBe("Overall Result");
+    expect(T.roi.rotulo).toBe("Period ROI");
+    expect(T.roi.legenda).toBe("On the sum of everything staked");
+    expect(T.apostas.rotulo).toBe("Bets");
+    expect(T.taxa.rotulo).toBe("Win Rate");
+    expect(T.barras.titulo).toBe("Result by month");
+    expect(T.barras.sub).toBe("Bars above the line are profit, below are loss");
+    expect(T.barras.parcial).toBe("partial");
+    expect(T.tabela.legenda).toBe("Results by month: bets, greens, reds, result and ROI");
     expect(Object.values(T.tabela.colunas)).toEqual([
-      "Mês",
-      "Apostas",
+      "Month",
+      "Bets",
       "Green",
       "Red",
-      "Acerto",
-      "Odd méd.",
-      "Resultado",
+      "Win rate",
+      "Avg. odd",
+      "Result",
       "ROI",
     ]);
-    expect(T.tabela.emAndamento).toBe("em andamento");
+    expect(T.tabela.emAndamento).toBe("in progress");
     expect(T.tabela.semValor).toBe("—");
     expect(T.tabela.total).toBe("Total");
     expect(T.barras.aria.separador).toBe(", ");

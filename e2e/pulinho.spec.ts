@@ -38,7 +38,7 @@ test("o card de Estatísticas sobe no hover", async ({ page }) => {
   await page.goto(ROTA.estatisticas);
   await confereQueSobe(
     page,
-    page.getByRole("button", { name: "Ver todas as casas em detalhe" })
+    page.getByRole("button", { name: "View every bookmaker in detail" })
   );
 });
 
@@ -46,6 +46,6 @@ test("o card do adm sobe no hover, como o de Estatísticas", async ({ page }) =>
   await page.goto(ROTA.adms);
   await confereQueSobe(
     page,
-    page.getByRole("button", { name: /^Ver o desempenho de / }).first()
+    page.getByRole("button", { name: /^View the performance of / }).first()
   );
 });

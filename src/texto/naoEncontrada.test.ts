@@ -5,22 +5,22 @@ import { textoDaPaginaNaoEncontrada } from "./naoEncontrada";
  * A trava do 404 (#127).
  *
  * Três destas entradas têm testemunha no `e2e/celular-e-visual.spec.ts`: o
- * título, o cabeçalho e o "Voltar para o início". As outras seis — uma frase
- * por atalho — não têm nenhuma, e é aqui que elas ficam presas.
+ * título, o cabeçalho e o "Back to home". As outras seis — uma frase por
+ * atalho — não têm nenhuma, e é aqui que elas ficam presas.
  */
 
 const N = textoDaPaginaNaoEncontrada();
 
 describe("texto do 404", () => {
-  it("é o que a tela já dizia", () => {
-    expect(N.titulo).toBe("Página não encontrada");
-    expect(N.selo).toBe("Erro 404");
-    expect(N.cabecalho).toBe("Esta página não existe.");
+  it("é o que a tela diz", () => {
+    expect(N.titulo).toBe("Page not found");
+    expect(N.selo).toBe("Error 404");
+    expect(N.cabecalho).toBe("This page does not exist.");
     expect(N.texto).toBe(
-      "O endereço pode ter mudado, ou o link que te trouxe até aqui está errado. Os números continuam todos no lugar — é só escolher por onde entrar."
+      "The address may have changed, or the link that brought you here is wrong. The numbers are all still where they were — just pick where to start."
     );
-    expect(N.atalhos.aria).toBe("Atalhos do site");
-    expect(N.voltar).toBe("Voltar para o início");
+    expect(N.atalhos.aria).toBe("Site shortcuts");
+    expect(N.voltar).toBe("Back to home");
   });
 
   it("cada atalho tem a sua frase, e nenhuma se repete", () => {
@@ -33,12 +33,12 @@ describe("texto do 404", () => {
       N.atalhos.perguntas,
     ];
     expect(frases).toEqual([
-      "Lucro, ROI e evolução da banca",
-      "O feed, dia a dia",
-      "Todos os meses lado a lado",
-      "O resultado de cada adm",
-      "Por esporte e por casa",
-      "Como cada número é calculado",
+      "Profit, ROI and bankroll over time",
+      "The feed, day by day",
+      "Every month side by side",
+      "Each tipster's result",
+      "By sport and by bookmaker",
+      "How each number is calculated",
     ]);
 
     // Copiar e colar uma entrada é o jeito mais fácil de dois atalhos passarem

@@ -54,7 +54,7 @@ test("o detalhe da aposta abre, fecha e devolve o clique à página", async ({ p
   await expect(page.locator(".fixed.inset-0")).toHaveCount(0);
 
   // E o teste que de fato importa: o clique seguinte chega ao link.
-  await page.getByRole("link", { name: "Painel", exact: true }).first().click();
+  await page.getByRole("link", { name: "Dashboard", exact: true }).first().click();
   await expect(page).toHaveURL(fim("painel"));
 });
 
@@ -62,7 +62,7 @@ test("o menu do celular abre, fecha e devolve o clique à página", async ({ pag
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(ROTA.apostas);
 
-  await page.getByRole("button", { name: "Abrir menu" }).click();
+  await page.getByRole("button", { name: "Open menu" }).click();
   const menu = page.locator("#menu-mobile");
   await expect(menu).toBeVisible();
 
@@ -72,19 +72,19 @@ test("o menu do celular abre, fecha e devolve o clique à página", async ({ pag
 
   // O foco volta para o botão que abriu — senão o teclado fica perdido no topo
   // da página depois de fechar.
-  await expect(page.getByRole("button", { name: "Abrir menu" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
 
   // O conteúdo atrás do menu volta a receber clique.
-  await page.getByRole("button", { name: "Abrir menu" }).click();
+  await page.getByRole("button", { name: "Open menu" }).click();
   await expect(menu).toBeVisible();
-  await page.getByRole("link", { name: "Adms", exact: true }).first().click();
+  await page.getByRole("link", { name: "Tipsters", exact: true }).first().click();
   await expect(page).toHaveURL(fim("adms"));
 });
 
 test("os cards de Estatísticas abrem o detalhe completo", async ({ page }) => {
   await page.goto(ROTA.estatisticas);
 
-  const card = page.getByRole("button", { name: "Ver todas as casas em detalhe" });
+  const card = page.getByRole("button", { name: "View every bookmaker in detail" });
   await expect(card).toBeVisible({ timeout: 15_000 });
 
   await card.click();
@@ -98,7 +98,7 @@ test("os cards de Estatísticas abrem o detalhe completo", async ({ page }) => {
   // mostrar. Ele também deixa de cortar em oito — mas isso a demonstração não
   // consegue provar, porque tem menos de oito casas; quem prova é a planilha
   // real, onde o card mostra 8 e o diálogo, 32.
-  await expect(dialogo.getByRole("columnheader", { name: "Apostado" })).toBeVisible();
+  await expect(dialogo.getByRole("columnheader", { name: "Staked" })).toBeVisible();
   await expect(dialogo.getByRole("columnheader", { name: "ROI" })).toBeVisible();
   expect(await dialogo.locator("tbody tr").count()).toBeGreaterThan(0);
 
@@ -111,14 +111,14 @@ test("os cards de Estatísticas abrem o detalhe completo", async ({ page }) => {
   await expect(card).toBeFocused();
 
   // E o clique seguinte chega ao seu alvo.
-  await page.getByRole("link", { name: "Painel", exact: true }).first().click();
+  await page.getByRole("link", { name: "Dashboard", exact: true }).first().click();
   await expect(page).toHaveURL(fim("painel"));
 });
 
 test("o card do adm abre o detalhe por casa e por esporte", async ({ page }) => {
   await page.goto(ROTA.adms);
 
-  const card = page.getByRole("button", { name: /^Ver o desempenho de / }).first();
+  const card = page.getByRole("button", { name: /^View the performance of / }).first();
   await expect(card).toBeVisible({ timeout: 15_000 });
   await card.click();
 
@@ -128,14 +128,14 @@ test("o card do adm abre o detalhe por casa e por esporte", async ({ page }) => 
   await confereQueOVeuCobreATela(page);
 
   // As duas listas: é a resposta para "de onde veio o resultado deste adm".
-  await expect(dialogo.getByText("Por casa")).toBeVisible();
-  await expect(dialogo.getByText("Por esporte")).toBeVisible();
+  await expect(dialogo.getByText("By bookmaker")).toBeVisible();
+  await expect(dialogo.getByText("By sport")).toBeVisible();
 
   await page.keyboard.press("Escape");
   await expect(dialogo).toBeHidden();
   await expect(page.locator(".fixed.inset-0")).toHaveCount(0);
   await expect(card).toBeFocused();
 
-  await page.getByRole("link", { name: "Painel", exact: true }).first().click();
+  await page.getByRole("link", { name: "Dashboard", exact: true }).first().click();
   await expect(page).toHaveURL(fim("painel"));
 });

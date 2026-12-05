@@ -23,8 +23,8 @@ describe("título do hero", () => {
   // nenhum** antes da #151: as duas strings mais vistas do site, a primeira
   // coisa que alguém lê na home e no cartão de link, sem trava.
   it("as duas metades são as que a home e a imagem escreviam", () => {
-    expect(T.hero.primeira).toBe("Suas apostas merecem");
-    expect(T.hero.segunda).toBe("matemática de verdade.");
+    expect(T.hero.primeira).toBe("Your bets deserve");
+    expect(T.hero.segunda).toBe("real maths.");
   });
 
   it("só a segunda metade tem ponto final, e ela fecha a frase", () => {
@@ -46,26 +46,26 @@ describe("título do hero", () => {
     // "GeogeTips" + a primeira metade, a itálica recebe a segunda.
     //
     // Este teste mostra por que as duas chamadas não são intercambiáveis: o
-    // "á" de "matemática" existe só na segunda, e só a face itálica o desenha.
+    // "m" de "maths" existe só na segunda, e só a face itálica o desenha.
     // Apontar as duas chamadas para a mesma metade tiraria o glifo do PNG —
     // sem erro e sem teste vermelho. O guarda contra isso está em
     // `compartilhamento.test.ts`, que lê o código do gerador.
     const romana = new Set(`GeogeTips${T.hero.primeira}`);
     const faltando = [...new Set(T.hero.segunda)].filter((c) => !romana.has(c));
-    expect(faltando).toContain("á");
+    expect(faltando).toContain("m");
   });
 });
 
 describe("texto da home", () => {
   it("o hero sai como a tela escrevia", () => {
-    expect(T.selo).toBe("Análise · Dados · Apostas · Resultados");
+    expect(T.selo).toBe("Analysis · Data · Bets · Results");
     expect(T.chamada).toBe(
-      "O GeogeTips transforma dados brutos em decisões inteligentes. Registre, " +
-        "acompanhe e analise cada aposta com a clareza de quem usa números — não achismo."
+      "GeogeTips turns raw data into sharp decisions. Record, track and " +
+        "analyse every bet with the clarity of someone who uses numbers — not hunches."
     );
-    expect(T.verResultados).toBe("Ver os resultados");
+    expect(T.verResultados).toBe("See the results");
     expect(T.promessa).toBe(
-      "Entrada gratuita pelo Telegram · resultados abertos na planilha pública"
+      "Free to join on Telegram · results open in the public spreadsheet"
     );
   });
 
@@ -73,51 +73,52 @@ describe("texto da home", () => {
     // O número mora num <span> com fonte mono e peso forte, e a palavra é nó de
     // texto irmão. Por isso `dias` não usa a `contagem` de forma.ts: ela
     // devolveria os dois juntos e o número perderia a fonte.
-    expect(T.numeros.dias(1)).toBe("dia com aposta");
-    expect(T.numeros.dias(5)).toBe("dias com aposta");
-    expect(T.numeros.dias(0)).toBe("dias com aposta");
-    expect(T.numeros.apostas({ quantas: 11, desde: "agosto de 2026" })).toBe(
-      "apostas registradas desde agosto de 2026"
+    expect(T.numeros.dias(1)).toBe("betting day");
+    expect(T.numeros.dias(5)).toBe("betting days");
+    expect(T.numeros.dias(0)).toBe("betting days");
+    expect(T.numeros.apostas({ quantas: 11, desde: "August 2026" })).toBe(
+      "bets recorded since August 2026"
     );
-    expect(T.numeros.apostasSemPeriodo(11)).toBe("apostas registradas");
-    expect(T.numeros.acerto).toBe("taxa de acerto");
-    expect(T.numeros.roi).toBe("de ROI");
+    expect(T.numeros.apostasSemPeriodo(11)).toBe("bets recorded");
+    expect(T.numeros.acerto).toBe("win rate");
+    expect(T.numeros.roi).toBe("ROI");
     expect(T.numeros.bot).toBe("24/7");
-    expect(T.numeros.botRotulo).toBe("bot automático");
+    expect(T.numeros.botRotulo).toBe("automated bot");
   });
 
   // A nota do topo do arquivo dizia que o plural por ternário valia "para
   // `numeros.dias` e para mais nada nesta tela". Estava errada: `apostas` tem a
   // mesma estrutura e não escolhia o plural. Com uma aposta só, a faixa dizia
-  // "1 apostas registradas" — e errava **duas** palavras, porque o particípio
-  // concorda junto. É a #180.
-  it("a faixa concorda o particípio junto do substantivo", () => {
-    expect(T.numeros.apostas({ quantas: 1, desde: "agosto de 2026" })).toBe(
-      "aposta registrada desde agosto de 2026"
+  // "1 apostas registradas" — e errava **duas** palavras, porque em português o
+  // particípio concorda junto do substantivo. Em inglês só o substantivo muda, e
+  // o defeito sairia como "1 bets recorded". É a #180.
+  it("a faixa escolhe o singular quando a aposta é uma só", () => {
+    expect(T.numeros.apostas({ quantas: 1, desde: "August 2026" })).toBe(
+      "bet recorded since August 2026"
     );
-    expect(T.numeros.apostasSemPeriodo(1)).toBe("aposta registrada");
+    expect(T.numeros.apostasSemPeriodo(1)).toBe("bet recorded");
 
     // Zero no plural, como o resto do site.
-    expect(T.numeros.apostasSemPeriodo(0)).toBe("apostas registradas");
-    expect(T.numeros.apostas({ quantas: 2, desde: "ago/26" })).toBe(
-      "apostas registradas desde ago/26"
+    expect(T.numeros.apostasSemPeriodo(0)).toBe("bets recorded");
+    expect(T.numeros.apostas({ quantas: 2, desde: "Aug 2026" })).toBe(
+      "bets recorded since Aug 2026"
     );
   });
 
   it("a prévia do Painel repete os rótulos dele, de propósito", () => {
-    expect(T.previa.lucro.titulo).toBe("Lucro Acumulado");
-    expect(T.previa.acerto.titulo).toBe("Taxa de Acerto");
+    expect(T.previa.lucro.titulo).toBe("Cumulative Profit");
+    expect(T.previa.acerto.titulo).toBe("Win Rate");
     expect(T.previa.roi.titulo).toBe("ROI");
-    expect(T.previa.lucro.unidades("4,61")).toBe("4,61u acumuladas");
+    expect(T.previa.lucro.unidades("4.61")).toBe("4.61u accumulated");
     expect(T.previa.acerto.placar({ greens: "5", reds: "3" })).toBe("5 green · 3 red");
-    expect(T.previa.roi.oddMedia("2,28")).toBe("odd média 2,28");
+    expect(T.previa.roi.oddMedia("2.28")).toBe("average odd 2.28");
   });
 
   it("o ramo sem planilha, que a suíte de tela não alcança, fica travado aqui", () => {
     expect(T.previa.semValor).toBe("—");
-    expect(T.previa.lucro.semDado).toBe("histórico completo");
-    expect(T.previa.acerto.semDado).toBe("sobre apostas finalizadas");
-    expect(T.previa.roi.semDado).toBe("lucro sobre o total apostado");
+    expect(T.previa.lucro.semDado).toBe("full history");
+    expect(T.previa.acerto.semDado).toBe("of settled bets");
+    expect(T.previa.roi.semDado).toBe("profit over total staked");
   });
 
   it("o endereço desenhado na barra falsa é o mesmo caminho do botão", () => {
@@ -129,43 +130,43 @@ describe("texto da home", () => {
   });
 
   it("o título das funcionalidades vem em duas linhas, para quebrar onde quiser", () => {
-    expect(T.funcionalidades.selo).toBe("Funcionalidades");
+    expect(T.funcionalidades.selo).toBe("Features");
     expect(T.funcionalidades.titulo).toEqual([
-      "Tudo que você precisa,",
-      "nada que não precisa.",
+      "Everything you need,",
+      "nothing you don't.",
     ]);
   });
 
   it("os cinco cartões saem inteiros, sem espaço perdido na emenda", () => {
     const f = T.funcionalidades;
-    expect(f.registro.titulo).toBe("Registro automático");
+    expect(f.registro.titulo).toBe("Automatic Recording");
     expect(f.registro.texto).toBe(
-      "Cada entrada enviada no canal vira uma linha na planilha automaticamente, " +
-        "com partida, mercado, odd e valor. Sem digitação manual e sem esquecer nenhuma."
+      "Every tip sent on the channel becomes a row in the spreadsheet automatically, " +
+        "with match, market, odd and stake. No manual typing and none missed."
     );
-    expect(f.planilha.titulo).toBe("Planilha Sincronizada");
+    expect(f.planilha.titulo).toBe("Synced Spreadsheet");
     expect(f.planilha.texto).toBe(
-      "A planilha no Google Sheets continua viva e é a fonte de tudo que aparece " +
-        "aqui — aberta para conferência linha a linha."
+      "The Google Sheets spreadsheet stays live and is the source of everything you " +
+        "see here — open for row-by-row checking."
     );
-    expect(f.adms.titulo).toBe("Análise por Adm");
+    expect(f.adms.titulo).toBe("Analysis by Tipster");
     expect(f.adms.texto).toBe(
-      "Descubra quem realmente coloca dinheiro no seu bolso e quem dá prejuízo, " +
-        "com acerto, volume e ROI de cada um."
+      "Find out who really puts money in your pocket and who runs at a loss, " +
+        "with win rate, volume and ROI for each one."
     );
-    expect(f.estatisticas.titulo).toBe("Estatísticas Completas");
+    expect(f.estatisticas.titulo).toBe("Complete Statistics");
     expect(f.estatisticas.texto).toBe(
-      "Lucro por esporte, casa, odds médias e ROI real — mês a mês, incluindo os " +
-        "meses negativos."
+      "Profit by sport, bookmaker, average odds and real ROI — month by month, " +
+        "including the negative months."
     );
   });
 
   it("o cartão da banca fala em unidade e não cita moeda", () => {
-    expect(T.funcionalidades.banca.titulo).toBe("Gestão de Banca");
+    expect(T.funcionalidades.banca.titulo).toBe("Bankroll Management");
     expect(T.funcionalidades.banca.texto).toBe(
-      "Controle por unidades, como as tips saem no canal, com travas de " +
-        "segurança e limites máximos. Quem preferir dinheiro diz quanto vale 1u " +
-        "e vê o histórico inteiro na própria banca."
+      "Control in units, the way tips go out on the channel, with safety " +
+        "locks and maximum limits. Prefer money? Say what 1u is worth and see " +
+        "the whole history in your own bankroll."
     );
 
     // O cartão era o único da home com valor em reais dentro. Com o público
@@ -175,24 +176,25 @@ describe("texto da home", () => {
   });
 
   it("os três passos saem na ordem e inteiros", () => {
-    expect(T.passos.selo).toBe("Como Funciona");
-    expect(T.passos.titulo).toBe("Três passos. Sem complicação.");
+    expect(T.passos.selo).toBe("How It Works");
+    expect(T.passos.titulo).toBe("Three steps. No fuss.");
     expect([
       T.passos.entrada.titulo,
       T.passos.registro.titulo,
       T.passos.conferencia.titulo,
-    ]).toEqual(["A entrada chega", "Entra na planilha", "Você confere"]);
+    ]).toEqual(["The tip arrives", "It goes into the spreadsheet", "You check"]);
     expect(T.passos.entrada.texto).toBe(
-      "O adm envia a aposta no canal do Telegram, com a casa, o mercado e a odd."
+      "The tipster sends the bet on the Telegram channel, with the bookmaker, the " +
+        "market and the odd."
     );
     expect(T.passos.registro.texto).toBe(
-      "Toda entrada é registrada na hora — green, red ou anulada. Nada fica de fora."
+      "Every tip is recorded right away — green, red or void. Nothing is left out."
     );
     expect(T.passos.conferencia.texto).toBe(
-      "Os números deste site saem dessa planilha, que fica aberta para consulta a " +
-        "qualquer momento."
+      "The numbers on this site come from that spreadsheet, which stays open to " +
+        "check at any time."
     );
-    expect(T.passos.link).toBe("Outras dúvidas frequentes");
+    expect(T.passos.link).toBe("More frequently asked questions");
   });
 
   it("nenhuma entrada de texto começa ou termina com espaço", () => {

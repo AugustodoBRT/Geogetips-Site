@@ -9,7 +9,7 @@
  *
  * ## Os rótulos vêm em caixa alta de verdade
  *
- * "APOSTAS", "TAXA DE ACERTO" e "RESULTADO" estão em maiúsculas **na string**,
+ * "BETS", "WIN RATE" e "RESULT" estão em maiúsculas **na string**,
  * e não por CSS como os rótulos equivalentes do Painel. No desenho da imagem
  * não há `text-transform` em que confiar, então a caixa é do texto.
  *
@@ -25,7 +25,7 @@
  *
  * ## O que não entra
  *
- * **O título.** "Suas apostas merecem / matemática de verdade." está em
+ * **O título.** "Your bets deserve / real maths." está em
  * `home.ts`, no `hero`, porque sai aqui **e** no `<h1>` da home — e a home é
  * a dona dele; esta imagem o cita. Saiu de `src/lib/constants.ts` na #151.
  *
@@ -45,16 +45,16 @@ const COMPARTILHAMENTO = {
    * É o que um leitor de tela anuncia no lugar do cartão, e o que aparece
    * quando a imagem não carrega.
    */
-  alt: "GeogeTips — análise e resultados de apostas esportivas",
+  alt: "GeogeTips — sports betting analysis and results",
 
   /** A linha de baixo, que resume o site numa frase. */
-  rodape: "Registro, análise e controle de banca — em dados, não achismo.",
+  rodape: "Recording, analysis and bankroll control — on data, not hunches.",
 
   /** Os rótulos das três métricas. Em caixa alta de verdade — ver o topo. */
   metricas: {
-    apostas: "APOSTAS",
-    acerto: "TAXA DE ACERTO",
-    resultado: "RESULTADO",
+    apostas: "BETS",
+    acerto: "WIN RATE",
+    resultado: "RESULT",
   },
 } as const;
 

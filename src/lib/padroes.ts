@@ -9,8 +9,8 @@
  *
  * Por isso eles moram aqui, e **não** em `src/texto/`. A fronteira da #127 é
  * essa: `src/texto/` é o que a pessoa lê; este arquivo é o que o código
- * compara. Quando a virada de idioma vier, `src/texto/` se traduz inteiro e
- * este arquivo **não se traduz**.
+ * compara. A virada de idioma da #218 traduziu `src/texto/` inteiro e **não**
+ * tocou neste arquivo.
  *
  * ## Módulo folha, de propósito
  *
@@ -26,16 +26,18 @@
  *
  * - `"—"` é sentinela em cinco lugares — a data que não deu para ler. Nos
  *   outros dez é texto de tela, o travessão de "não há valor" que aparece em
- *   "odd média —" e no ROI sem apostas. Só os cinco primeiros são daqui.
- * - `"Geral"` é sentinela quando é o adm que a planilha não informou. Em
- *   `src/texto/forma.ts`, `rotuloDaAba` devolve "Geral" para o agregado de
- *   todos os meses — mesma palavra, papel sem relação nenhuma, e essa é texto
- *   de tela, que se traduz. Unificar as duas faz o selo do adm aparecer
- *   sempre, sem erro: `forma.test.ts` confere que aquele arquivo não importa
- *   nada daqui.
- * - `"Futebol"` é sentinela quando é o esporte que a planilha não informou. Em
- *   `SportBadge`, o `rotulo: "Futebol"` do catálogo é o que o selo escreve, e
- *   se traduz.
+ *   "average odd —" e no ROI sem apostas. Só os cinco primeiros são daqui.
+ * - `"Geral"` é sentinela quando é o adm que a planilha não informou. Era
+ *   homógrafo de `rotuloDaAba`, em `src/texto/forma.ts`, que escrevia "Geral"
+ *   para o agregado de todos os meses — mesma palavra, papel sem relação
+ *   nenhuma —, e a #218 traduziu aquele para "Overall": as duas já nem
+ *   coincidem. A cerca continua pelo mesmo motivo, porque unificá-las faz o
+ *   selo do adm aparecer sempre, sem erro, e `forma.test.ts` confere que
+ *   aquele arquivo não importa nada daqui.
+ * - `"Futebol"` é sentinela quando é o esporte que a planilha não informou, e
+ *   continua sendo o padrão que `SportBadge` casa. O selo guarda só a `chave`
+ *   do catálogo e escreve o rótulo de `src/texto/selos.ts`, que a #218
+ *   traduziu para "Football": aquele se traduziu, este não.
  *
  * **O que NÃO está aqui, e por quê.** `sheets.ts` também escreve
  * `"Aposta Registrada"` e `"Aposta"` quando partida e tip vêm vazias — e esses

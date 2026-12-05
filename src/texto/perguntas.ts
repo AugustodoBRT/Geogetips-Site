@@ -55,9 +55,9 @@ import type {
  * **Três respostas citam texto que mora em outro dicionário**, entre aspas
  * curvas, e o teste ao lado prende cada par:
  *
- * - `unidade` e `banca` citam o quadro "Como você quer ver os valores?", que
- *   é `unidade.titulo` de `controles.ts`;
- * - `atualizacao` cita o selo "Atualizado", que é `selo.rotulo` de `painel.ts`;
+ * - `unidade` e `banca` citam o quadro "How do you want to see the values?",
+ *   que é `unidade.titulo` de `controles.ts`;
+ * - `atualizacao` cita o selo "Updated", que é `selo.rotulo` de `painel.ts`;
  * - `como-entrar` cita o canal `@vemproGeogeTips`, que é o fim de
  *   `TELEGRAM_URL`, em `constants.ts`.
  *
@@ -69,117 +69,117 @@ function conteudo(valores: ValoresDaUnidade) {
   return {
     // --- os seis termos do método ---
     lucro: {
-      pergunta: "Como o lucro é calculado?",
+      pergunta: "How is profit calculated?",
       resposta: [
-        "O lucro de cada aposta vem da própria planilha. Numa green, é o valor apostado vezes a odd, menos o valor apostado. Numa red, é o valor apostado, negativo. Void e pendente valem zero.",
-        "O lucro de um período é a soma do lucro de todas as apostas dele.",
+        "The profit of each bet comes from the spreadsheet itself. On a green, it is the stake times the odd, minus the stake. On a red, it is the stake, negative. Void and pending are worth zero.",
+        "The profit of a period is the sum of the profit of every bet in it.",
       ],
     },
     unidade: {
-      pergunta: "Quanto vale uma unidade?",
+      pergunta: "How much is one unit worth?",
       resposta: [
-        `Uma unidade (1u) vale ${valores.uma}, então o valor em reais é o número de unidades multiplicado por ${valores.fator}: uma aposta de ${valores.aposta.unidades}u é de ${valores.aposta.reais}, e um lucro de ${valores.lucro.unidades}u é de ${valores.lucro.reais}.`,
-        "Os valores aparecem em unidades, como as tips são publicadas no canal. No quadro “Como você quer ver os valores?”, no Painel e em Apostas, dá para trocar para dinheiro e dizer quanto vale 1 unidade para você: com a unidade em R$ 20, uma aposta de 1u aparece como R$ 20, e o lucro dela acompanha.",
+        `One unit (1u) is worth ${valores.uma}, so the amount in reais is the number of units multiplied by ${valores.fator}: a bet of ${valores.aposta.unidades}u is ${valores.aposta.reais}, and a profit of ${valores.lucro.unidades}u is ${valores.lucro.reais}.`,
+        "Values appear in units, the way the tips are published in the channel. In the “How do you want to see the values?” box, on the Dashboard and in Bets, you can switch to money and say how much 1 unit is worth to you: with the unit at R$ 20, a bet of 1u shows as R$ 20, and its profit follows.",
       ],
     },
     roi: {
-      pergunta: "Como o ROI é calculado?",
+      pergunta: "How is ROI calculated?",
       resposta: [
-        "ROI é o lucro dividido pelo total apostado. É a medida que diz quanto cada real apostado rendeu, e é a que serve para comparar períodos, adms e grupos.",
-        "O total apostado inclui as apostas anuladas e as pendentes, do mesmo jeito que a planilha calcula. Por isso, enquanto há pendentes, o ROI fica um pouco mais perto de zero do que vai ficar quando elas se resolverem.",
+        "ROI is the profit divided by the total staked. It tells you how much every amount staked returned, and it is the measure for comparing periods, tipsters and groups.",
+        "The total staked includes void and pending bets, the same way the spreadsheet calculates it. So while there are pending bets, ROI sits a little closer to zero than it will once they settle.",
       ],
     },
     "taxa-de-acerto": {
-      pergunta: "Como a taxa de acerto é calculada?",
+      pergunta: "How is the win rate calculated?",
       resposta: [
-        "É o número de greens dividido pelo número de apostas decididas, ou seja, greens mais reds. Voids e pendentes ficam de fora.",
-        "Sozinha, ela não diz se um grupo ganha dinheiro. Acertar 35% em odds perto de 4 rende mais do que acertar 60% em odds perto de 1,5. Quem diz isso é o ROI.",
+        "It is the number of greens divided by the number of settled bets, that is, greens plus reds. Voids and pending bets are left out.",
+        "On its own, it does not say whether a group makes money. Hitting 35% at odds near 4 returns more than hitting 60% at odds near 1.5. ROI is what says that.",
       ],
     },
     "maior-queda": {
-      pergunta: "O que é a maior queda?",
+      pergunta: "What is max drawdown?",
       resposta: [
-        "É a maior distância entre um ponto alto da curva de lucro acumulado, fechada dia a dia, e o ponto mais baixo que veio depois dele.",
-        "Responde quanto a banca chegou a devolver antes de voltar a subir. Lucro e ROI dizem aonde o grupo chegou; a maior queda diz quanto se sofreu no caminho.",
+        "It is the largest distance between a high point of the cumulative profit curve, closed day by day, and the lowest point that came after it.",
+        "It answers how much the bankroll gave back before it started climbing again. Profit and ROI say where the group got to; max drawdown says how much it hurt on the way.",
       ],
     },
     "void-e-pendente": {
-      pergunta: "O que são apostas void e pendentes?",
+      pergunta: "What are void and pending bets?",
       resposta: [
-        "Void é a aposta anulada pela casa, por jogo cancelado ou mercado invalidado. O valor volta, o lucro é zero e ela não conta nem como acerto nem como erro.",
-        "Pendente é a aposta que ainda espera o resultado. Apostas de longo prazo, como campeão de campeonato, ficam pendentes até o evento acontecer e aparecem no fim do feed.",
+        "Void is a bet cancelled by the bookmaker, because the match was called off or the market was invalidated. The stake comes back, the profit is zero, and it counts neither as a hit nor as a miss.",
+        "Pending is a bet that is still waiting for the result. Long-term bets, like league winner, stay pending until the event happens and appear at the end of the feed.",
       ],
     },
 
     // --- as onze perguntas gerais ---
     "de-onde-vem": {
-      pergunta: "De onde vêm os números?",
+      pergunta: "Where do the numbers come from?",
       resposta: [
-        "De uma planilha pública no Google Sheets, que qualquer pessoa pode abrir. Cada aposta enviada no canal é registrada nela automaticamente por um bot, com partida, mercado, casa, odd e valor.",
-        "O site lê essa planilha e faz as contas. Nenhum número é digitado à mão aqui.",
+        "From a public spreadsheet on Google Sheets that anyone can open. Every bet sent in the channel is recorded there automatically by a bot, with match, market, bookmaker, odd and stake.",
+        "The site reads that spreadsheet and does the maths. No number is typed in by hand here.",
       ],
     },
     atualizacao: {
-      pergunta: "Com que frequência o site atualiza?",
+      pergunta: "How often does the site update?",
       resposta: [
-        "As telas releem a planilha sozinhas a cada minuto enquanto estão abertas. Um resultado lançado na planilha costuma aparecer no site em um ou dois minutos.",
-        "O selo “Atualizado”, no Painel, diz há quanto tempo foi a última leitura.",
+        "The pages reread the spreadsheet on their own every minute while they are open. A result entered in the spreadsheet usually shows up on the site within a minute or two.",
+        "The “Updated” badge, on the Dashboard, says how long ago the last read was.",
       ],
     },
     conferir: {
-      pergunta: "Dá para conferir aposta por aposta?",
+      pergunta: "Can I check bet by bet?",
       resposta: [
-        "Sim. Toda tela de números tem o link para a planilha original, e o feed de Apostas tem busca e filtros por dia, adm, casa, esporte, resultado e faixa de odd.",
+        "Yes. Every page of numbers has the link to the original spreadsheet, and the Bet Feed has search and filters by day, tipster, bookmaker, sport, result and odd range.",
       ],
     },
     adm: {
-      pergunta: "O que é um adm?",
+      pergunta: "What is a tipster?",
       resposta: [
-        "É quem envia as entradas no canal. Cada aposta registra o adm que a enviou, e a tela Adms mostra o resultado de cada um separadamente, por casa e por esporte.",
+        "It is whoever sends the tips in the channel. Every bet records the tipster who sent it, and the Tipsters page shows each one's result separately, by bookmaker and by sport.",
       ],
     },
     travas: {
-      pergunta: "O que são as travas de segurança?",
+      pergunta: "What are the safety limits?",
       resposta: [
-        `O bot lê o limite informado em cada entrada e sinaliza quando a casa aceita menos do que a unidade recomendada (base 1u = ${valores.uma}).`,
+        `The bot reads the limit given in each tip and flags when the bookmaker accepts less than the recommended unit (base 1u = ${valores.uma}).`,
       ],
     },
     "como-entrar": {
-      pergunta: "Como eu entro no grupo?",
+      pergunta: "How do I join the group?",
       resposta: [
-        "Pelo Telegram: é só abrir o canal @vemproGeogeTips e entrar. Não existe cadastro no site.",
+        "Through Telegram: just open the @vemproGeogeTips channel and join. There is no sign-up on the site.",
       ],
     },
     pago: {
-      pergunta: "O grupo é pago?",
+      pergunta: "Is the group paid?",
       resposta: [
-        "Hoje a entrada é pelo canal gratuito no Telegram. Um canal pago está em preparação e, quando abrir, vai ser anunciado no canal e aqui no site.",
+        "Today the way in is the free channel on Telegram. A paid channel is in preparation and, when it opens, it will be announced in the channel and here on the site.",
       ],
     },
     banca: {
-      pergunta: "Preciso de muita banca para acompanhar?",
+      pergunta: "Do I need a big bankroll to follow?",
       resposta: [
-        "Não existe valor mínimo. O quadro “Como você quer ver os valores?” mostra o histórico inteiro na escala da sua banca.",
-        "O que importa é a unidade ser uma parte pequena da banca, para ela aguentar as fases ruins. A maior queda, no gráfico do Painel, mostra o tamanho das fases ruins que já aconteceram.",
+        "There is no minimum. The “How do you want to see the values?” box shows the whole history on the scale of your bankroll.",
+        "What matters is the unit being a small part of the bankroll, so it can take the bad runs. Max drawdown, on the Dashboard chart, shows how big the bad runs have already been.",
       ],
     },
     garantia: {
-      pergunta: "Resultado passado garante lucro no futuro?",
+      pergunta: "Do past results guarantee future profit?",
       resposta: [
-        "Não. O histórico mostra o que aconteceu, com os meses negativos incluídos, mas não promete o que vai acontecer. Apostas envolvem risco de perda financeira.",
-        "Aposte apenas o que você pode perder e nunca para recuperar prejuízo.",
+        "No. The history shows what happened, negative months included, but it does not promise what will happen. Betting involves a risk of financial loss.",
+        "Only bet what you can afford to lose, and never to recover a loss.",
       ],
     },
     "casa-de-apostas": {
-      pergunta: "O GeogeTips é uma casa de apostas?",
+      pergunta: "Is GeogeTips a bookmaker?",
       resposta: [
-        "Não. O GeogeTips registra e analisa as entradas enviadas no canal. Não somos casa de apostas, não intermediamos apostas e não garantimos retorno.",
+        "No. GeogeTips records and analyses the tips sent in the channel. We are not a bookmaker, we do not broker bets and we do not guarantee returns.",
       ],
     },
     ajuda: {
-      pergunta: "E se o jogo deixar de ser diversão?",
+      pergunta: "What if gambling stops being fun?",
       resposta: [
-        "Procure ajuda. O Jogadores Anônimos tem grupos de apoio gratuitos, e o CVV atende pelo telefone 188, a qualquer hora. Apostas são proibidas para menores de 18 anos.",
+        "Seek help. Jogadores Anônimos runs free support groups, and the CVV answers on the 188 phone line, at any hour. Betting is prohibited for anyone under 18.",
       ],
     },
   } as const satisfies Record<IdDoFaq, TextoDaPergunta>;
@@ -188,42 +188,44 @@ function conteudo(valores: ValoresDaUnidade) {
 const PERGUNTAS = {
   /** A frase sob o título, que promete de onde vêm as respostas. */
   descricao:
-    "Como cada número do site é calculado, e o que costumam perguntar antes de " +
-    "entrar no grupo. Tudo sai da planilha pública, que continua aberta para " +
-    "conferência.",
+    "How every number on the site is calculated, and what people usually ask " +
+    "before joining the group. It all comes from the public spreadsheet, which " +
+    "stays open for checking.",
 
   /** A primeira seção: os termos do método, em cartões. */
   metodo: {
-    titulo: "Como os números são calculados",
-    descricao:
-      "As mesmas contas que a planilha faz, para os números baterem linha a linha.",
+    titulo: "How the numbers are calculated",
+    descricao: "The same maths the spreadsheet does, so the numbers match line by line.",
   },
 
   /** A segunda seção: as perguntas em sanfona. */
   grupo: {
-    titulo: "Sobre o grupo",
+    titulo: "About the group",
   },
 
   /**
    * O nome curto de cada termo do método, no `<dt>` do cartão.
    *
-   * Indexado pelo `id`, que é a âncora da página — `/perguntas#roi` sai de
-   * `painel/page.tsx`. A chave **não** se traduz; o nome, sim.
+   * Indexado pelo `id`, que é a âncora da página — `/en/faq#roi` sai de
+   * `[locale]/dashboard/page.tsx`. A chave **não** se traduz; o nome, sim.
    *
    * "ROI" fica em caixa alta porque é sigla, e as outras cinco são capitalizadas
    * só na primeira: é o que a tela escrevia, e o `<dt>` não tem
-   * `text-transform` nenhum. "Taxa de acerto" está também em `painel.ts` e em
-   * `estatisticas.ts`, com outra caixa ("Taxa de Acerto"), e as duas ficam
-   * separadas pelo mesmo motivo que o resto do dicionário registra: telas
-   * diferentes, ciclos diferentes.
+   * `text-transform` nenhum. A mesma palavra está em mais seis arquivos, em
+   * duas caixas: "Win Rate" nos cartões de indicador de `painel.ts`,
+   * `apostas.ts`, `home.ts` e `historico.ts`, e "Win rate" aqui, em
+   * `estatisticas.ts`, em `adms.ts` e na coluna de tabela do próprio
+   * `historico.ts` — que é o único nos dois grupos. O que separa as duas não
+   * é a tela, é o papel — rótulo de cartão contra nome curto de termo —, e em
+   * português a divisão era a mesma ("Taxa de Acerto" contra "Acerto").
    */
   termos: {
-    lucro: "Lucro",
-    unidade: "Unidade",
+    lucro: "Profit",
+    unidade: "Unit",
     roi: "ROI",
-    "taxa-de-acerto": "Taxa de acerto",
-    "maior-queda": "Maior queda",
-    "void-e-pendente": "Void e pendente",
+    "taxa-de-acerto": "Win rate",
+    "maior-queda": "Max drawdown",
+    "void-e-pendente": "Void and pending",
   } as const satisfies Record<IdDoTermo, string>,
 
   /**
@@ -237,7 +239,9 @@ const PERGUNTAS = {
    * "Jogadores Anônimos" é o nome de uma organização **brasileira**, e o
    * destino é `jogadoresanonimos.com.br`. Traduzir o rótulo para "Gamblers
    * Anonymous" sem trocar o destino manda quem está pedindo ajuda para um site
-   * noutro idioma — e nada no código reclamaria.
+   * noutro idioma — e nada no código reclamaria. Por isso o rótulo **não** foi
+   * traduzido na #218: é o nome próprio da organização que o `href` abre, e
+   * trocar os dois é a #130.
    *
    * É o contrário dos 99 nomes de casa, que `selos.ts` deixou fora do
    * dicionário por serem marca: este **precisa** mudar com o idioma, porque o
@@ -245,10 +249,10 @@ const PERGUNTAS = {
    * ao lado trava o par, para a mudança passar por quem decide os dois.
    */
   acoes: {
-    planilha: "Abrir a planilha pública",
-    feed: "Ir para o feed de Apostas",
-    adms: "Ver os adms",
-    telegram: "Abrir o canal no Telegram",
+    planilha: "Open the public spreadsheet",
+    feed: "Go to the Bet Feed",
+    adms: "See the tipsters",
+    telegram: "Open the channel on Telegram",
     ajuda: "Jogadores Anônimos",
   } as const satisfies Record<IdDaAcao, string>,
 

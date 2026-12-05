@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { VALOR_UNIDADE } from "./constants";
-import { formatarReais } from "./format";
+import { formatarDecimal, formatarReais } from "./format";
 import {
   dadosEstruturados,
   type IdDoFaq,
@@ -43,7 +43,7 @@ describe("perguntas", () => {
 
 describe("as contas da unidade", () => {
   // O exemplo e a conta dele são um par, e é por isso que moram juntos: a
-  // frase escreve "uma aposta de 2u é de R$ 200,00". Se o "2" fosse palavra, no
+  // frase escreve "a bet of 2u is R$ 200,00". Se o "2" fosse palavra, no
   // dicionário, e o "× 2" fosse conta, aqui, trocar o exemplo na tradução
   // deixaria o valor para trás sem nada ficar vermelho.
   it("cada exemplo tem as unidades e os reais de acordo", () => {
@@ -58,7 +58,12 @@ describe("as contas da unidade", () => {
   it("inteiro sai sem casas e fracionário com duas, como as frases escrevem", () => {
     const v = valoresDaUnidade();
     expect(v.aposta.unidades).toBe("2");
-    expect(v.lucro.unidades).toBe("9,35");
+    // O fracionário vem pelo formatador, e não como "9,35" literal: o que esta
+    // linha prende é a regra de `exemplo()` — duas casas quando há centavos —, e
+    // não o separador, que é de `format.ts` e muda com o idioma. Com o literal,
+    // a virada do separador deixaria vermelho um teste que não fala de idioma.
+    expect(v.lucro.unidades).toBe(formatarDecimal(9.35, 2));
+    expect(v.lucro.unidades).toMatch(/^9[.,]35$/);
   });
 
   it("a base e o fator saem da mesma constante", () => {

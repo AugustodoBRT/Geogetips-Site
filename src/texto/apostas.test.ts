@@ -33,18 +33,21 @@ const corrido = (partes: readonly Trecho[]) =>
 const destaques = (partes: readonly Trecho[]) =>
   partes.filter((p): p is Exclude<Trecho, string> => typeof p !== "string");
 
-const MES: Periodo = { prefixo: "de", nome: "Agosto26" };
-const TODAS: Periodo = { prefixo: "de", nome: "todos os meses" };
+// As duas preposições são as que `periodoDaAba` monta em `forma.ts`: em inglês
+// ela muda entre o mês e o agregado. O nome do mês é a aba da planilha, e não
+// se traduz.
+const MES: Periodo = { prefixo: "in", nome: "Agosto26" };
+const TODAS: Periodo = { prefixo: "over", nome: "all months" };
 
 describe("texto das apostas", () => {
-  it("o subtítulo sai como a tela escrevia, nas quatro formas medidas", () => {
-    expect(corrido(T.escopo(MES, ""))).toBe("Feed cronológico de Agosto26.");
-    expect(corrido(T.escopo(MES, "24/08/2026 a 26/08/2026"))).toBe(
-      "Feed cronológico de Agosto26 (24/08/2026 a 26/08/2026)."
+  it("o subtítulo sai nas quatro formas medidas, agora em inglês", () => {
+    expect(corrido(T.escopo(MES, ""))).toBe("Chronological feed in Agosto26.");
+    expect(corrido(T.escopo(MES, "24 Aug 2026 to 26 Aug 2026"))).toBe(
+      "Chronological feed in Agosto26 (24 Aug 2026 to 26 Aug 2026)."
     );
-    expect(corrido(T.escopo(TODAS, ""))).toBe("Feed cronológico de todos os meses.");
-    expect(corrido(T.escopo(TODAS, "dia 25/08/2026"))).toBe(
-      "Feed cronológico de todos os meses (dia 25/08/2026)."
+    expect(corrido(T.escopo(TODAS, ""))).toBe("Chronological feed over all months.");
+    expect(corrido(T.escopo(TODAS, "on 25 Aug 2026"))).toBe(
+      "Chronological feed over all months (on 25 Aug 2026)."
     );
   });
 
@@ -52,31 +55,40 @@ describe("texto das apostas", () => {
     // É a divergência que `painel.ts` anuncia: lá o intervalo vai em <strong>,
     // aqui o parêntese sai sem destaque nenhum. Um destaque só não precisa de
     // papel — quem desenha é a tela.
-    const comIntervalo = T.escopo(MES, "24/08/2026 a 26/08/2026");
+    const comIntervalo = T.escopo(MES, "24 Aug 2026 to 26 Aug 2026");
     expect(destaques(comIntervalo)).toEqual([{ forte: "Agosto26" }]);
     expect(destaques(comIntervalo).every((d) => d.papel === undefined)).toBe(true);
-    expect(destaques(T.escopo(TODAS, ""))).toEqual([{ forte: "todos os meses" }]);
+    expect(destaques(T.escopo(TODAS, ""))).toEqual([{ forte: "all months" }]);
   });
 
   // Invertida na #180: cobrava "Baixar as 1 apostas", para o conserto ser uma
   // decisão com vermelho junto.
-  it("o título do CSV concorda o artigo junto do substantivo", () => {
-    // Uma só: o artigo muda com o substantivo, e é por isso que são duas frases
-    // inteiras em vez de uma com `contagem` no meio.
+  it("o título do CSV põe a aposta no singular quando é uma só", () => {
+    // Em português era o **artigo** que mudava junto do substantivo, e era por
+    // isso que são duas frases inteiras em vez de uma com `contagem` no meio.
+    // Em inglês o artigo é "the" nos dois ramos, e sobrou a palavra — ver o
+    // topo de `apostas.ts`.
     expect(T.csv.titulo(1)).toBe(
-      "Baixar a 1 aposta do filtro, para abrir no Excel ou no Google Sheets"
+      "Download the 1 bet in the filter, to open in Excel or Google Sheets"
     );
-    // Zero vem no plural, e está certo em português do Brasil — é a mesma regra
-    // que `forma.test.ts` fixa para `contagem`.
+    // Zero vem no plural, e em inglês também é o certo — é a mesma regra que
+    // `forma.test.ts` fixa para `contagem`.
     expect(T.csv.titulo(0)).toBe(
-      "Baixar as 0 apostas do filtro, para abrir no Excel ou no Google Sheets"
+      "Download the 0 bets in the filter, to open in Excel or Google Sheets"
     );
     expect(T.csv.titulo(7)).toBe(
-      "Baixar as 7 apostas do filtro, para abrir no Excel ou no Google Sheets"
+      "Download the 7 bets in the filter, to open in Excel or Google Sheets"
     );
-    // O milhar vem com separador, porque a entrada agora recebe número cru e
-    // formata aqui dentro.
-    expect(T.csv.titulo(1000)).toContain("as 1.000 apostas");
+    // O milhar vem com separador, porque a entrada recebe número cru e formata
+    // aqui dentro. **Qual** separador é da camada de formatação
+    // (`LOCALE_DOS_NUMEROS`, em `src/lib/format.ts`), e não deste arquivo — e é
+    // por isso que a frase fica datilografada e só o separador é classe de
+    // caracteres. Chamar `formatarInteiro` dos dois lados, como esta linha fazia,
+    // deixava a parte numérica tautológica: ficaria verde até se o separador
+    // desaparecesse, e o comentário acima passaria a afirmar o que nada prova.
+    expect(T.csv.titulo(1000)).toMatch(
+      /^Download the 1[.,]000 bets in the filter, to open in Excel or Google Sheets$/
+    );
   });
 
   it("o rodapé do Green/Red emenda a anulada com espaço e ponto médio", () => {
@@ -89,28 +101,31 @@ describe("texto das apostas", () => {
   });
 
   it("a odd média aceita o número e o travessão", () => {
-    expect(T.resumo.oddMedia("2,10")).toBe("odd média 2,10");
-    expect(T.resumo.oddMedia(T.resumo.semValor)).toBe("odd média —");
+    expect(T.resumo.oddMedia("2.10")).toBe("average odd 2.10");
+    expect(T.resumo.oddMedia(T.resumo.semValor)).toBe("average odd —");
   });
 
   it("os cinco rótulos do filtro de resultado saem na forma medida", () => {
     // As chaves são o estado, a comparação contra `bet.resultado` e o
-    // `?resultado=` do endereço. Só o lado direito é texto.
+    // `?resultado=` do endereço. Só o lado direito é texto — e por isso
+    // "Pendente" virou "Pending" sem o `?resultado=pendente` mudar.
     expect(T.resultado.rotulos).toEqual({
-      TODAS: "Todas",
+      TODAS: "All",
       GREEN: "Green",
       RED: "Red",
       VOID: "Void",
-      PENDENTE: "Pendente",
+      PENDENTE: "Pending",
     });
   });
 
   it("os rótulos das faixas de odd trazem os limiares e a meia-risca", () => {
+    // O decimal é ponto, como o resto dos números em inglês, e está escrito à
+    // mão: estes quatro não passam por `LOCALE_DOS_NUMEROS`.
     expect(T.odd.faixas).toEqual({
-      TODAS: "Todas",
-      BAIXA: "< 1,8",
-      MEDIA: "1,8 – 3,0",
-      ALTA: "> 3,0",
+      TODAS: "All",
+      BAIXA: "< 1.8",
+      MEDIA: "1.8 – 3.0",
+      ALTA: "> 3.0",
     });
     // Meia-risca (U+2013), não hífen: os dois são indistinguíveis numa revisão.
     expect(T.odd.faixas.MEDIA).toContain("–");
@@ -122,25 +137,26 @@ describe("texto das apostas", () => {
   });
 
   it("a contagem do dia usa a função comum, com os parênteses", () => {
-    expect(T.dias.contagem(1)).toBe("(1 aposta)");
-    expect(T.dias.contagem(2)).toBe("(2 apostas)");
-    expect(T.dias.contagem(3)).toBe("(3 apostas)");
-    // Zero é plural em português do Brasil, e `contagem` congela isso de
-    // propósito — ver `forma.ts`.
-    expect(T.dias.contagem(0)).toBe("(0 apostas)");
+    expect(T.dias.contagem(1)).toBe("(1 bet)");
+    expect(T.dias.contagem(2)).toBe("(2 bets)");
+    expect(T.dias.contagem(3)).toBe("(3 bets)");
+    // Zero é plural, e `contagem` congela isso de propósito — era o que o
+    // português do Brasil pedia, e é também o que o inglês pede. Ver `forma.ts`.
+    expect(T.dias.contagem(0)).toBe("(0 bets)");
   });
 
   it("as duas ausências são frases diferentes", () => {
-    expect(T.vazio.naAba(MES)).toBe("Nenhuma aposta registrada de Agosto26.");
-    expect(T.vazio.naAba(TODAS)).toBe("Nenhuma aposta registrada de todos os meses.");
-    expect(T.vazio.nosFiltros).toBe("Nenhuma aposta corresponde aos filtros.");
+    expect(T.vazio.naAba(MES)).toBe("No bets recorded in Agosto26.");
+    expect(T.vazio.naAba(TODAS)).toBe("No bets recorded over all months.");
+    expect(T.vazio.nosFiltros).toBe("No bets match the filters.");
   });
 
   it("a linha da aposta nomeia a partida e o mercado, e o retrato confere", () => {
+    // A partida e a tip vêm da planilha e entram cruas: "Gols" aqui é dado.
     expect(T.linha.aria({ partida: "Palmeiras x Flamengo", tip: "Over 2.5 Gols" })).toBe(
-      "Ver detalhes: Palmeiras x Flamengo, Over 2.5 Gols"
+      "View details: Palmeiras x Flamengo, Over 2.5 Gols"
     );
-    expect(T.linha.odd("2,10")).toBe("@2,10");
+    expect(T.linha.odd("2.10")).toBe("@2.10");
   });
 
   it("os dois travessões da tela são entradas separadas", () => {
@@ -153,8 +169,8 @@ describe("texto das apostas", () => {
   });
 
   it("a tabela tem a legenda falada e os oito cabeçalhos na ordem das colunas", () => {
-    expect(T.tabela.legenda({ prefixo: "de", nome: "Novembro26" })).toBe(
-      "Apostas registradas de Novembro26"
+    expect(T.tabela.legenda({ prefixo: "in", nome: "Novembro26" })).toBe(
+      "Bets recorded in Novembro26"
     );
     expect([
       T.tabela.data,
@@ -166,57 +182,60 @@ describe("texto das apostas", () => {
       T.tabela.status,
       T.tabela.lucro,
     ]).toEqual([
-      "Data",
-      "Esporte",
-      "Partida / Mercado",
-      "Casa",
+      "Date",
+      "Sport",
+      "Match / Market",
+      "Bookmaker",
       "Odd",
-      "Valor",
+      "Stake",
       "Status",
-      "Lucro",
+      "Profit",
     ]);
   });
 
   it("o rodapé da tabela, que a suíte de tela não alcança, fica travado aqui", () => {
-    expect(T.mais.rotulo(100)).toBe("Mostrar mais 100");
-    expect(T.mais.quantos({ exibindo: "100", total: "2.452" })).toBe(
-      "Exibindo 100 de 2.452 apostas"
+    expect(T.mais.rotulo(100)).toBe("Show 100 more");
+    // Os dois números chegam já formatados, e quem formata é `format.ts`.
+    expect(T.mais.quantos({ exibindo: "100", total: "2,452" })).toBe(
+      "Showing 100 of 2,452 bets"
     );
   });
 
   it("os três filtros múltiplos têm rótulo vazio e substantivo", () => {
     // O `vazio` sai em dois papéis dentro do SeletorMultiplo — rótulo do botão
-    // e nome da lista aberta —, e o substantivo entra em "2 casas" e em
-    // "Limpar filtro de casas", que ainda moram naquele componente.
-    expect(T.filtros.esportes.vazio).toBe("Todos os Esportes");
-    expect(T.filtros.casas.vazio).toBe("Todas as Casas");
-    expect(T.filtros.adms.vazio).toBe("Todos os Adms");
+    // e nome da lista aberta —, e o substantivo entra na contagem
+    // ("2 bookmakers") e na frase de limpar o filtro, que moram em
+    // `controles.ts`: as duas metades têm de virar juntas.
+    expect(T.filtros.esportes.vazio).toBe("All Sports");
+    expect(T.filtros.casas.vazio).toBe("All Bookmakers");
+    expect(T.filtros.adms.vazio).toBe("All Tipsters");
     expect([
       T.filtros.esportes.substantivo,
       T.filtros.casas.substantivo,
       T.filtros.adms.substantivo,
-    ]).toEqual(["esportes", "casas", "adms"]);
+    ]).toEqual(["sports", "bookmakers", "tipsters"]);
   });
 
   it("os rótulos que a suíte de tela segura estão escritos como ela os procura", () => {
     // Dez arquivos de `e2e/` acham elemento por estes textos. Mudar um aqui
     // sem mudar lá derruba a suíte — barulhento, que é o caso fácil; este
     // teste é a primeira linha vermelha, antes de a suíte rodar.
-    expect(T.csv.rotulo).toBe("Baixar CSV");
-    expect(T.busca.rotulo).toBe("Buscar apostas");
-    expect(T.busca.dica).toBe("Buscar partida, mercado, casa, adm...");
-    expect(T.dias.expandir).toBe("Expandir tudo");
-    expect(T.dias.recolher).toBe("Recolher tudo");
-    expect(T.resultado.aria).toBe("Filtrar por resultado");
-    expect(T.odd.aria).toBe("Filtrar por faixa de odd");
-    expect(T.vista.aria).toBe("Modo de visualização");
-    expect(T.vista.cartoes).toBe("Visualizar em cartões");
-    expect(T.vista.tabela).toBe("Visualizar em tabela");
+    expect(T.csv.rotulo).toBe("Download CSV");
+    expect(T.busca.rotulo).toBe("Search bets");
+    // As três reticências são três pontos, como antes: só as palavras viraram.
+    expect(T.busca.dica).toBe("Search match, market, bookmaker, tipster...");
+    expect(T.dias.expandir).toBe("Expand all");
+    expect(T.dias.recolher).toBe("Collapse all");
+    expect(T.resultado.aria).toBe("Filter by result");
+    expect(T.odd.aria).toBe("Filter by odd range");
+    expect(T.vista.aria).toBe("View mode");
+    expect(T.vista.cartoes).toBe("View as cards");
+    expect(T.vista.tabela).toBe("View as table");
     expect([T.resumo.lucro, T.resumo.greenRed, T.resumo.acerto, T.resumo.roi]).toEqual([
-      "Lucro do Filtro",
+      "Filter Profit",
       "Green / Red",
-      "Taxa de Acerto",
-      "ROI do Filtro",
+      "Win Rate",
+      "Filter ROI",
     ]);
   });
   // O diálogo de detalhe. Os textos foram lidos do diálogo aberto no site
@@ -225,24 +244,24 @@ describe("texto das apostas", () => {
   it("o diálogo se anuncia pela partida e numera a linha da planilha", () => {
     const D = T.detalhe;
     expect(D.rotulo("Barcelona x Real Madrid")).toBe(
-      "Detalhe da aposta: Barcelona x Real Madrid"
+      "Bet details: Barcelona x Real Madrid"
     );
     expect(D.id("bet-1")).toBe("ID: bet-1");
-    expect(D.fechar).toBe("Fechar detalhes");
+    expect(D.fechar).toBe("Close details");
   });
 
-  it("os rótulos dos campos saem como o diálogo escrevia", () => {
+  it("os rótulos dos campos saem na forma em inglês", () => {
     const D = T.detalhe;
-    expect(D.partida).toBe("Partida / Confronto");
-    expect(D.tip).toBe("Mercado / Tip");
+    expect(D.partida).toBe("Match / Fixture");
+    expect(D.tip).toBe("Market / Tip");
     expect(D.odd).toBe("Odd");
-    expect(D.valor).toBe("Valor");
-    expect(D.lucro).toBe("Lucro / Perda");
+    expect(D.valor).toBe("Stake");
+    expect(D.lucro).toBe("Profit / Loss");
     expect(D.semLucro).toBe("—");
-    expect(D.esporte).toBe("Esporte:");
-    expect(D.casa).toBe("Casa:");
-    expect(D.adm).toBe("Adm:");
-    expect(D.data).toBe("Data:");
+    expect(D.esporte).toBe("Sport:");
+    expect(D.casa).toBe("Bookmaker:");
+    expect(D.adm).toBe("Tipster:");
+    expect(D.data).toBe("Date:");
   });
 
   it("os rótulos do diálogo não são os da tabela, mesmo quando a palavra é a mesma", () => {
@@ -251,13 +270,13 @@ describe("texto das apostas", () => {
     expect(T.detalhe.odd).toBe(T.tabela.odd);
     expect(T.detalhe.valor).toBe(T.tabela.valor);
     expect(T.detalhe.lucro).not.toBe(T.tabela.lucro);
-    expect(T.tabela.lucro).toBe("Lucro");
+    expect(T.tabela.lucro).toBe("Profit");
   });
 
   it("os dois botões do rodapé do diálogo, e o que o de copiar vira", () => {
-    expect(T.detalhe.copiar).toBe("Copiar tip");
-    expect(T.detalhe.copiado).toBe("Copiado!");
-    expect(T.detalhe.fecharBotao).toBe("Fechar");
+    expect(T.detalhe.copiar).toBe("Copy tip");
+    expect(T.detalhe.copiado).toBe("Copied!");
+    expect(T.detalhe.fecharBotao).toBe("Close");
     // O de cima é só ícone e tem nome acessível; o de baixo é escrito.
     expect(T.detalhe.fecharBotao).not.toBe(T.detalhe.fechar);
   });

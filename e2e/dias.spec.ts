@@ -15,13 +15,13 @@ function cabecalhos(page: Page) {
 }
 
 function cartoes(page: Page) {
-  return page.getByRole("button", { name: /^Ver detalhes: / });
+  return page.getByRole("button", { name: /^View details: / });
 }
 
-/** O número entre parênteses no cabeçalho: "(3 apostas)" → 3. */
+/** O número entre parênteses no cabeçalho: "(3 bets)" → 3. */
 async function contagemDoCabecalho(cabecalho: Locator) {
   const texto = (await cabecalho.textContent()) ?? "";
-  return Number(texto.match(/\((\d+) apostas?\)/)?.[1]);
+  return Number(texto.match(/\((\d+) bets?\)/)?.[1]);
 }
 
 test.beforeEach(async ({ page }) => {
@@ -29,8 +29,8 @@ test.beforeEach(async ({ page }) => {
   await expect(cartoes(page).first()).toBeVisible({ timeout: 15_000 });
 });
 
-test("o feed não tem mais Top Adms", async ({ page }) => {
-  await expect(page.getByText(/Top Adms/)).toHaveCount(0);
+test("o feed não tem mais Top Tipsters", async ({ page }) => {
+  await expect(page.getByText(/Top Tipsters/)).toHaveCount(0);
 });
 
 test("recolher tudo deixa só os dias, e cada dia abre com a contagem que promete", async ({
@@ -39,7 +39,7 @@ test("recolher tudo deixa só os dias, e cada dia abre com a contagem que promet
   const dias = cabecalhos(page);
   expect(await dias.count()).toBeGreaterThan(1);
 
-  await page.getByRole("button", { name: "Recolher tudo" }).click();
+  await page.getByRole("button", { name: "Collapse all" }).click();
   await expect(cartoes(page)).toHaveCount(0);
 
   // Abre o segundo dia, e só ele.
@@ -55,10 +55,10 @@ test("recolher tudo deixa só os dias, e cada dia abre com a contagem que promet
 });
 
 test("expandir tudo abre todas as apostas do filtro", async ({ page }) => {
-  await page.getByRole("button", { name: "Recolher tudo" }).click();
+  await page.getByRole("button", { name: "Collapse all" }).click();
   await expect(cartoes(page)).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Expandir tudo" }).click();
+  await page.getByRole("button", { name: "Expand all" }).click();
 
   // A soma dos cabeçalhos é o total de cartões — nenhum dia esconde aposta.
   let soma = 0;
@@ -71,30 +71,30 @@ test("expandir tudo abre todas as apostas do filtro", async ({ page }) => {
 test("um botão só alterna entre recolher e expandir, conforme a ação anterior", async ({
   page,
 }) => {
-  const alternar = page.getByRole("button", { name: /^(Recolher|Expandir) tudo$/ });
+  const alternar = page.getByRole("button", { name: /^(Collapse|Expand) all$/ });
   await expect(alternar).toHaveCount(1);
 
   // Mora na barra de filtros, ao lado da faixa de odd — sem linha própria.
   const barraDaOdd = page
-    .getByRole("group", { name: "Filtrar por faixa de odd" })
+    .getByRole("group", { name: "Filter by odd range" })
     .locator("..");
-  await expect(barraDaOdd.getByRole("button", { name: /tudo$/ })).toHaveCount(1);
+  await expect(barraDaOdd.getByRole("button", { name: /all$/ })).toHaveCount(1);
 
-  await expect(alternar).toHaveText("Recolher tudo");
+  await expect(alternar).toHaveText("Collapse all");
   await alternar.click();
   await expect(cartoes(page)).toHaveCount(0);
-  await expect(alternar).toHaveText("Expandir tudo");
+  await expect(alternar).toHaveText("Expand all");
 
   // Abrir um dia à mão não troca a oferta: a ação anterior foi recolher.
   await cabecalhos(page).first().click();
-  await expect(alternar).toHaveText("Expandir tudo");
+  await expect(alternar).toHaveText("Expand all");
 
   await alternar.click();
-  await expect(alternar).toHaveText("Recolher tudo");
+  await expect(alternar).toHaveText("Collapse all");
 
   // E fechar um dia à mão também não.
   await cabecalhos(page).first().click();
-  await expect(alternar).toHaveText("Recolher tudo");
+  await expect(alternar).toHaveText("Collapse all");
 });
 
 test("clicar na setinha recolhe e expande o dia", async ({ page }) => {

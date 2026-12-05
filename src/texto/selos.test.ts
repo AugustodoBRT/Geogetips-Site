@@ -9,6 +9,9 @@ import { type EsporteDoSelo, textoDosSelos } from "./selos";
  * aparecem em tela nenhuma com esse dado, e foram conferidos letra por letra
  * contra o catálogo de antes, com `git show main:`.
  *
+ * A #218 virou os onze rótulos para inglês: o que este arquivo prende agora é
+ * o rótulo traduzido, e o retrato em português fica no histórico.
+ *
  * A frase da casa não cadastrada é medida: o mock aposta na BetPix365, que não
  * está no registro, então o retrato a pegou em todas as telas de dados.
  */
@@ -16,24 +19,27 @@ import { type EsporteDoSelo, textoDosSelos } from "./selos";
 const T = textoDosSelos();
 
 describe("texto dos selos", () => {
-  it("os três esportes do mock saem como a tela escrevia", () => {
-    // Medidos no retrato: a planilha escreve "Futebol", "NBA" e "Tênis".
-    expect(T.esportes.futebol).toBe("Futebol");
-    expect(T.esportes.basquete).toBe("Basquete");
-    expect(T.esportes.tenis).toBe("Tênis");
+  it("os três esportes do mock saem no rótulo em inglês", () => {
+    // A planilha continua escrevendo "Futebol", "NBA" e "Tênis" — isso é dado,
+    // e é o padrão de busca que casa. O que sai em tela é o rótulo.
+    expect(T.esportes.futebol).toBe("Football");
+    expect(T.esportes.basquete).toBe("Basketball");
+    expect(T.esportes.tenis).toBe("Tennis");
   });
 
-  it("os outros oito rótulos do catálogo seguem como estavam", () => {
-    // Nenhum aparece com o dado do mock. Conferidos contra o componente de
-    // antes, onde eram o campo `rotulo` de cada regra.
-    expect(T.esportes.turfe).toBe("Turfe");
+  it("os outros oito rótulos do catálogo, que a suíte de tela não alcança", () => {
+    // Nenhum aparece com o dado do mock. NFL, NHL e MLB são sigla e ficam; a
+    // sigla "MMA" e o "eSports" já eram inglês. Quatro viraram palavra
+    // inglesa: Turfe, "Luta", Vôlei e Fórmula 1 — esta última só perdeu o
+    // acento.
+    expect(T.esportes.turfe).toBe("Horse Racing");
     expect(T.esportes.nfl).toBe("NFL");
     expect(T.esportes.esports).toBe("eSports");
-    expect(T.esportes.luta).toBe("MMA / Luta");
-    expect(T.esportes.volei).toBe("Vôlei");
+    expect(T.esportes.luta).toBe("MMA / Fighting");
+    expect(T.esportes.volei).toBe("Volleyball");
     expect(T.esportes.nhl).toBe("NHL");
     expect(T.esportes.mlb).toBe("MLB");
-    expect(T.esportes.formula1).toBe("Fórmula 1");
+    expect(T.esportes.formula1).toBe("Formula 1");
   });
 
   it("o catálogo tem onze rótulos, e são estas onze chaves", () => {
@@ -60,12 +66,12 @@ describe("texto dos selos", () => {
   it("a casa fora do registro leva o nome cru e o aviso", () => {
     // Medido: o mock aposta na BetPix365, que não está no registro.
     expect(T.casaNaoCadastrada("BetPix365")).toBe(
-      "BetPix365 — casa ainda não cadastrada"
+      "BetPix365 — bookmaker not yet registered"
     );
-    // O nome entra como veio da planilha, inclusive com grafia estranha: é o
-    // que deixa evidente que falta cadastrar.
+    // O nome entra como veio da planilha, inclusive com grafia estranha e em
+    // português: é dado, e é o que deixa evidente que falta cadastrar.
     expect(T.casaNaoCadastrada("casa nova")).toBe(
-      "casa nova — casa ainda não cadastrada"
+      "casa nova — bookmaker not yet registered"
     );
   });
 

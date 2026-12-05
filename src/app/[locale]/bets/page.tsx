@@ -70,7 +70,7 @@ import { ADM_GERAL, SEM_DATA } from "@/lib/padroes";
  *
  * Nos cartões o limite é por dia: os dias mais recentes abrem até somar isto, e
  * os anteriores aparecem recolhidos. Na tabela, que não tem dias, é por bloco,
- * com "Mostrar mais" no fim.
+ * com "Show N more" no fim.
  */
 const APOSTAS_POR_BLOCO = 100;
 
@@ -415,7 +415,7 @@ export default function ApostasPage() {
 
   // O feed em dias, sobre tudo o que o filtro deixa passar — e não só sobre o
   // que já está desenhado. Antes o último dia da tela podia aparecer com metade
-  // da contagem até alguém clicar em "Mostrar mais"; com o dia recolhível, o
+  // da contagem até alguém clicar em "Show N more"; com o dia recolhível, o
   // cabeçalho é o que fica à vista, e tem de falar do dia inteiro. A ordem e o
   // porquê de não reordenar estão em lib/dias.ts.
   const dias = useMemo(() => agruparPorDia(filteredBets), [filteredBets]);
@@ -439,7 +439,7 @@ export default function ApostasPage() {
     setEscolhas((anteriores) => new Map(anteriores).set(data, abrir));
   }
 
-  // Tudo ou nada apaga as escolhas de dia: "recolher tudo" que deixasse aberto
+  // Tudo ou nada apaga as escolhas de dia: "Collapse all" que deixasse aberto
   // o dia que a pessoa abriu à mão não estaria recolhendo tudo.
   function abrirTodos(abrir: boolean) {
     setAbertura(abrir ? "todos" : "nenhum");
@@ -456,7 +456,7 @@ export default function ApostasPage() {
 
   /**
    * Baixa o recorte em CSV: tudo o que o filtro deixa passar, e não só o que
-   * está desenhado — com dias recolhidos e "Mostrar mais", a tela mostra uma
+   * está desenhado — com dias recolhidos e "Show N more", a tela mostra uma
    * parte, e a planilha de quem baixa precisa do recorte inteiro. Gerado aqui
    * mesmo, sem ir ao servidor.
    */

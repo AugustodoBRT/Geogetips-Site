@@ -182,7 +182,7 @@ test("com o chunk do error.tsx atrasado, a Home hidrata sem erro", async ({ page
   // O `aria-pressed` só aparece no commit da raiz, hidratada ou remontada. Se
   // houve erro de hidratação, ele foi reportado antes de o atributo aparecer;
   // os 300 ms são folga para o evento chegar.
-  await expect(page.getByRole("button", { name: "Tema escuro" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "Dark theme" })).toHaveAttribute(
     "aria-pressed",
     /true|false/
   );

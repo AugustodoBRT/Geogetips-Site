@@ -7,12 +7,16 @@ import { contagem, type Periodo, type Trecho } from "./forma";
  * `src/app/[locale]/stats/page.tsx`: a rosca de distribuição, as médias de odd,
  * os dois cartões de Top, e os dois diálogos de detalhe com uma tabela cada.
  *
- * ## Duas inconsistências preservadas, e uma consertada
+ * ## Uma inconsistência preservada, e duas que acabaram
  *
- * **"anuladas" contra "Void (anulada)".** O `aria-label` da rosca diz
- * "anuladas"; a legenda logo ao lado dela diz "Void (anulada)". É a mesma
- * divergência que Adms tem entre a barra e o selo, aqui com a terceira
- * grafia da mesma palavra.
+ * **"anuladas" contra "Void (anulada)" acabou.** O `aria-label` da rosca dizia
+ * "anuladas" e a legenda logo ao lado dela dizia "Void (anulada)" — a terceira
+ * grafia da mesma palavra. No glossário da #218 `anulada` **é** `void`, e o
+ * parêntese da legenda era a glosa em português de uma palavra que o inglês
+ * não precisa explicar: os dois passam a dizer "void", e sobra só a regra de
+ * caixa do glossário — minúscula dentro de frase, maiúscula como rótulo. É a
+ * mesma divergência que Adms tinha entre a barra e o selo, e ela sumiu nas
+ * duas telas pelo mesmo motivo.
  *
  * **As duas telas ordenam os quatro resultados de jeitos diferentes.** Aqui a
  * legenda e a fala concordam: green, red, pendente, void. Em Adms a barra e
@@ -20,30 +24,32 @@ import { contagem, type Periodo, type Trecho } from "./forma";
  * e pendente em quarto. Dentro de cada tela está coerente; entre as duas, não.
  * Quem uniformizar muda a saída de uma delas.
  *
- * **A rosca falada não tinha singular — consertado na #180.** Dizia "de 1
- * apostas", e não era só o total: `pendentes` e `anuladas` estavam colados na
+ * **A rosca falada não tinha singular — consertado na #180.** Dizia "of 1
+ * bets", e não era só o total: `pendentes` e `anuladas` estavam colados na
  * mesma frase, e a varredura da #180 achou mais quatro lugares iguais em outros
- * cinco arquivos. Os três números que flexionam passam pela `contagem`; `green`
- * e `red` ficam como estão, porque o estrangeirismo não flexiona — "1 green"
- * está certo.
+ * cinco arquivos. Dos três números que flexionavam, dois seguem pela
+ * `contagem`: o total e `anuladas`. `pending` é adjetivo e não flexiona em
+ * inglês — "1 pending" e "4 pending" são a mesma palavra. `green` e `red`
+ * ficam como estão, porque o estrangeirismo não flexiona — "1 green" está
+ * certo.
  *
- * As duas primeiras ficam como estão: consertar muda a saída de uma das telas, e
- * a decisão é de produto. Ficam escritas aqui, onde aparecem, cada uma com um
- * teste que torna o conserto uma decisão com vermelho junto.
+ * A da ordem fica como está: consertar muda a saída de uma das telas, e a
+ * decisão é de produto. Fica escrita aqui, onde aparece, com um teste que torna
+ * o conserto uma decisão com vermelho junto.
  */
 
 const ESTATISTICAS = {
-  selo: "Análises",
+  selo: "Analysis",
 
   /** A frase com o período em negrito no meio. Ver `Trecho`, em forma.ts. */
   escopo: (p: Periodo): Trecho[] => [
-    `Distribuição de resultados, médias de odd e lucro por esporte e por casa ${p.prefixo} `,
+    `Result distribution, average odds and profit by sport and by bookmaker ${p.prefixo} `,
     { forte: p.nome },
     ".",
   ],
 
   distribuicao: {
-    titulo: (aba: string) => `Distribuição de Resultados (${aba})`,
+    titulo: (aba: string) => `Result Distribution (${aba})`,
 
     /**
      * A frase muda com o dado: sem nenhuma anulada, a rosca não desenha a
@@ -52,19 +58,21 @@ const ESTATISTICAS = {
      */
     descricao: (temAnuladas: boolean) =>
       temAnuladas
-        ? "Proporção entre Green, Red, Pendentes e Anuladas"
-        : "Proporção entre Green, Red e Pendentes",
+        ? "Proportion of Green, Red, Pending and Void"
+        : "Proportion of Green, Red and Pending",
 
     /**
      * A rosca falada: os quatro números e o total numa frase só.
      *
-     * Diz "anuladas" onde a legenda diz "Void (anulada)" — está no topo do
-     * arquivo.
+     * Dizia "anuladas" onde a legenda dizia "Void (anulada)"; em inglês as duas
+     * são a mesma palavra e só a caixa as separa — está no topo do arquivo.
      *
-     * Três dos cinco números entram crus e flexionam pela `contagem`:
-     * `pendentes`, `anuladas` e o total. `greens` e `reds` entram formatados e
-     * ficam no singular invariável, porque o site escreve "5 green, 3 red" — o
-     * estrangeirismo não pluraliza, e por isso "1 green" já estava certo.
+     * Três dos cinco números entram crus pela `contagem`: `pendentes`,
+     * `anuladas` e o total — mas só dois flexionam, porque `pending` é
+     * adjetivo em inglês e tem uma forma só. `greens` e `reds` entram
+     * formatados e ficam no singular invariável, porque o site escreve
+     * "5 green, 3 red" — o estrangeirismo não pluraliza, e por isso "1 green"
+     * já estava certo.
      *
      * A mesma composição é desenhada por `cartao.ariaDaBarra`, em `adms.ts`,
      * com a mesma assinatura: as duas telas discordavam só na ordem, e agora
@@ -78,19 +86,19 @@ const ESTATISTICAS = {
       total: number;
     }) =>
       `${d.greens} green, ${d.reds} red, ` +
-      `${contagem(d.pendentes, "pendente", "pendentes")}, ` +
-      `${contagem(d.anuladas, "anulada", "anuladas")}, ` +
-      `de ${contagem(d.total, "aposta", "apostas")}`,
+      `${contagem(d.pendentes, "pending", "pending")}, ` +
+      `${contagem(d.anuladas, "void", "voids")}, ` +
+      `of ${contagem(d.total, "bet", "bets")}`,
 
     /** O rótulo sob o número no meio da rosca. Cabeçalho, não contagem. */
-    total: "Apostas",
+    total: "Bets",
 
     /** Os quatro rótulos da legenda, na ordem em que ela os desenha. */
     legenda: {
-      green: "Green (Vitórias)",
-      red: "Red (Perdas)",
-      pendente: "Pendente",
-      void: "Void (anulada)",
+      green: "Green (Wins)",
+      red: "Red (Losses)",
+      pendente: "Pending",
+      void: "Void",
     },
 
     /** O valor de uma linha da legenda: "423 (38%)". */
@@ -98,82 +106,82 @@ const ESTATISTICAS = {
   },
 
   odds: {
-    titulo: (aba: string) => `Médias de Odd (${aba})`,
-    descricao: "Comparativo entre apostas ganhas e perdidas",
+    titulo: (aba: string) => `Average Odds (${aba})`,
+    descricao: "Comparison of won and lost bets",
 
     /**
      * Os três blocos, cada um com o rótulo e a contagem embaixo.
      *
-     * "tip" e não "aposta" de propósito: é a palavra que o grupo usa, e ela já
+     * "tip" e não "bet" de propósito: é a palavra que o grupo usa, e ela já
      * aparece assim no cabeçalho curto das tabelas desta tela.
      */
-    green: "Apostas com GREEN",
-    greenSub: (n: number) => contagem(n, "tip acertada", "tips acertadas"),
-    red: "Apostas com RED",
-    redSub: (n: number) => contagem(n, "tip perdida", "tips perdidas"),
-    geral: "Média Geral",
-    geralSub: (n: number) => contagem(n, "tip no total", "tips no total"),
+    green: "Bets with GREEN",
+    greenSub: (n: number) => contagem(n, "winning tip", "winning tips"),
+    red: "Bets with RED",
+    redSub: (n: number) => contagem(n, "losing tip", "losing tips"),
+    geral: "Overall Average",
+    geralSub: (n: number) => contagem(n, "tip in total", "tips in total"),
 
     /** Quando não há odd para mostrar. Travessão, como o resto do site. */
     semValor: "—",
   },
 
   esportes: {
-    aria: "Ver todos os esportes em detalhe",
-    titulo: "Top Esportes",
-    descricao: (p: Periodo) => `Rentabilidade por esporte ${p.prefixo} ${p.nome}`,
-    vazio: "Sem dados de categoria neste período.",
+    aria: "View every sport in detail",
+    titulo: "Top Sports",
+    descricao: (p: Periodo) => `Profitability by sport ${p.prefixo} ${p.nome}`,
+    vazio: "No category data in this period.",
     roi: (roi: string) => `ROI ${roi}`,
   },
 
   casas: {
-    aria: "Ver todas as casas em detalhe",
-    titulo: "Top Casas",
-    descricao: "Lucro e ROI por casa — a barra mostra o volume",
-    vazio: "Sem dados de casas neste período.",
+    aria: "View every bookmaker in detail",
+    titulo: "Top Bookmakers",
+    descricao: "Profit and ROI by bookmaker — the bar shows the volume",
+    vazio: "No bookmaker data in this period.",
     linha: (d: { apostas: number; roi: string }) =>
-      `${contagem(d.apostas, "aposta", "apostas")} · ROI ${d.roi}`,
+      `${contagem(d.apostas, "bet", "bets")} · ROI ${d.roi}`,
   },
 
   /**
    * O que as duas tabelas de detalhe dizem igual.
    *
    * Compartilhado porque é a mesma coluna nas duas, e não por economia: o dia
-   * em que "Resultado" mudar de palavra, tem de mudar nas duas juntas, ou a
+   * em que "Result" mudar de palavra, tem de mudar nas duas juntas, ou a
    * tabela de esportes e a de casas passam a chamar a mesma coisa de dois
    * nomes. As colunas que **diferem** ficam com cada uma.
    */
   tabela: {
     /**
-     * "Tips" no celular, "Apostas" acima dele.
+     * "Tips" no celular, "Bets" acima dele.
      *
      * O cabeçalho por extenso mandava na largura da coluna, e a tabela precisa
      * caber na caixa do diálogo sem rolagem lateral. "Tips" é a palavra que o
      * resto do site já usa para a mesma coisa.
      */
     apostasCurto: "Tips",
-    apostas: "Apostas",
+    apostas: "Bets",
     roi: "ROI",
-    resultado: "Resultado",
-    fechar: "Fechar",
+    resultado: "Result",
+    fechar: "Close",
   },
 
   detalheDosEsportes: {
-    rotulo: (p: Periodo) => `Todos os esportes ${p.prefixo} ${p.nome}`,
-    titulo: "Todos os esportes",
+    rotulo: (p: Periodo) => `All sports ${p.prefixo} ${p.nome}`,
+    titulo: "All sports",
     resumo: (n: number, p: Periodo) =>
-      `${contagem(n, "modalidade", "modalidades")} ${p.prefixo} ${p.nome}`,
-    esporte: "Esporte",
-    acerto: "Acerto",
+      `${contagem(n, "sport", "sports")} ${p.prefixo} ${p.nome}`,
+    esporte: "Sport",
+    acerto: "Win rate",
   },
 
   detalheDasCasas: {
-    rotulo: (p: Periodo) => `Todas as casas ${p.prefixo} ${p.nome}`,
-    titulo: "Todas as casas",
+    rotulo: (p: Periodo) => `All bookmakers ${p.prefixo} ${p.nome}`,
+    titulo: "All bookmakers",
     resumo: (n: number, p: Periodo) =>
-      `${contagem(n, "casa", "casas")} ${p.prefixo} ${p.nome}`,
-    casa: "Casa",
-    apostado: "Apostado",
+      `${contagem(n, "bookmaker", "bookmakers")} ${p.prefixo} ${p.nome}`,
+    casa: "Bookmaker",
+    apostado: "Staked",
   },
 } as const;
 

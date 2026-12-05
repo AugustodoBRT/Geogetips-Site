@@ -12,8 +12,8 @@
  *
  * ## Por que os dois rótulos do botão moram juntos
  *
- * O mesmo botão tem dois rótulos: "Entrar no grupo grátis" quase sempre, e
- * "Grupo grátis" no cabeçalho, que a navegação passa por prop porque ali não
+ * O mesmo botão tem dois rótulos: "Join the free group" quase sempre, e
+ * "Join free" no cabeçalho, que a navegação passa por prop porque ali não
  * cabe a frase inteira. Os dois ficam aqui, e não um aqui e outro em
  * `moldura.ts`: são o mesmo botão dizendo a mesma coisa em dois tamanhos, e
  * separá-los faria o dia da tradução ter de descobrir que existe um segundo.
@@ -37,12 +37,12 @@
 
 const TELEGRAM = {
   /** O rótulo do botão, e o do botão grande da faixa. Ver o topo do arquivo. */
-  botao: "Entrar no grupo grátis",
+  botao: "Join the free group",
   /** O mesmo botão, onde a frase inteira não cabe: o cabeçalho. */
-  botaoCurto: "Grupo grátis",
+  botaoCurto: "Join free",
 
   secao: {
-    selo: "Grupo gratuito",
+    selo: "Free group",
 
     /**
      * O título em duas linhas, com `<br>` entre elas.
@@ -50,31 +50,31 @@ const TELEGRAM = {
      * Duas entradas pelo mesmo motivo do título da home: a quebra é decisão de
      * desenho, e cada idioma precisa poder decidi-la de novo.
      */
-    titulo: ["Os números estão abertos.", "O grupo também."],
+    titulo: ["The numbers are open.", "So is the group."],
 
     texto:
-      "Tudo que você vê neste site sai das mesmas entradas que são enviadas no " +
-      "canal. Entre, acompanhe por alguns dias e confira os resultados na planilha " +
-      "antes de decidir qualquer coisa.",
+      "Everything you see on this site comes from the same tips that are sent on " +
+      "the channel. Join, follow along for a few days and check the results in the " +
+      "spreadsheet before deciding anything.",
 
     /** As três promessas, na ordem em que a faixa as lista. */
     beneficios: [
-      "As entradas chegam no Telegram, na hora em que saem",
-      "Cada aposta vira linha na planilha — inclusive as que dão red",
-      "Entrada gratuita, sem cadastro",
+      "The tips arrive on Telegram, the moment they go out",
+      "Every bet becomes a row in the spreadsheet — including the ones that go red",
+      "Free to join, no sign-up",
     ],
 
-    planilha: "Conferir a planilha",
+    planilha: "Check the spreadsheet",
 
     /**
      * A chamada da lista de espera, que só aparece quando a página do grupo
      * pago existe. O nome do grupo vem do catálogo, em `lib/grupos.ts`.
      */
-    listaDeEspera: (grupo: string) => `O ${grupo}, nosso grupo pago, está chegando.`,
-    entrarNaLista: "Entrar na lista de espera",
+    listaDeEspera: (grupo: string) => `${grupo}, our paid group, is coming soon.`,
+    entrarNaLista: "Join the waiting list",
 
     /** A linha de crédito do fim, com o arroba e o aviso de idade. */
-    rodape: "@vemproGeogeTips · planilha aberta em modo somente leitura · 18+",
+    rodape: "@vemproGeogeTips · spreadsheet open in read-only mode · 18+",
   },
 } as const;
 

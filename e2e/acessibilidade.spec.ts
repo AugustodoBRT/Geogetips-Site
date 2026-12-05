@@ -54,7 +54,7 @@ test("os números animados se leem como número, e não dígito a dígito", asyn
   page,
 }) => {
   await page.goto(ROTA.painel);
-  const kpis = page.getByRole("region", { name: "Indicadores do período" });
+  const kpis = page.getByRole("region", { name: "Period indicators" });
   await expect(kpis).toBeVisible({ timeout: 15_000 });
   // Unidade é a linguagem padrão da tela desde a #186; o que esta prova
   // verifica é o número sair inteiro, e não a moeda em que ele está.
@@ -78,7 +78,7 @@ test("o título da home se lê inteiro, sem depender de aria-label em span", asy
   await page.goto(ROTA.home);
   const titulo = page.getByRole("heading", { level: 1 });
   await expect(titulo).toHaveAccessibleName(
-    /^Suas apostas merecem matemática de verdade\.?$/
+    /^Your bets deserve real maths\.?$/
   );
   // O rótulo em elemento genérico é o que o VoiceOver ignorava.
   await expect(titulo.locator("span[aria-label]")).toHaveCount(0);
@@ -193,42 +193,48 @@ for (const rota of [ROTA.painel, ROTA.apostas, ROTA.historico, ROTA.estatisticas
 /**
  * Os substantivos que o site conta, no plural.
  *
- * Lista, e não `/\b1 \p{L}+s\b/u`, por duas medições sobre o `src/texto/`:
+ * Lista, e não `/\b1 \p{L}+s\b/u`. As razões mudaram com o idioma, e as duas
+ * valem a pena guardar.
  *
- * - **o regex unicode acusa "1 mês"**, que está certo — o singular português
- *   termina em "s", e a frase é real (`historico.ts`, pinada no teste de
- *   unidade dele);
- * - **o regex ASCII (`\w`) não vê plural acentuado nenhum**, então ficaria
- *   verde pelo motivo errado em "1 análises" ou "1 sessões".
+ * Em inglês:
  *
- * Fora da lista ficam de propósito: "green" e "red", que são estrangeirismo e
- * não flexionam ("1 green" está certo); "min", "h" e "d", que são abreviação de
- * unidade; e qualquer "1 " que não seja contagem — "Top #1 MarceloTips"
- * (`adms.ts`), "Valor de 1 unidade em reais" (`controles.ts`) e "Fórmula 1"
- * (`selos.ts`) passariam num regex largo.
+ * - **o regex largo acusa o que não é contagem** — "Top #1 MarceloTips"
+ *   (`adms.ts`) é nome de adm depois de um posto, e acaba em "s";
+ * - **`pending` não flexiona**, então as duas formas de `contagem` são a mesma
+ *   palavra. Pôr "pending" na lista faria a varredura acusar "1 pending", que
+ *   é o texto **certo** — é a razão que os docblocks de `estatisticas.ts` e de
+ *   `adms.ts` registram;
+ * - **"green" e "red" também não flexionam**: são estrangeirismo, e
+ *   "1 green" está certo.
+ *
+ * Em português era outra, e explica a forma da lista: o regex unicode acusava
+ * "1 mês", que é singular acabado em "s" e frase real do `historico.ts`; o
+ * regex ASCII (`\w`) não via plural acentuado nenhum, e ficaria verde pelo
+ * motivo errado em "1 análises".
+ *
+ * Fora da lista ficam também "min", "h" e "d", que são abreviação de unidade.
  */
 const CONTADOS = [
-  "apostas",
-  "dias",
-  "meses",
+  "bets",
+  "days",
+  "months",
   "tips",
-  "casas",
-  "esportes",
-  "adms",
-  "unidades",
-  "anuladas",
-  "pendentes",
-  "entradas",
+  "bookmakers",
+  "sports",
+  "tipsters",
+  "units",
+  "voids",
 ];
 
 /** Os quatro eixos que a pessoa que não enxerga a tela recebe. */
 const SELETOR_DE_EIXOS = "[aria-label], [title], .sr-only, img[alt]";
 
 /** O rótulo que a varredura planta em si mesma para provar que ainda reprova. */
-const PROVA_DE_PLURAL = "1 apostas __prova-de-plural__";
+const PROVA_DE_PLURAL = "1 bets __prova-de-plural__";
 
 /** O singular correto: se nenhum aparecer, o estado não tem contagem em 1. */
-const SINGULAR = /\b1 (aposta|anulada|pendente|mês|dia|tip|casa|esporte|adm|unidade)\b/;
+const SINGULAR =
+  /\b1 (bet|void|pending|month|day|tip|bookmaker|sport|tipster|unit)\b/;
 
 /**
  * Plural colado nos eixos invisíveis, e as provas de que a varredura mediu.
@@ -246,7 +252,7 @@ const SINGULAR = /\b1 (aposta|anulada|pendente|mês|dia|tip|casa|esporte|adm|uni
  * Playwright, e por dentro, no `evaluate`, antes de plantar a prova.
  * Discordarem significa que o coletor parou de alcançar a página.
  *
- * **Controle positivo.** A varredura planta um `aria-label` com "1 apostas" e
+ * **Controle positivo.** A varredura planta um `aria-label` com "1 bets" e
  * confere que ele saiu na lista de queixas. Sem isso, errar a lista de
  * substantivos deixaria o teste verde com a lista vazia.
  *
@@ -303,12 +309,12 @@ async function pluraisColados(page: Page) {
  * Levantadas do `MOCK_BETS`, que é o dado que a suíte renderiza:
  *
  * - `/en/bets?odd=alta` — só `bet-10` tem odd acima de 3,0, então o `title`
- *   do botão de CSV diz "a 1 aposta";
+ *   do botão de CSV diz "the 1 bet";
  * - `/en/stats` e `/en/tipsters` — o mock tem **uma** aposta anulada, e dois
  *   adms com **uma** pendente cada. Não precisa de filtro: é o estado que já
  *   estava errado antes daquele PR;
  * - `/en/history?grupo=sigma` — o atraso de três dias deixa uma aba de mês
- *   só, e a tira falada dizia "Resultado de 1 meses";
+ *   só, e a tira falada dizia "Result for 1 months";
  * - `/en/dashboard?grupo=sigma&de=2026-08-27&ate=2026-08-27` — um dia com uma
  *   aposta.
  */
@@ -329,7 +335,7 @@ for (const rota of ESTADOS_COM_UM) {
 
     expect(
       v.queixas.some((q) => q.includes(PROVA_DE_PLURAL)),
-      `${rota}: o rótulo plantado "1 apostas" não foi acusado — a varredura parou de medir plural`
+      `${rota}: o rótulo plantado "1 bets" não foi acusado — a varredura parou de medir plural`
     ).toBe(true);
     expect(
       v.candidatos,

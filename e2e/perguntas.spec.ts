@@ -30,14 +30,14 @@ test("a página abre com o método e as perguntas, legível sem JavaScript", asy
   await page.goto(ROTA.perguntas);
 
   await expect(
-    page.getByRole("heading", { level: 1, name: "Perguntas frequentes" })
+    page.getByRole("heading", { level: 1, name: "Frequently Asked Questions" })
   ).toBeVisible();
-  await expect(page.locator("#roi")).toContainText("anuladas e as pendentes");
+  await expect(page.locator("#roi")).toContainText("void and pending bets");
 
   // <details> abre sem script nenhum.
-  const pergunta = page.getByText("De onde vêm os números?");
+  const pergunta = page.getByText("Where do the numbers come from?");
   await pergunta.click();
-  await expect(page.getByText("Nenhum número é digitado à mão aqui.")).toBeVisible();
+  await expect(page.getByText("No number is typed in by hand here.")).toBeVisible();
   await contexto.close();
 });
 
@@ -59,7 +59,7 @@ test("os dados estruturados são um FAQPage válido, com todas as perguntas", as
 
 test("o ROI do Painel leva à explicação dele", async ({ page }) => {
   await page.goto(ROTA.painel);
-  await page.getByRole("link", { name: "Lucro sobre o total apostado" }).click();
+  await page.getByRole("link", { name: "Profit over total staked" }).click();
   await expect(page).toHaveURL(dentro("perguntas", "#roi$"));
   await expect(page.locator("#roi")).toBeInViewport();
 });
@@ -67,7 +67,7 @@ test("o ROI do Painel leva à explicação dele", async ({ page }) => {
 test("menu, rodapé e home apontam para a página", async ({ page }) => {
   await page.goto(ROTA.home);
   await expect(
-    page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", {
+    page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", {
       name: "FAQ",
     })
   ).toHaveAttribute("href", ROTA.perguntas);
@@ -75,12 +75,12 @@ test("menu, rodapé e home apontam para a página", async ({ page }) => {
     page.getByRole("contentinfo").getByRole("link", { name: "FAQ" })
   ).toHaveAttribute("href", ROTA.perguntas);
   await expect(
-    page.getByRole("link", { name: "Outras dúvidas frequentes" })
+    page.getByRole("link", { name: "More frequently asked questions" })
   ).toHaveAttribute("href", ROTA.perguntas);
 
   await page.goto(ROTA.perguntas);
   await expect(
-    page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", {
+    page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", {
       name: "FAQ",
     })
   ).toHaveAttribute("aria-current", "page");

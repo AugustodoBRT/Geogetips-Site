@@ -10,45 +10,42 @@ import { textoDasEstatisticas } from "./estatisticas";
  */
 
 const T = textoDasEstatisticas();
-const PERIODO = { prefixo: "de", nome: "todos os meses" };
+const PERIODO = { prefixo: "over", nome: "all months" };
 
 describe("texto das estatísticas", () => {
   it("a frase de escopo mantém o período em negrito no meio", () => {
     expect(T.escopo(PERIODO)).toEqual([
-      "Distribuição de resultados, médias de odd e lucro por esporte e por casa de ",
-      { forte: "todos os meses" },
+      "Result distribution, average odds and profit by sport and by bookmaker over ",
+      { forte: "all months" },
       ".",
     ]);
 
-    expect(T.escopo({ prefixo: "de", nome: "Setembro26" })[1]).toEqual({
+    // "Setembro26" é nome de aba da planilha, e não se traduz: `ordemDaAba` o
+    // lê de volta. Ver o docblock de `MESES`, em forma.ts. O prefixo da aba de
+    // mês é "in", e não "over" — ver `periodoDaAba`, no mesmo arquivo.
+    expect(T.escopo({ prefixo: "in", nome: "Setembro26" })[1]).toEqual({
       forte: "Setembro26",
     });
   });
 
   it("as frases montadas saem como o JSX escrevia", () => {
-    expect(T.distribuicao.titulo("Geral")).toBe("Distribuição de Resultados (Geral)");
-    expect(T.odds.titulo("Agosto26")).toBe("Médias de Odd (Agosto26)");
+    expect(T.distribuicao.titulo("Overall")).toBe("Result Distribution (Overall)");
+    expect(T.odds.titulo("Agosto26")).toBe("Average Odds (Agosto26)");
     expect(T.distribuicao.linha("423", 38)).toBe("423 (38%)");
-    expect(T.esportes.descricao(PERIODO)).toBe(
-      "Rentabilidade por esporte de todos os meses"
-    );
+    expect(T.esportes.descricao(PERIODO)).toBe("Profitability by sport over all months");
     expect(T.esportes.roi("+9,69%")).toBe("ROI +9,69%");
-    expect(T.casas.linha({ apostas: 11, roi: "+9,69%" })).toBe("11 apostas · ROI +9,69%");
-    expect(T.detalheDosEsportes.rotulo(PERIODO)).toBe(
-      "Todos os esportes de todos os meses"
-    );
-    expect(T.detalheDasCasas.rotulo(PERIODO)).toBe("Todas as casas de todos os meses");
+    expect(T.casas.linha({ apostas: 11, roi: "+9,69%" })).toBe("11 bets · ROI +9,69%");
+    expect(T.detalheDosEsportes.rotulo(PERIODO)).toBe("All sports over all months");
+    expect(T.detalheDasCasas.rotulo(PERIODO)).toBe("All bookmakers over all months");
   });
 
   it("a rosca descreve quatro fatias só quando a quarta existe", () => {
     // Sem nenhuma anulada a rosca não desenha a quarta fatia, e a frase não
     // pode prometer uma proporção que não está na tela.
     expect(T.distribuicao.descricao(true)).toBe(
-      "Proporção entre Green, Red, Pendentes e Anuladas"
+      "Proportion of Green, Red, Pending and Void"
     );
-    expect(T.distribuicao.descricao(false)).toBe(
-      "Proporção entre Green, Red e Pendentes"
-    );
+    expect(T.distribuicao.descricao(false)).toBe("Proportion of Green, Red and Pending");
   });
 
   it("a rosca falada monta os cinco números numa frase só", () => {
@@ -60,13 +57,16 @@ describe("texto das estatísticas", () => {
         anuladas: 7,
         total: 721,
       })
-    ).toBe("423 green, 280 red, 11 pendentes, 7 anuladas, de 721 apostas");
+    ).toBe("423 green, 280 red, 11 pending, 7 voids, of 721 bets");
   });
 
-  // A trava desta asserção era o inverso dela até a #180: cobrava "de 1
-  // apostas", para o conserto ser uma decisão com vermelho junto. Chegou o
+  // A trava desta asserção era o inverso dela até a #180: cobrava "of 1
+  // bets", para o conserto ser uma decisão com vermelho junto. Chegou o
   // conserto, e ela foi invertida em vez de apagada — agora cobra o singular.
-  it("a rosca falada tem singular nos três números que flexionam", () => {
+  //
+  // `pending` é adjetivo em inglês e tem uma forma só, então dos três números
+  // que flexionavam em português sobram dois: o total e a anulada.
+  it("a rosca falada tem singular nos números que flexionam", () => {
     const falada = T.distribuicao.aria({
       greens: "1",
       reds: "0",
@@ -74,10 +74,13 @@ describe("texto das estatísticas", () => {
       anuladas: 1,
       total: 1,
     });
-    expect(falada).toBe("1 green, 0 red, 1 pendente, 1 anulada, de 1 aposta");
-    expect(falada).not.toContain("1 apostas");
-    expect(falada).not.toContain("1 pendentes");
-    expect(falada).not.toContain("1 anuladas");
+    expect(falada).toBe("1 green, 0 red, 1 pending, 1 void, of 1 bet");
+    expect(falada).not.toContain("1 bets");
+    expect(falada).not.toContain("1 voids");
+    // Não há linha contra "1 pendings": `contagem(n, "pending", "pending")`
+    // não tem como produzi-la, e a asserção sairia vazia por construção. Quem
+    // puser "pendings" numa das duas formas fica vermelho na asserção de cima,
+    // a do dado cheio, que cobra "11 pending".
   });
 
   // "green" e "red" são estrangeirismo e não flexionam: o site escreve
@@ -90,14 +93,18 @@ describe("texto das estatísticas", () => {
       anuladas: 2,
       total: 8,
     });
-    expect(falada).toBe("1 green, 1 red, 4 pendentes, 2 anuladas, de 8 apostas");
+    expect(falada).toBe("1 green, 1 red, 4 pending, 2 voids, of 8 bets");
   });
 
-  it("a rosca fala 'anuladas' onde a legenda escreve 'Void (anulada)'", () => {
-    // Mesma coisa, duas grafias, na mesma tela: quem enxerga lê uma e quem ouve
-    // lê a outra. É a mesma divergência que Adms tem entre a barra e o selo.
-    // Duas anuladas de propósito: com uma só a frase diz "1 anulada", e o que
-    // se confere aqui é a escolha da palavra, não o plural dela.
+  it("a rosca fala 'void' em minúscula e a legenda o escreve com maiúscula", () => {
+    // Em português eram duas grafias para a mesma coisa: a fala dizia
+    // "anuladas" e a legenda escrevia "Void (anulada)". No glossário da #218
+    // `anulada` **é** `void`, e o parêntese era a glosa em português — sobra a
+    // regra de caixa: minúscula dentro de frase, maiúscula como rótulo. É a
+    // mesma divergência que Adms tinha entre a barra e o selo, e ela sumiu nas
+    // duas telas pelo mesmo motivo.
+    // Duas anuladas de propósito: com uma só a frase diz "1 void", e o que se
+    // confere aqui é a escolha da palavra, não o plural dela.
     const falada = T.distribuicao.aria({
       greens: "0",
       reds: "0",
@@ -105,74 +112,72 @@ describe("texto das estatísticas", () => {
       anuladas: 2,
       total: 2,
     });
-    expect(falada).toContain("anuladas");
+    expect(falada).toContain("2 voids");
     expect(falada).not.toContain("Void");
-    expect(T.distribuicao.legenda.void).toBe("Void (anulada)");
+    expect(T.distribuicao.legenda.void).toBe("Void");
   });
 
   it("a legenda ordena green, red, pendente, void", () => {
     // A ordem é a mesma da fala desta tela, e **não** a de Adms, que põe void
     // em terceiro. Uniformizar as duas muda a saída de uma delas.
     expect(Object.values(T.distribuicao.legenda)).toEqual([
-      "Green (Vitórias)",
-      "Red (Perdas)",
-      "Pendente",
-      "Void (anulada)",
+      "Green (Wins)",
+      "Red (Losses)",
+      "Pending",
+      "Void",
     ]);
   });
 
   it("as contagens de odd falam em 'tip', no singular e no plural", () => {
-    expect(T.odds.greenSub(1)).toBe("1 tip acertada");
-    expect(T.odds.greenSub(423)).toBe("423 tips acertadas");
-    expect(T.odds.redSub(1)).toBe("1 tip perdida");
-    expect(T.odds.redSub(280)).toBe("280 tips perdidas");
-    expect(T.odds.geralSub(1)).toBe("1 tip no total");
-    expect(T.odds.geralSub(721)).toBe("721 tips no total");
+    expect(T.odds.greenSub(1)).toBe("1 winning tip");
+    expect(T.odds.greenSub(423)).toBe("423 winning tips");
+    expect(T.odds.redSub(1)).toBe("1 losing tip");
+    expect(T.odds.redSub(280)).toBe("280 losing tips");
+    expect(T.odds.geralSub(1)).toBe("1 tip in total");
+    expect(T.odds.geralSub(721)).toBe("721 tips in total");
   });
 
   it("os resumos dos diálogos concordam no singular", () => {
-    expect(T.detalheDosEsportes.resumo(1, PERIODO)).toBe(
-      "1 modalidade de todos os meses"
-    );
-    expect(T.detalheDosEsportes.resumo(7, PERIODO)).toBe(
-      "7 modalidades de todos os meses"
-    );
-    expect(T.detalheDasCasas.resumo(1, PERIODO)).toBe("1 casa de todos os meses");
-    expect(T.detalheDasCasas.resumo(9, PERIODO)).toBe("9 casas de todos os meses");
-    expect(T.casas.linha({ apostas: 1, roi: "0,0%" })).toBe("1 aposta · ROI 0,0%");
+    expect(T.detalheDosEsportes.resumo(1, PERIODO)).toBe("1 sport over all months");
+    expect(T.detalheDosEsportes.resumo(7, PERIODO)).toBe("7 sports over all months");
+    expect(T.detalheDasCasas.resumo(1, PERIODO)).toBe("1 bookmaker over all months");
+    expect(T.detalheDasCasas.resumo(9, PERIODO)).toBe("9 bookmakers over all months");
+    expect(T.casas.linha({ apostas: 1, roi: "0,0%" })).toBe("1 bet · ROI 0,0%");
   });
 
   it("as duas tabelas chamam a mesma coluna pelo mesmo nome", () => {
     // O cabeçalho curto e o longo são a razão de `tabela` existir: se um dia
     // "Resultado" mudar de palavra, muda nas duas juntas.
     expect(T.tabela.apostasCurto).toBe("Tips");
-    expect(T.tabela.apostas).toBe("Apostas");
+    expect(T.tabela.apostas).toBe("Bets");
     expect(T.tabela.roi).toBe("ROI");
-    expect(T.tabela.resultado).toBe("Resultado");
-    expect(T.tabela.fechar).toBe("Fechar");
+    expect(T.tabela.resultado).toBe("Result");
+    expect(T.tabela.fechar).toBe("Close");
   });
 
   it("as entradas fixas são as que já estavam na tela", () => {
-    expect(T.selo).toBe("Análises");
-    expect(T.distribuicao.total).toBe("Apostas");
-    expect(T.odds.descricao).toBe("Comparativo entre apostas ganhas e perdidas");
-    expect(T.odds.green).toBe("Apostas com GREEN");
-    expect(T.odds.red).toBe("Apostas com RED");
-    expect(T.odds.geral).toBe("Média Geral");
+    expect(T.selo).toBe("Analysis");
+    expect(T.distribuicao.total).toBe("Bets");
+    expect(T.odds.descricao).toBe("Comparison of won and lost bets");
+    expect(T.odds.green).toBe("Bets with GREEN");
+    expect(T.odds.red).toBe("Bets with RED");
+    expect(T.odds.geral).toBe("Overall Average");
     expect(T.odds.semValor).toBe("—");
-    expect(T.esportes.aria).toBe("Ver todos os esportes em detalhe");
-    expect(T.esportes.titulo).toBe("Top Esportes");
-    expect(T.esportes.vazio).toBe("Sem dados de categoria neste período.");
-    expect(T.casas.aria).toBe("Ver todas as casas em detalhe");
-    expect(T.casas.titulo).toBe("Top Casas");
-    expect(T.casas.descricao).toBe("Lucro e ROI por casa — a barra mostra o volume");
-    expect(T.casas.vazio).toBe("Sem dados de casas neste período.");
-    expect(T.detalheDosEsportes.titulo).toBe("Todos os esportes");
-    expect(T.detalheDosEsportes.esporte).toBe("Esporte");
-    expect(T.detalheDosEsportes.acerto).toBe("Acerto");
-    expect(T.detalheDasCasas.titulo).toBe("Todas as casas");
-    expect(T.detalheDasCasas.casa).toBe("Casa");
-    expect(T.detalheDasCasas.apostado).toBe("Apostado");
+    expect(T.esportes.aria).toBe("View every sport in detail");
+    expect(T.esportes.titulo).toBe("Top Sports");
+    expect(T.esportes.vazio).toBe("No category data in this period.");
+    expect(T.casas.aria).toBe("View every bookmaker in detail");
+    expect(T.casas.titulo).toBe("Top Bookmakers");
+    expect(T.casas.descricao).toBe(
+      "Profit and ROI by bookmaker — the bar shows the volume"
+    );
+    expect(T.casas.vazio).toBe("No bookmaker data in this period.");
+    expect(T.detalheDosEsportes.titulo).toBe("All sports");
+    expect(T.detalheDosEsportes.esporte).toBe("Sport");
+    expect(T.detalheDosEsportes.acerto).toBe("Win rate");
+    expect(T.detalheDasCasas.titulo).toBe("All bookmakers");
+    expect(T.detalheDasCasas.casa).toBe("Bookmaker");
+    expect(T.detalheDasCasas.apostado).toBe("Staked");
   });
 
   it("nenhuma entrada está vazia", () => {

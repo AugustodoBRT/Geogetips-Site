@@ -28,7 +28,7 @@ test("o botão troca o tema, e a escolha vale depois de recarregar e de navegar"
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto(ROTA.painel);
-  const botao = page.getByRole("button", { name: "Tema escuro" });
+  const botao = page.getByRole("button", { name: "Dark theme" });
   await expect(botao).toHaveAttribute("aria-pressed", "false");
   expect(await tema(page)).toBe("claro");
 
@@ -40,11 +40,11 @@ test("o botão troca o tema, e a escolha vale depois de recarregar e de navegar"
   await page.reload();
   expect(await tema(page)).toBe("escuro");
 
-  await page.getByRole("link", { name: "Apostas", exact: true }).first().click();
+  await page.getByRole("link", { name: "Bets", exact: true }).first().click();
   await expect(page).toHaveURL(dentro("apostas"));
   expect(await tema(page)).toBe("escuro");
 
-  await page.getByRole("button", { name: "Tema escuro" }).click();
+  await page.getByRole("button", { name: "Dark theme" }).click();
   expect(await tema(page)).toBe("claro");
 });
 
@@ -154,7 +154,7 @@ for (const nome of ["escuro", "claro"] as const) {
       // O que só aparece com clique: diálogo e lista suspensa.
       if (tela === ROTA.apostas) {
         await page
-          .getByRole("button", { name: /^Ver detalhes: / })
+          .getByRole("button", { name: /^View details: / })
           .first()
           .click();
         await expect(page.getByRole("dialog")).toBeVisible();
@@ -164,7 +164,9 @@ for (const nome of ["escuro", "claro"] as const) {
         await page.keyboard.press("Escape");
       }
       if (tela === ROTA.estatisticas) {
-        await page.getByRole("button", { name: "Ver todas as casas em detalhe" }).click();
+        await page
+          .getByRole("button", { name: "View every bookmaker in detail" })
+          .click();
         await expect(page.getByRole("dialog")).toBeVisible({ timeout: 15_000 });
         const dasCasas = await textosSemContraste(page);
         falhas.push(...problemasDoMedidor(dasCasas, `${tela} [casas]`));

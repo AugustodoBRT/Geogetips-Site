@@ -43,7 +43,7 @@ const LUCRO_QUE_ZERA = 2.5;
 async function guardarUnidadeMinima(page: Page) {
   await page.goto(ROTA.painel);
   await verEmDinheiro(page);
-  const campo = page.getByLabel("Valor de 1 unidade em reais");
+  const campo = page.getByLabel("Value of 1 unit in reais");
   await expect(campo).toBeVisible({ timeout: 15_000 });
   await campo.fill(UNIDADE_MINIMA);
   await campo.blur();
@@ -198,8 +198,8 @@ async function zerosComSinal(page: Page) {
  * dia existir — o teste passava contra código quebrado, por corrida.
  */
 const TELAS = [
-  { rota: ROTA.painel, ancora: "Top Esportes" },
-  { rota: ROTA.estatisticas, ancora: "Top Esportes" },
+  { rota: ROTA.painel, ancora: "Top Sports" },
+  { rota: ROTA.estatisticas, ancora: "Top Sports" },
   { rota: ROTA.apostas, ancora: "24/08/2026" },
 ] as const;
 

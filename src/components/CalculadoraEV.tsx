@@ -436,7 +436,7 @@ function OddDeComparacao({ rotulo, odd }: { rotulo: string; odd: number | null }
   );
 }
 
-/** "Como usar" de cada modo, com o botão que preenche o exemplo. */
+/** "How to use" de cada modo, com o botão que preenche o exemplo. */
 function ComoUsar({
   children,
   onExemplo,
@@ -774,7 +774,7 @@ function ResultadoDaSurebet({
   const arredondado = passo > 0.01;
   if (r.existe && !r.ehSurebet) {
     // As odds fecham abaixo de 100%, mas as apostas arredondadas não: dizer
-    // "não há surebet" aqui seria mentir sobre o mercado.
+    // "No surebet" aqui seria mentir sobre o mercado.
     return (
       <div className="space-y-2">
         <span className="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[var(--red-soft)] text-[var(--red)]">

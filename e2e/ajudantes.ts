@@ -290,7 +290,7 @@ export function conferirQueMediu(v: Varredura, onde: string) {
  * campo de unidade passa por aqui primeiro.
  */
 export async function verEmDinheiro(page: Page) {
-  const botao = page.getByRole("button", { name: "Dinheiro" });
+  const botao = page.getByRole("button", { name: "Money" });
   await expect(botao).toBeVisible({ timeout: 15_000 });
   await botao.click();
 }

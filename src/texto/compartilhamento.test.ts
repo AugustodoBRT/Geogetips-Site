@@ -17,12 +17,12 @@ const T = textoDoCompartilhamento();
 
 describe("texto da imagem de compartilhamento", () => {
   it("o texto alternativo é o que vai ao og:image:alt", () => {
-    expect(T.alt).toBe("GeogeTips — análise e resultados de apostas esportivas");
+    expect(T.alt).toBe("GeogeTips — sports betting analysis and results");
   });
 
   it("o rodapé resume o site numa frase", () => {
     expect(T.rodape).toBe(
-      "Registro, análise e controle de banca — em dados, não achismo."
+      "Recording, analysis and bankroll control — on data, not hunches."
     );
   });
 
@@ -30,9 +30,9 @@ describe("texto da imagem de compartilhamento", () => {
     // E não por CSS, como os equivalentes do Painel: no desenho da imagem não
     // há `text-transform` em que confiar, então a caixa é do texto. Quem
     // traduzir precisa manter isso.
-    expect(T.metricas.apostas).toBe("APOSTAS");
-    expect(T.metricas.acerto).toBe("TAXA DE ACERTO");
-    expect(T.metricas.resultado).toBe("RESULTADO");
+    expect(T.metricas.apostas).toBe("BETS");
+    expect(T.metricas.acerto).toBe("WIN RATE");
+    expect(T.metricas.resultado).toBe("RESULT");
     for (const rotulo of Object.values(T.metricas)) {
       expect(rotulo).toBe(rotulo.toUpperCase());
     }
@@ -56,7 +56,7 @@ describe("texto da imagem de compartilhamento", () => {
  * O perigo é concreto e está escrito no docblock de `hero`, em `home.ts`: são
  * **duas** chamadas de fonte, uma por face, e cada uma recebe a sua metade do
  * título. Apontar as duas para a mesma metade, ou juntar as duas numa string,
- * tira o "á" de "matemática" do desenho da itálica.
+ * tira o "m" de "maths" do desenho da itálica.
  *
  * Ler o código é o que `lib/padroes.test.ts` já faz para proteger a fronteira
  * da planilha, pelo mesmo motivo: a regra é sobre a **forma** do código, e não

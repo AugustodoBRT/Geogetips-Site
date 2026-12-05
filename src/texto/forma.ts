@@ -16,11 +16,11 @@ import { formatarInteiro } from "@/lib/format";
  */
 
 /**
- * Contagem com a palavra no número certo: `(1, "mês", "meses")` → "1 mês".
+ * Contagem com a palavra no número certo: `(1, "month", "months")` → "1 month".
  *
  * ## Por que a regra é `n === 1`, e não `Intl.PluralRules`
  *
- * Porque a biblioteca mudaria a tela. Conferido:
+ * Porque a regra congelada aqui **já é a do inglês**. Conferido:
  *
  * ```
  * new Intl.PluralRules("pt-BR").select(0)  →  "one"
@@ -28,16 +28,21 @@ import { formatarInteiro } from "@/lib/format";
  * new Intl.PluralRules("en-US").select(0)  →  "other"
  * ```
  *
- * Pela regra do CLDR, **zero é singular em português do Brasil** — então um
- * dicionário movido a `Intl` escreveria "0 aposta" onde este site escreve
- * "0 apostas". Esta função congela a semântica de hoje de propósito, e a troca
- * é decisão da #128, com saída visível mudando no caso zero.
+ * Pela regra do CLDR, **zero é singular em português do Brasil** — e era só com
+ * esse locale que esta função divergia: o site escrevia "0 apostas" onde um
+ * dicionário movido a `Intl` escreveria "0 aposta". Em inglês os dois
+ * concordam, porque `n === 1 ? uma : varias` dá "1 bet", "0 bets" e "2 bets",
+ * que é o que o CLDR de `en` manda.
+ *
+ * Então a virada da #218 não mudou saída nenhuma aqui, ao contrário do que este
+ * docblock previa: a divergência não mudou de lado, ela desapareceu junto com o
+ * português. A função continua congelando a semântica de propósito.
  *
  * ## O teto que isto tem
  *
- * Duas formas. Português e inglês têm duas, então a #128 cabe. Russo ou árabe
- * exigiriam trocar a assinatura — e é o dia em que uma biblioteca com ICU passa
- * a se pagar.
+ * Duas formas. Português e inglês têm duas, então a virada caberia nas duas.
+ * Russo ou árabe exigiriam trocar a assinatura — e é o dia em que uma
+ * biblioteca com ICU passa a se pagar.
  */
 export function contagem(n: number, uma: string, varias: string): string {
   return `${formatarInteiro(n)} ${n === 1 ? uma : varias}`;
@@ -46,9 +51,8 @@ export function contagem(n: number, uma: string, varias: string): string {
 /**
  * Uma frase com marcação no meio, como **dado**.
  *
- * Nasceu em Adms, onde o escopo é "Assertividade e lucro por unidade de
- * **todos os meses**. A taxa considera apenas apostas finalizadas." — com o
- * nome do período em negrito no meio da frase.
+ * Nasceu em Adms, onde o escopo abre com "Win rate and profit per unit **over
+ * all months**." — com o nome do período em negrito no meio da frase.
  *
  * ## Por que não partir a frase em "antes" e "depois"
  *
@@ -87,7 +91,7 @@ export function contagem(n: number, uma: string, varias: string): string {
  *   neutra, e o dinheiro que se perderia, que sai em vermelho.
  * - `aviso`: a abertura de um aviso, que a tela pinta em âmbar. Nasceu no
  *   seletor de unidade, na frase que diz que o recálculo é simulação: ela
- *   abre com "Simulação aproximada, não resultado exato." em âmbar e tem, no
+ *   abre com "Approximate simulation, not an exact result." em âmbar e tem, no
  *   meio, um segundo destaque com a ênfase comum. Dois destaques, duas cores.
  *
  * Frase com um destaque só não precisa de papel: quem desenha é o ponto de
@@ -102,8 +106,12 @@ export type Trecho =
  * O período que a tela está olhando, do jeito que `periodoDaAba` o monta.
  *
  * Duas partes, e não uma frase pronta, porque o agregado não é um mês: o
- * consolidado vira "de todos os meses" e um mês vira "de Novembro26". Quem
- * monta a frase é cada seção do dicionário.
+ * consolidado vira "over all months" e um mês vira "in Novembro26". Quem monta
+ * a frase é cada seção do dicionário.
+ *
+ * Em inglês a preposição **muda entre os dois casos**, e é aí que o campo
+ * separado se paga: emendada no nome, o agregado e o mês teriam de aceitar a
+ * mesma palavra. Em português as duas eram "de", e a separação parecia gratuita.
  *
  * Estava escrito à mão em Adms. Subiu para cá na segunda tela que precisou
  * dele, em vez de virar a terceira cópia do mesmo par de campos.
@@ -131,24 +139,27 @@ type MesDoAno = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
  * `lib` usa. Eram duas cópias idênticas, em `lib/periodo.ts` e
  * `lib/calendario.ts`, e vieram para cá na #151.
  *
- * ## Em minúscula, e isso é requisito
+ * ## Capitalizado, e em português era o contrário
  *
- * O nome entra no meio de frase — "desde abril de 2026", "Total de agosto de
- * 2026" — e o cabeçalho do calendário só **parece** capitalizado: quem põe a
- * maiúscula lá é o CSS, com `first-letter:uppercase`. Capitalizar aqui
- * duplicaria a maiúscula no cabeçalho e estragaria as frases.
+ * Em inglês o mês é nome próprio: vai com maiúscula mesmo no meio de frase —
+ * "since April 2026", "Total for August 2026". Em português o nome ia em
+ * minúscula, e o cabeçalho do calendário só **parecia** capitalizado, porque
+ * quem punha a maiúscula lá é o CSS, com `first-letter:uppercase`. Esse
+ * `first-letter` continua no lugar e agora não tem efeito nenhum — ele não
+ * duplica maiúscula, só repete a que já está aqui.
  *
- * ## Os doze **maiúsculos** de `lib/constants.ts` não são estes
+ * ## Os doze de `lib/constants.ts` não são estes
  *
  * Lá eles montam o nome da aba da planilha — "Agosto26" — e `ordemDaAba` os lê
- * de volta. Mesmas doze palavras, dois papéis sem relação: traduzir os de lá
- * faz o site pedir "August26" a uma planilha que só tem "Agosto26", a leitura
- * cai no caminho de reserva, a ordenação zera e **nada fica vermelho**. É a
- * mesma fronteira que `selos.ts` descreve para "Futebol" e que `lib/padroes.ts`
- * registra do outro lado.
+ * de volta. Eram as mesmas doze palavras em dois papéis sem relação; depois da
+ * #218 nem as palavras coincidem, e a fronteira ficou visível no próprio texto.
+ * Traduzir os de lá faz o site pedir "August26" a uma planilha que só tem
+ * "Agosto26", a leitura cai no caminho de reserva, a ordenação zera e **nada
+ * fica vermelho**. É a mesma fronteira que `selos.ts` descreve para "Futebol" e
+ * que `lib/padroes.ts` registra do outro lado.
  *
  * As duas aparecem na mesma tela: o Painel escreve "Agosto26" no seletor de
- * aba e "agosto de 2026" no calendário, uma do lado da outra.
+ * aba e "August 2026" no calendário, uma do lado da outra.
  *
  * ## Por que o índice leva um `as`, e por que ele não é dívida nova
  *
@@ -162,33 +173,39 @@ type MesDoAno = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
  * desta mudança: `MesEAno` só nasce de data lida, nunca de número digitado.
  */
 const MESES = {
-  1: "janeiro",
-  2: "fevereiro",
-  3: "março",
-  4: "abril",
-  5: "maio",
-  6: "junho",
-  7: "julho",
-  8: "agosto",
-  9: "setembro",
-  10: "outubro",
-  11: "novembro",
-  12: "dezembro",
+  1: "January",
+  2: "February",
+  3: "March",
+  4: "April",
+  5: "May",
+  6: "June",
+  7: "July",
+  8: "August",
+  9: "September",
+  10: "October",
+  11: "November",
+  12: "December",
 } as const satisfies Record<MesDoAno, string>;
 
-/** `{ ano: 2026, mes: 9 }` → "setembro de 2026". Era `nomeDoMes`, no `lib`. */
+/** `{ ano: 2026, mes: 9 }` → "September 2026". Era `nomeDoMes`, no `lib`. */
 export function mesEAno({ ano, mes }: MesEAno): string {
-  return `${MESES[mes as MesDoAno]} de ${ano}`;
+  return `${MESES[mes as MesDoAno]} ${ano}`;
 }
 
 /**
- * O intervalo de datas em palavras: "dia 24/08/2026", "24/08/2026 a
- * 26/08/2026", "a partir de 24/08/2026", "até 26/08/2026".
+ * O intervalo de datas em palavras: "on 24 Aug 2026", "24 Aug 2026 to
+ * 26 Aug 2026", "from 24 Aug 2026", "until 26 Aug 2026".
  *
  * Eram as quatro preposições de `rotuloDoPeriodo`, em `lib/date.ts`, que
  * devolvia a frase pronta. Vieram para cá na #151, e a biblioteca passou a
  * devolver qual dos quatro casos é — `intervaloDeDatas`. As datas continuam
- * formatadas lá, porque número com separador não é rótulo.
+ * formatadas lá, porque data com separador não é rótulo: é de `lib/date.ts` que
+ * sai o dia que estas quatro frases emolduram.
+ *
+ * As palavras daqui foram escritas para o formato `24 Aug 2026`, que é a
+ * decisão da #218 e o que a #224 vai fazer `doISO` devolver. Até ela entrar,
+ * `doISO` ainda devolve `24/08/2026`, e a moldura fica certa com a data errada
+ * — é dependência de ordem, e não defeito destas quatro frases.
  *
  * ## Por que aqui, e não no dicionário de uma tela
  *
@@ -215,21 +232,21 @@ export function intervaloEmPalavras(intervalo: Intervalo | null): string {
   if (!intervalo) return "";
   switch (intervalo.tipo) {
     case "dia":
-      return `dia ${intervalo.dia}`;
+      return `on ${intervalo.dia}`;
     case "deAte":
-      return `${intervalo.de} a ${intervalo.ate}`;
+      return `${intervalo.de} to ${intervalo.ate}`;
     case "desde":
-      return `a partir de ${intervalo.de}`;
+      return `from ${intervalo.de}`;
     case "ate":
-      return `até ${intervalo.ate}`;
+      return `until ${intervalo.ate}`;
   }
 }
 
 /**
- * O período em palavras, a partir da aba: "de todos os meses" ou "de
- * Agosto26", já partido nas duas partes que o `Periodo` tem.
+ * O período em palavras, a partir da aba: "over all months" ou "in Agosto26",
+ * já partido nas duas partes que o `Periodo` tem.
  *
- * As duas palavras — o `"de"` e o `"todos os meses"` — eram de `trechoDaAba`,
+ * As duas palavras — a preposição e o `"all months"` — eram de `trechoDaAba`,
  * em `lib/constants.ts`, e vieram para cá na #151. A biblioteca passou a
  * devolver qual aba é, e não a frase.
  *
@@ -253,32 +270,39 @@ export function intervaloEmPalavras(intervalo: Intervalo | null): string {
  * lugares que escrevem `${p.prefixo} ${p.nome}` nos quatro dicionários obrigam
  * a preposição a vir antes do nome.
  *
- * Matá-lo é mudança de forma nos quinze, e a #151 pede um PR por decisão: aqui
- * as duas palavras só mudam de camada, e a saída fica idêntica. A contradição
- * está registrada em issue própria.
+ * Em inglês ela continua vindo antes, e o campo passou a comprar algo: a
+ * preposição **muda** entre os dois casos — "over all months" e "in Agosto26" —
+ * e emendada no nome os dois teriam de aceitar a mesma palavra. O que ele não
+ * compra é a ordem, e é essa a contradição: idioma que ponha o período antes da
+ * preposição continua sem caber.
+ *
+ * Matá-lo é mudança de forma nos quinze, e a #151 pede um PR por decisão. A
+ * contradição está registrada na #172.
  */
 export function periodoDaAba(aba: Aba): Periodo {
   return aba.tipo === "todas"
-    ? { prefixo: "de", nome: "todos os meses" }
-    : { prefixo: "de", nome: aba.nome };
+    ? { prefixo: "over", nome: "all months" }
+    : { prefixo: "in", nome: aba.nome };
 }
 
 /**
- * O rótulo curto da aba, para título entre parênteses: "Geral" ou "Agosto26".
+ * O rótulo curto da aba, para título entre parênteses: "Overall" ou "Agosto26".
  *
  * Era `rotuloDaAba`, em `lib/constants.ts`, e veio para cá na #151 — a última
  * palavra de tela que aquele arquivo guardava.
  *
- * ## "Geral" é homógrafo de uma sentinela, e os dois não podem encostar
+ * ## "Geral" era homógrafo de uma sentinela, e a #218 os separou
  *
- * `ADM_GERAL`, em `lib/padroes.ts`, também vale "Geral": é o adm que a planilha
- * não informou, e Apostas **compara** contra ele para esconder o selo.
- * Mesma palavra, papéis sem relação nenhuma.
+ * `ADM_GERAL`, em `lib/padroes.ts`, vale "Geral": é o adm que a planilha não
+ * informou, e Apostas **compara** contra ele para esconder o selo. Era a mesma
+ * palavra deste rótulo, em papéis sem relação nenhuma.
  *
- * Esta aqui se traduz; aquela não. Unificar as duas por parecerem iguais faz o
- * selo do adm aparecer sempre, sem erro — é o pior defeito pequeno que a #151
- * mapeou. Por isso este arquivo não importa nada de `padroes.ts`, e há teste
- * que confere isso.
+ * Esta aqui se traduziu, e virou "Overall"; aquela ficou "Geral", porque é
+ * valor lido da planilha e não texto de tela. Unificar as duas por parecerem
+ * iguais fazia o selo do adm aparecer sempre, sem erro — é o pior defeito
+ * pequeno que a #151 mapeou, e hoje as duas palavras nem coincidem mais. A
+ * cerca continua pelo mesmo motivo: este arquivo não importa nada de
+ * `padroes.ts`, e há teste que confere isso.
  *
  * ## E não é mais o nome do arquivo baixado
  *
@@ -287,10 +311,11 @@ export function periodoDaAba(aba: Aba): Periodo {
  * traduzir para "Resumo Geral" ou "Résumé" para o nome sair com espaço ou
  * acento, e o e2e peneira com `/^geogetips-[a-z0-9]+-green\.csv$/`.
  *
- * Agora o arquivo tem fatia própria, em `csv.ts`, que é slug e não rótulo. As
- * duas coincidem hoje, em minúscula, e podem divergir amanhã sem quebrar nada:
- * o arquivo baixado é aberto pelo Excel de quem baixou, não pela página.
+ * Agora o arquivo tem fatia própria, em `csv.ts`, que é slug e não rótulo. A
+ * #218 as fez divergir — este rótulo virou "Overall" e a fatia continua
+ * "geral" — e nada quebrou: o arquivo baixado é aberto pelo Excel de quem
+ * baixou, não pela página.
  */
 export function rotuloDaAba(aba: Aba): string {
-  return aba.tipo === "todas" ? "Geral" : aba.nome;
+  return aba.tipo === "todas" ? "Overall" : aba.nome;
 }

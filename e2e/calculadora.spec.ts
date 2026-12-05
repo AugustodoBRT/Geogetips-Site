@@ -11,7 +11,7 @@ import { ROTA } from "./rotas";
  * se decide se ela será aberta a todos.
  */
 
-const resultado = (page: Page) => page.getByRole("region", { name: "Resultado" });
+const resultado = (page: Page) => page.getByRole("region", { name: "Result" });
 
 async function preencher(page: Page, campos: Record<string, string>) {
   for (const [rotulo, valor] of Object.entries(campos)) {
@@ -30,14 +30,14 @@ test("fica fora do menu, do rodapé, do sitemap e da busca", async ({ page, requ
 
 test("odd justa: 1,90 contra 1,90 e 2,10 encontrada dá +5%", async ({ page }) => {
   await page.goto(ROTA.calculadora);
-  await expect(resultado(page)).toContainText("Preencha as odds");
+  await expect(resultado(page)).toContainText("Fill in the odds");
 
   await preencher(page, {
-    "Odd analisada": "1,90",
-    "Odd contrária": "1,90",
-    "Odd encontrada": "2,10",
+    "Analysed odd": "1,90",
+    "Opposing odd": "1,90",
+    "Odd you found": "2,10",
   });
-  await expect(resultado(page)).toContainText("Aposta de valor");
+  await expect(resultado(page)).toContainText("Value bet");
   await expect(resultado(page)).toContainText("+5,00%");
   await expect(resultado(page)).toContainText("2,00");
   await expect(resultado(page)).toContainText("5,26%");
@@ -47,37 +47,37 @@ test("odd justa: 1,90 contra 1,90 e 2,10 encontrada dá +5%", async ({ page }) =
 test("odd com três casas e ponto é lida como decimal", async ({ page }) => {
   await page.goto(ROTA.calculadora);
   await preencher(page, {
-    "Odd analisada": "1.850",
-    "Odd contrária": "1.850",
-    "Odd encontrada": "1.950",
+    "Analysed odd": "1.850",
+    "Opposing odd": "1.850",
+    "Odd you found": "1.950",
   });
-  await expect(resultado(page)).toContainText("Sem valor");
+  await expect(resultado(page)).toContainText("No value");
   await expect(resultado(page)).toContainText("-2,50%");
 });
 
 test("odd inválida avisa no campo e não calcula", async ({ page }) => {
   await page.goto(ROTA.calculadora);
   await preencher(page, {
-    "Odd analisada": "0,95",
-    "Odd contrária": "1,90",
-    "Odd encontrada": "2,10",
+    "Analysed odd": "0,95",
+    "Opposing odd": "1,90",
+    "Odd you found": "2,10",
   });
-  await expect(page.getByLabel("Odd analisada", { exact: true })).toHaveAttribute(
+  await expect(page.getByLabel("Analysed odd", { exact: true })).toHaveAttribute(
     "aria-invalid",
     "true"
   );
-  await expect(page.getByText("Use um número maior que 1")).toBeVisible();
-  await expect(resultado(page)).toContainText("Preencha as odds");
+  await expect(page.getByText("Use a number greater than 1")).toBeVisible();
+  await expect(resultado(page)).toContainText("Fill in the odds");
 });
 
 test("mercado de 3 resultados pede duas odds contrárias", async ({ page }) => {
   await page.goto(ROTA.calculadora);
-  await page.getByLabel("Resultados do mercado", { exact: true }).selectOption("3");
+  await page.getByLabel("Market results", { exact: true }).selectOption("3");
   await preencher(page, {
-    "Odd analisada": "2,00",
-    "Odd contrária 1": "3,40",
-    "Odd contrária 2": "3,60",
-    "Odd encontrada": "2,50",
+    "Analysed odd": "2,00",
+    "Opposing odd 1": "3,40",
+    "Opposing odd 2": "3,60",
+    "Odd you found": "2,50",
   });
   await expect(resultado(page)).toContainText("+16,62%");
   await expect(resultado(page)).toContainText("2,14");
@@ -91,9 +91,9 @@ test("hold: o modo vai para o endereço e volta depois de recarregar", async ({
   await expect(page).toHaveURL(/\?modo=hold$/);
 
   await preencher(page, {
-    "Odd de referência": "1,90",
-    "Hold (margem da casa)": "4",
-    "Odd encontrada": "2,10",
+    "Reference odd": "1,90",
+    "Hold (bookmaker margin)": "4",
+    "Odd you found": "2,10",
   });
   await expect(resultado(page)).toContainText("1,976");
   await expect(resultado(page)).toContainText("+6,28%");
@@ -108,30 +108,32 @@ test("hold: o modo vai para o endereço e volta depois de recarregar", async ({
 test("surebet divide o valor, ou avisa quando não existe", async ({ page }) => {
   await page.goto(`${ROTA.calculadora}?modo=surebet`);
   await preencher(page, {
-    "Odd do resultado 1": "2,10",
-    "Odd do resultado 2": "2,10",
+    "Odd for result 1": "2,10",
+    "Odd for result 2": "2,10",
   });
   await expect(resultado(page)).toContainText("+5,00%");
   await expect(resultado(page).getByRole("table")).toContainText("R$ 50,00");
 
-  await preencher(page, { "Odd do resultado 1": "1,90", "Odd do resultado 2": "1,90" });
-  await expect(resultado(page)).toContainText("Não há surebet");
+  await preencher(page, { "Odd for result 1": "1,90", "Odd for result 2": "1,90" });
+  await expect(resultado(page)).toContainText("No surebet");
   await expect(resultado(page)).toContainText("105,26%");
 });
 
 test("múltiplas: exemplo, seleção nova e remoção", async ({ page }) => {
   await page.goto(`${ROTA.calculadora}?modo=multipla`);
-  await page.getByText("Como usar").click();
-  await page.getByRole("button", { name: "Preencher com o exemplo" }).click();
+  await page.getByText("How to use").click();
+  await page.getByRole("button", { name: "Fill in the example" }).click();
   await expect(resultado(page)).toContainText("+7,29%");
   await expect(resultado(page)).toContainText("4,288");
 
-  await page.getByRole("button", { name: "Adicionar seleção" }).click();
-  await expect(page.getByRole("group", { name: "Seleção 3", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Add selection" }).click();
+  await expect(
+    page.getByRole("group", { name: "Selection 3", exact: true })
+  ).toBeVisible();
   // Seleção vazia: a conta espera por ela.
-  await expect(resultado(page)).toContainText("Preencha as odds");
+  await expect(resultado(page)).toContainText("Fill in the odds");
 
-  await page.getByRole("button", { name: "Remover a seleção 3" }).click();
+  await page.getByRole("button", { name: "Remove selection 3" }).click();
   await expect(resultado(page)).toContainText("+7,29%");
 });
 
@@ -140,38 +142,38 @@ test("a stake de Kelly sai em unidades, e a fração e a banca ficam guardadas",
 }) => {
   await page.goto(ROTA.calculadora);
   await preencher(page, {
-    "Odd analisada": "1,90",
-    "Odd contrária": "1,90",
-    "Odd encontrada": "2,10",
+    "Analysed odd": "1,90",
+    "Opposing odd": "1,90",
+    "Odd you found": "2,10",
   });
   // Probabilidade de 50% numa odd 2,10: Kelly inteiro de 4,55% da banca, e um
   // quarto dele, o padrão, 1,14%. Com a banca de 100u, 1,14u.
   const stake = resultado(page)
-    .getByRole("heading", { name: "Stake recomendada" })
+    .getByRole("heading", { name: "Recommended stake" })
     .locator("..")
     .locator("..");
-  await expect(stake).toContainText("Kelly 1/4");
+  await expect(stake).toContainText("1/4 Kelly");
   await expect(stake).toContainText("1,14u");
-  await expect(stake).toContainText("1,14% da banca");
-  await expect(stake).toContainText(/R\$\s113,64 com 1u = R\$\s100,00/);
+  await expect(stake).toContainText("1,14% of bankroll");
+  await expect(stake).toContainText(/R\$\s113,64 at 1u = R\$\s100,00/);
 
   await stake.getByRole("button", { name: "1/2" }).click();
   await expect(stake).toContainText("2,27u");
-  await page.getByLabel("Banca", { exact: true }).fill("50");
+  await page.getByLabel("Bankroll", { exact: true }).fill("50");
   await expect(stake).toContainText("1,14u");
-  await expect(stake).toContainText("2,27% da banca");
+  await expect(stake).toContainText("2,27% of bankroll");
 
   await page.reload();
   await preencher(page, {
-    "Odd analisada": "1,90",
-    "Odd contrária": "1,90",
-    "Odd encontrada": "2,10",
+    "Analysed odd": "1,90",
+    "Opposing odd": "1,90",
+    "Odd you found": "2,10",
   });
   await expect(stake.getByRole("button", { name: "1/2" })).toHaveAttribute(
     "aria-pressed",
     "true"
   );
-  await expect(page.getByLabel("Banca", { exact: true })).toHaveValue("50");
+  await expect(page.getByLabel("Bankroll", { exact: true })).toHaveValue("50");
 });
 
 test("sem valor, o Kelly manda não apostar; com valor alto demais, pede conferência", async ({
@@ -179,17 +181,17 @@ test("sem valor, o Kelly manda não apostar; com valor alto demais, pede confer�
 }) => {
   await page.goto(ROTA.calculadora);
   await preencher(page, {
-    "Odd analisada": "1,90",
-    "Odd contrária": "1,90",
-    "Odd encontrada": "1,80",
+    "Analysed odd": "1,90",
+    "Opposing odd": "1,90",
+    "Odd you found": "1,80",
   });
-  await expect(resultado(page)).toContainText("o Kelly manda não apostar");
+  await expect(resultado(page)).toContainText("Kelly says not to bet");
   await expect(resultado(page)).toContainText("0u");
 
   // EV de 50%: um quarto do Kelly dá 6,25% da banca.
-  await preencher(page, { "Odd encontrada": "3,00" });
+  await preencher(page, { "Odd you found": "3,00" });
   await expect(resultado(page)).toContainText("6,25u");
-  await expect(resultado(page)).toContainText("Mais de 5% da banca numa aposta só");
+  await expect(resultado(page)).toContainText("More than 5% of bankroll on a single bet");
 });
 
 test("hold e múltiplas também dão a stake; surebet não, porque o valor é dividido", async ({
@@ -197,49 +199,48 @@ test("hold e múltiplas também dão a stake; surebet não, porque o valor é di
 }) => {
   await page.goto(`${ROTA.calculadora}?modo=hold`);
   await preencher(page, {
-    "Odd de referência": "2,00",
-    "Hold (margem da casa)": "10",
-    "Odd encontrada": "2,50",
+    "Reference odd": "2,00",
+    "Hold (bookmaker margin)": "10",
+    "Odd you found": "2,50",
   });
   // Odd justa 2,20, EV de 13,64%: Kelly inteiro de 9,09%, um quarto 2,27%.
   await expect(resultado(page)).toContainText("+13,64%");
   await expect(resultado(page)).toContainText("2,27u");
 
-  await page.getByRole("button", { name: "Múltiplas", exact: true }).click();
-  await page.getByText("Como usar").click();
-  await page.getByRole("button", { name: "Preencher com o exemplo" }).click();
-  await expect(resultado(page)).toContainText("Stake recomendada");
+  await page.getByRole("button", { name: "Multiples", exact: true }).click();
+  await page.getByText("How to use").click();
+  await page.getByRole("button", { name: "Fill in the example" }).click();
+  await expect(resultado(page)).toContainText("Recommended stake");
 
   await page.getByRole("button", { name: "Surebet", exact: true }).click();
-  await preencher(page, { "Odd do resultado 1": "2,10", "Odd do resultado 2": "2,10" });
+  await preencher(page, { "Odd for result 1": "2,10", "Odd for result 2": "2,10" });
   await expect(resultado(page)).toContainText("Surebet");
-  await expect(resultado(page)).not.toContainText("Stake recomendada");
+  await expect(resultado(page)).not.toContainText("Recommended stake");
 });
 
 test("odd justa vai até 8 resultados", async ({ page }) => {
   await page.goto(ROTA.calculadora);
-  const seletor = page.getByLabel("Resultados do mercado", { exact: true });
+  const seletor = page.getByLabel("Market results", { exact: true });
   await expect(seletor.locator("option")).toHaveCount(7);
   await seletor.selectOption("8");
 
   // Oito resultados a 8,00 somam exatamente 100%: sem margem, a odd justa é
   // a própria 8,00, e 9,00 encontrada dá 12,5% de valor.
-  await preencher(page, { "Odd analisada": "8" });
-  for (let i = 1; i <= 7; i++) await preencher(page, { [`Odd contrária ${i}`]: "8" });
-  await preencher(page, { "Odd encontrada": "9" });
+  await preencher(page, { "Analysed odd": "8" });
+  for (let i = 1; i <= 7; i++) await preencher(page, { [`Opposing odd ${i}`]: "8" });
+  await preencher(page, { "Odd you found": "9" });
   await expect(resultado(page)).toContainText("+12,50%");
   await expect(resultado(page)).toContainText("0,00%");
 });
 
 test("surebet vai até 4 resultados", async ({ page }) => {
   await page.goto(`${ROTA.calculadora}?modo=surebet`);
-  const seletor = page.getByLabel("Resultados do mercado", { exact: true });
+  const seletor = page.getByLabel("Market results", { exact: true });
   await expect(seletor.locator("option")).toHaveCount(3);
   await seletor.selectOption("4");
 
   // Quatro resultados a 4,20 somam 95,24%: R$ 25,00 em cada, 5% de lucro.
-  for (let i = 1; i <= 4; i++)
-    await preencher(page, { [`Odd do resultado ${i}`]: "4,20" });
+  for (let i = 1; i <= 4; i++) await preencher(page, { [`Odd for result ${i}`]: "4,20" });
   await expect(resultado(page)).toContainText("+5,00%");
   await expect(resultado(page).getByRole("table").locator("tbody tr")).toHaveCount(4);
   await expect(resultado(page).getByRole("table")).toContainText("R$ 25,00");
@@ -249,8 +250,8 @@ test("a odd se arruma enquanto se digita e fica com duas ou três casas ao sair"
   page,
 }) => {
   await page.goto(ROTA.calculadora);
-  const analisada = page.getByLabel("Odd analisada", { exact: true });
-  const contraria = page.getByLabel("Odd contrária", { exact: true });
+  const analisada = page.getByLabel("Analysed odd", { exact: true });
+  const contraria = page.getByLabel("Opposing odd", { exact: true });
 
   // Ponto vira vírgula, letra não entra, e a quarta casa não cabe.
   await analisada.pressSequentially("1.8a756");
@@ -271,7 +272,7 @@ test("a odd se arruma enquanto se digita e fica com duas ou três casas ao sair"
 
   // Em reais, o milhar aparece ao sair.
   await page.getByRole("button", { name: "Surebet", exact: true }).click();
-  const investimento = page.getByLabel("Investimento total (R$)", { exact: true });
+  const investimento = page.getByLabel("Total investment (R$)", { exact: true });
   await investimento.fill("1000");
   await investimento.blur();
   await expect(investimento).toHaveValue("1.000,00");
@@ -281,31 +282,29 @@ test("com a referência completa, a odd justa aparece antes da odd encontrada", 
   page,
 }) => {
   await page.goto(ROTA.calculadora);
-  await preencher(page, { "Odd analisada": "1,90", "Odd contrária": "1,90" });
-  await expect(resultado(page)).toContainText("Falta a odd encontrada");
+  await preencher(page, { "Analysed odd": "1,90", "Opposing odd": "1,90" });
+  await expect(resultado(page)).toContainText("Missing the odd you found");
   await expect(resultado(page)).toContainText("2,00");
   // E ao lado do campo da odd encontrada, para comparar de olho.
   await expect(
-    page
-      .getByRole("region", { name: "Dados da aposta" })
-      .getByText("2,000", { exact: true })
+    page.getByRole("region", { name: "Bet details" }).getByText("2,000", { exact: true })
   ).toBeVisible();
 
-  await preencher(page, { "Odd encontrada": "2,10" });
+  await preencher(page, { "Odd you found": "2,10" });
   await expect(resultado(page)).toContainText("+5,00%");
 
-  await page.getByRole("button", { name: "Limpar" }).click();
-  await expect(page.getByLabel("Odd analisada", { exact: true })).toHaveValue("");
-  await expect(resultado(page)).toContainText("Preencha as odds");
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(page.getByLabel("Analysed odd", { exact: true })).toHaveValue("");
+  await expect(resultado(page)).toContainText("Fill in the odds");
 });
 
 test("a lista diz só quantos resultados o mercado tem", async ({ page }) => {
   await page.goto(ROTA.calculadora);
   const opcoes = await page
-    .getByLabel("Resultados do mercado", { exact: true })
+    .getByLabel("Market results", { exact: true })
     .locator("option")
     .allTextContents();
-  expect(opcoes.slice(0, 2)).toEqual(["2 resultados", "3 resultados"]);
+  expect(opcoes.slice(0, 2)).toEqual(["2 results", "3 results"]);
 });
 
 // Os campos aceitam três casas. Com a odd justa em duas, 2,781 aparecia como
@@ -314,24 +313,24 @@ test("a odd justa sai com três casas, e 2,78 contra 2,781 não tem valor", asyn
   page,
 }) => {
   await page.goto(ROTA.calculadora);
-  await page.getByLabel("Resultados do mercado", { exact: true }).selectOption("3");
+  await page.getByLabel("Market results", { exact: true }).selectOption("3");
   await preencher(page, {
-    "Odd analisada": "2,62",
-    "Odd contrária 1": "3,80",
-    "Odd contrária 2": "2,40",
-    "Odd encontrada": "2,78",
+    "Analysed odd": "2,62",
+    "Opposing odd 1": "3,80",
+    "Opposing odd 2": "2,40",
+    "Odd you found": "2,78",
   });
-  await expect(resultado(page)).toContainText("Sem valor");
-  await expect(resultado(page)).toContainText("acima de 2,781");
-  await expect(resultado(page)).not.toContainText("acima de 2,78.");
+  await expect(resultado(page)).toContainText("No value");
+  await expect(resultado(page)).toContainText("above 2,781");
+  await expect(resultado(page)).not.toContainText("above 2,78.");
 });
 
 test("hold mostra a margem e o payout", async ({ page }) => {
   await page.goto(`${ROTA.calculadora}?modo=hold`);
   await preencher(page, {
-    "Odd de referência": "2,00",
-    "Hold (margem da casa)": "10",
-    "Odd encontrada": "2,50",
+    "Reference odd": "2,00",
+    "Hold (bookmaker margin)": "10",
+    "Odd you found": "2,50",
   });
   await expect(resultado(page)).toContainText("2,200");
   await expect(resultado(page)).toContainText("10,00%");
@@ -342,7 +341,7 @@ test("surebet arredonda as apostas e mostra o lucro garantido e o máximo", asyn
   page,
 }) => {
   await page.goto(`${ROTA.calculadora}?modo=surebet`);
-  await preencher(page, { "Odd do resultado 1": "2,08", "Odd do resultado 2": "2,02" });
+  await preencher(page, { "Odd for result 1": "2,08", "Odd for result 2": "2,02" });
   await expect(resultado(page)).toContainText("R$ 2,47");
 
   await page.getByRole("button", { name: "R$ 5", exact: true }).click();
@@ -350,8 +349,8 @@ test("surebet arredonda as apostas e mostra o lucro garantido e o máximo", asyn
   await expect(linhas.nth(0)).toContainText("R$ 50,00");
   await expect(linhas.nth(1)).toContainText("R$ 50,00");
   // Sai o primeiro, volta 104; sai o segundo, 101. Garantido é o menor.
-  await expect(resultado(page)).toContainText(/Lucro garantido de R\$\s1,00/);
-  await expect(resultado(page)).toContainText(/até R\$\s4,00/);
+  await expect(resultado(page)).toContainText(/Guaranteed profit of R\$\s1,00/);
+  await expect(resultado(page)).toContainText(/up to R\$\s4,00/);
 });
 
 test("surebet que o arredondamento come tem a própria mensagem", async ({ page }) => {
@@ -359,13 +358,13 @@ test("surebet que o arredondamento come tem a própria mensagem", async ({ page 
   // 2,001 e 2,000 somam 99,98%: existe. Com R$ 10, as apostas de R$ 5,00
   // voltam 10,01 e 10,00, e não sobra lucro.
   await preencher(page, {
-    "Odd do resultado 1": "2,001",
-    "Odd do resultado 2": "2,000",
-    "Investimento total (R$)": "10",
+    "Odd for result 1": "2,001",
+    "Odd for result 2": "2,000",
+    "Total investment (R$)": "10",
   });
-  await expect(resultado(page)).toContainText("Surebet sem lucro");
-  await expect(resultado(page)).toContainText("a surebet existe");
-  await expect(resultado(page)).not.toContainText("precisa ficar abaixo de 100%");
+  await expect(resultado(page)).toContainText("Surebet with no profit");
+  await expect(resultado(page)).toContainText("the surebet exists");
+  await expect(resultado(page)).not.toContainText("has to come in below 100%");
 });
 
 test("no celular, o resumo aparece logo depois dos campos e leva ao resultado", async ({
@@ -374,14 +373,14 @@ test("no celular, o resumo aparece logo depois dos campos e leva ao resultado", 
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(ROTA.calculadora);
   await preencher(page, {
-    "Odd analisada": "1,90",
-    "Odd contrária": "1,90",
-    "Odd encontrada": "2,10",
+    "Analysed odd": "1,90",
+    "Opposing odd": "1,90",
+    "Odd you found": "2,10",
   });
-  const resumo = page.getByRole("button", { name: /\+5,00% de valor · 1,14u/ });
+  const resumo = page.getByRole("button", { name: /\+5,00% value · 1,14u/ });
   await expect(resumo).toBeVisible();
   await resumo.click();
-  await expect(resultado(page).getByText("Stake recomendada")).toBeInViewport();
+  await expect(resultado(page).getByText("Recommended stake")).toBeInViewport();
 
   // No computador o resultado já está ao lado, e o resumo não aparece.
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -399,24 +398,24 @@ for (const tema of ["claro", "escuro"] as const) {
     // Com aposta de valor, sem valor e com erro no campo, para medir as três cores.
     await page.goto(ROTA.calculadora, { waitUntil: "networkidle" });
     await preencher(page, {
-      "Odd analisada": "1,90",
-      "Odd contrária": "1,90",
-      "Odd encontrada": "2,10",
+      "Analysed odd": "1,90",
+      "Opposing odd": "1,90",
+      "Odd you found": "2,10",
     });
-    await page.getByText("Como usar").click();
+    await page.getByText("How to use").click();
     const comoUsar = await textosSemContraste(page);
     conferirQueMediu(comoUsar, "calculadora [como usar]");
     expect(comoUsar.falhas).toEqual([]);
 
-    await preencher(page, { "Odd encontrada": "1,80" });
-    await expect(resultado(page)).toContainText("Sem valor");
-    await preencher(page, { "Odd analisada": "0,5" });
+    await preencher(page, { "Odd you found": "1,80" });
+    await expect(resultado(page)).toContainText("No value");
+    await preencher(page, { "Analysed odd": "0,5" });
     const semValor = await textosSemContraste(page);
     conferirQueMediu(semValor, "calculadora [sem valor]");
     expect(semValor.falhas).toEqual([]);
 
     await page.getByRole("button", { name: "Surebet", exact: true }).click();
-    await preencher(page, { "Odd do resultado 1": "2,10", "Odd do resultado 2": "2,10" });
+    await preencher(page, { "Odd for result 1": "2,10", "Odd for result 2": "2,10" });
     const surebet = await textosSemContraste(page);
     conferirQueMediu(surebet, "calculadora [surebet]");
     expect(surebet.falhas).toEqual([]);

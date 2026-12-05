@@ -12,7 +12,7 @@ const LARGURA_DA_LISTA = 240;
 interface SeletorMultiploProps {
   /** Rótulo quando nada está marcado — e o que "tudo" significa aqui. */
   rotuloVazio: string;
-  /** Palavra usada no plural: "2 casas", "3 esportes". */
+  /** Palavra usada no plural: "2 bookmakers", "3 sports". */
   substantivo: string;
   opcoes: string[];
   selecionadas: string[];

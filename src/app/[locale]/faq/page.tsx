@@ -55,7 +55,7 @@ function LinkDaResposta({ acao }: { acao: Acao }) {
  * de aparecer inteiro para quem chega pela busca e para o robô que indexa.
  *
  * O método vem aberto, em cartões, porque é para onde as outras telas apontam
- * (`/perguntas#roi`): quem clica em "como é calculado" tem de cair na resposta,
+ * (`/en/faq#roi`): quem clica em "como é calculado" tem de cair na resposta,
  * e não numa pergunta fechada. As perguntas gerais vêm em `<details>`, que abre
  * e fecha sem script, e a busca do navegador abre sozinha quando acha o termo
  * dentro de uma resposta fechada.

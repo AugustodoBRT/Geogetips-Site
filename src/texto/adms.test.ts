@@ -10,45 +10,48 @@ import { textoDosAdms } from "./adms";
  */
 
 const T = textoDosAdms();
-const PERIODO = { prefixo: "de", nome: "todos os meses" };
+const PERIODO = { prefixo: "over", nome: "all months" };
 
 describe("texto dos adms", () => {
   it("a frase de escopo mantém o período em negrito no meio", () => {
     // Três pedaços: o texto antes, o trecho forte, e o texto depois. A tela
     // decide como desenhar o forte; o dicionário só diz que ele existe.
     expect(T.escopo(PERIODO)).toEqual([
-      "Assertividade e lucro por unidade de ",
-      { forte: "todos os meses" },
-      ". A taxa considera apenas apostas finalizadas.",
+      "Win rate and profit per unit over ",
+      { forte: "all months" },
+      ". The rate counts settled bets only.",
     ]);
 
-    expect(T.escopo({ prefixo: "de", nome: "Setembro26" })[1]).toEqual({
+    // "Setembro26" é nome de aba da planilha, e não se traduz: `ordemDaAba` o
+    // lê de volta. Ver o docblock de `MESES`, em forma.ts. O prefixo da aba de
+    // mês é "in", e não "over" — ver `periodoDaAba`, no mesmo arquivo.
+    expect(T.escopo({ prefixo: "in", nome: "Setembro26" })[1]).toEqual({
       forte: "Setembro26",
     });
   });
 
   it("as frases montadas saem como o JSX escrevia", () => {
-    expect(T.vazio(PERIODO)).toBe("Nenhum adm com dados de todos os meses.");
+    expect(T.vazio(PERIODO)).toBe("No tipster with data over all months.");
     expect(T.cartao.aria("MarceloTips")).toBe(
-      "Ver o desempenho de MarceloTips por casa e por esporte"
+      "View the performance of MarceloTips by bookmaker and by sport"
     );
-    expect(T.cartao.oddMedia("1,91")).toBe("odd média 1,91");
+    expect(T.cartao.oddMedia("1,91")).toBe("average odd 1,91");
     expect(T.detalhe.rotulo("MarceloTips")).toBe(
-      "Desempenho de MarceloTips por casa e por esporte"
+      "Performance of MarceloTips by bookmaker and by sport"
     );
     expect(T.detalhe.resumo({ apostas: 11, periodo: PERIODO, unidades: 4.61 })).toBe(
-      "11 apostas de todos os meses · +4,61u"
+      "11 bets over all months · +4,61u"
     );
     expect(T.detalhe.linha({ apostas: 1, acerto: "100,0%", roi: "+9,69%" })).toBe(
-      "1 aposta · 100,0% acerto · ROI +9,69%"
+      "1 bet · 100,0% win rate · ROI +9,69%"
     );
   });
 
   it("o volume e o resumo concordam no singular", () => {
-    expect(T.cartao.apostas(1)).toBe("1 aposta");
-    expect(T.cartao.apostas(11)).toBe("11 apostas");
+    expect(T.cartao.apostas(1)).toBe("1 bet");
+    expect(T.cartao.apostas(11)).toBe("11 bets");
     expect(T.detalhe.resumo({ apostas: 1, periodo: PERIODO, unidades: 0 })).toContain(
-      "1 aposta de"
+      "1 bet over"
     );
   });
 
@@ -62,12 +65,14 @@ describe("texto dos adms", () => {
         pendentes: 2,
         total: 11,
       })
-    ).toBe("MarceloTips: 5 green, 3 red, 1 anulada e 2 pendentes, de 11 apostas");
+    ).toBe("MarceloTips: 5 green, 3 red, 1 void and 2 pending, of 11 bets");
   });
 
   // Este caso saía errado **com o dado de demonstração**, não em teoria:
   // `LucasPicks` tem uma anulada e `DiegoNBA` tem uma pendente no MOCK_BETS, e
   // nenhum teste de tela lia este `aria-label`. É a #180.
+  // `pending` não flexiona em inglês: "1 pending" e "2 pending" são a mesma
+  // palavra, e é o adjetivo, não descuido. `void` flexiona.
   it("a barra falada flexiona anulada e pendente no singular", () => {
     expect(
       T.cartao.ariaDaBarra({
@@ -78,7 +83,7 @@ describe("texto dos adms", () => {
         pendentes: 1,
         total: 4,
       })
-    ).toBe("LucasPicks: 0 green, 2 red, 1 anulada e 1 pendente, de 4 apostas");
+    ).toBe("LucasPicks: 0 green, 2 red, 1 void and 1 pending, of 4 bets");
   });
 
   // A mesma composição, na mesma assinatura, que `distribuicao.aria` de
@@ -93,8 +98,8 @@ describe("texto dos adms", () => {
       pendentes: 0,
       total: 1,
     });
-    expect(falada).toContain("de 1 aposta");
-    expect(falada).not.toContain("de 1 apostas");
+    expect(falada).toContain("of 1 bet");
+    expect(falada).not.toContain("of 1 bets");
   });
 
   it("o selo da fatia pluraliza com um 's' colado, como já fazia", () => {
@@ -102,17 +107,21 @@ describe("texto dos adms", () => {
     // sempre pelo menos 1 — e o `n > 1 ? "s" : ""` do JSX era isto.
     expect(T.cartao.fatia(1, T.cartao.fatias.green)).toBe("1 green");
     expect(T.cartao.fatia(3, T.cartao.fatias.green)).toBe("3 greens");
-    expect(T.cartao.fatia(1, T.cartao.fatias.pendente)).toBe("1 pendente");
-    expect(T.cartao.fatia(2, T.cartao.fatias.pendente)).toBe("2 pendentes");
+    // O rótulo da quarta fatia é "pending bet", e não "pending", **por causa**
+    // deste "s" colado: "2 pendings" não é inglês. Ver o topo de adms.ts.
+    expect(T.cartao.fatia(1, T.cartao.fatias.pendente)).toBe("1 pending bet");
+    expect(T.cartao.fatia(2, T.cartao.fatias.pendente)).toBe("2 pending bets");
   });
 
-  it("a barra diz 'anuladas' onde o selo diz 'void', como já era", () => {
-    // Mesma coisa, duas palavras, na mesma tela: quem enxerga lê uma e quem
-    // ouve lê a outra. Está errado, e continua errado de propósito —
-    // consertar mudaria a saída. A asserção faz do conserto uma decisão com
-    // teste vermelho junto.
-    // Duas anuladas de propósito: com uma só a frase diz "1 anulada", e o que
-    // se confere aqui é a escolha da palavra, não o plural dela.
+  it("a barra e o selo passam a dizer a mesma palavra para a anulada", () => {
+    // Em português eram duas: a barra falava "anuladas" e o selo escrevia
+    // "void" — a mesma coisa, com duas palavras, na mesma tela. No glossário
+    // da #218 `anulada` **é** `void`, e não há segunda palavra inglesa para
+    // escolher: a divergência sumiu com a virada, e esta asserção, que antes a
+    // prendia, agora prende o encontro. É a única saída que a tradução
+    // uniformizou sem ninguém decidir.
+    // Duas anuladas de propósito: com uma só a frase diz "1 void", e o que se
+    // confere aqui é a escolha da palavra, não o plural dela.
     const falada = T.cartao.ariaDaBarra({
       adm: "X",
       greens: "0",
@@ -121,24 +130,28 @@ describe("texto dos adms", () => {
       pendentes: 0,
       total: 2,
     });
-    expect(falada).toContain("anuladas");
-    expect(falada).not.toContain("void");
+    expect(falada).toContain("2 voids");
     expect(T.cartao.fatias.void).toBe("void");
   });
 
   it("as entradas fixas são as que já estavam na tela", () => {
     expect(T.selo).toBe("Ranking");
     expect(T.cartao.topo).toBe("Top #1");
-    expect(T.cartao.lucro).toBe("Lucro Líquido");
-    expect(T.cartao.acerto).toBe("Acerto");
+    expect(T.cartao.lucro).toBe("Net profit");
+    expect(T.cartao.acerto).toBe("Win rate");
     expect(T.cartao.volume).toBe("Volume");
     expect(T.cartao.roi).toBe("ROI");
-    expect(T.cartao.composicao).toBe("Composição das tips");
-    expect(Object.values(T.cartao.fatias)).toEqual(["green", "red", "void", "pendente"]);
-    expect(T.detalhe.porCasa).toBe("Por casa");
-    expect(T.detalhe.porEsporte).toBe("Por esporte");
-    expect(T.detalhe.vazio).toBe("Nada neste período.");
-    expect(T.detalhe.fechar).toBe("Fechar");
+    expect(T.cartao.composicao).toBe("Tip breakdown");
+    expect(Object.values(T.cartao.fatias)).toEqual([
+      "green",
+      "red",
+      "void",
+      "pending bet",
+    ]);
+    expect(T.detalhe.porCasa).toBe("By bookmaker");
+    expect(T.detalhe.porEsporte).toBe("By sport");
+    expect(T.detalhe.vazio).toBe("Nothing in this period.");
+    expect(T.detalhe.fechar).toBe("Close");
   });
 
   it("nenhuma entrada está vazia", () => {

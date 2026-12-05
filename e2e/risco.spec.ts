@@ -16,19 +16,19 @@ test("a maior queda do bloco é a mesma do gráfico quando a janela cobre a aba"
   page,
 }) => {
   await page.goto(`${ROTA.painel}?janela=Tudo`);
-  const bloco = page.getByRole("region", { name: "Atenção" });
-  await expect(bloco.getByText("Maior queda")).toBeVisible({ timeout: 15_000 });
+  const bloco = page.getByRole("region", { name: "Risk" });
+  await expect(bloco.getByText("Max drawdown")).toBeVisible({ timeout: 15_000 });
 
   const valorDoBloco = bloco
     .locator("div")
-    .filter({ has: page.locator("dt", { hasText: "Maior queda" }) })
+    .filter({ has: page.locator("dt", { hasText: "Max drawdown" }) })
     .locator("dd span")
     .first();
 
-  const rotuloDoGrafico = page.getByTitle(/Maior queda de um pico/);
+  const rotuloDoGrafico = page.getByTitle(/Max drawdown from a peak/);
   if ((await rotuloDoGrafico.count()) === 0) {
     // Curva que só subiu: nenhum dos dois tem queda para mostrar.
-    await expect(valorDoBloco).toHaveText("Nenhuma");
+    await expect(valorDoBloco).toHaveText("None");
     return;
   }
   const doGrafico = centavos((await rotuloDoGrafico.textContent()) ?? "");
@@ -38,10 +38,10 @@ test("a maior queda do bloco é a mesma do gráfico quando a janela cobre a aba"
 
 test("a data do pior dia abre o feed daquele dia", async ({ page }) => {
   await page.goto(ROTA.painel);
-  const bloco = page.getByRole("region", { name: "Atenção" });
+  const bloco = page.getByRole("region", { name: "Risk" });
   const pior = bloco
     .locator("div")
-    .filter({ has: page.locator("dt", { hasText: "Pior dia" }) })
+    .filter({ has: page.locator("dt", { hasText: "Worst day" }) })
     .getByRole("link");
   await expect(pior).toBeVisible({ timeout: 15_000 });
   const data = (await pior.textContent()) ?? "";
@@ -51,5 +51,5 @@ test("a data do pior dia abre o feed daquele dia", async ({ page }) => {
   await expect(page).toHaveURL(
     dentro("apostas", `\\?.*de=${a}-${m}-${d}&ate=${a}-${m}-${d}`)
   );
-  await expect(page.getByText(`(dia ${data})`)).toBeVisible();
+  await expect(page.getByText(`(on ${data})`)).toBeVisible();
 });

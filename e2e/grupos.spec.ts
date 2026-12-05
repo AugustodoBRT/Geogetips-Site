@@ -24,7 +24,7 @@ function timestamp(data: string): number {
   return new Date(a, m - 1, d).getTime();
 }
 
-const seletor = (page: Page) => page.getByRole("group", { name: "Grupo" });
+const seletor = (page: Page) => page.getByRole("group", { name: "Group" });
 
 test("a API do Sigma nunca entrega aposta dentro do atraso de três dias", async ({
   request,
@@ -69,27 +69,27 @@ test("escolher o Sigma no Painel põe o grupo no endereço e avisa do atraso", a
     "true",
     { timeout: 15_000 }
   );
-  await expect(page.getByText(/dias de atraso/)).toHaveCount(0);
+  await expect(page.getByText(/are delayed by/)).toHaveCount(0);
 
   await seletor(page).getByRole("button", { name: "Sigma" }).click();
   await expect(page).toHaveURL(/[?&]grupo=sigma/);
   await expect(
-    page.getByText("Resultados do GeogeTips - Sigma com 3 dias de atraso.")
+    page.getByText("Results from GeogeTips - Sigma are delayed by 3 days.")
   ).toBeVisible();
   await expect(page.getByText("Entrada de hoje")).toHaveCount(0);
 
   // O link para o feed leva o grupo junto.
   await page
-    .getByRole("region", { name: "Últimas Apostas Registradas" })
-    .getByRole("link", { name: /Ver todas/ })
+    .getByRole("region", { name: "Latest Recorded Bets" })
+    .getByRole("link", { name: /See all/ })
     .click();
   await expect(page).toHaveURL(dentro("apostas", "\\?.*grupo=sigma"));
   await expect(seletor(page).getByRole("button", { name: "Sigma" })).toHaveAttribute(
     "aria-pressed",
     "true"
   );
-  await page.getByLabel("Buscar apostas").fill("Entrada de");
-  await expect(page.getByText("Nenhuma aposta corresponde aos filtros.")).toBeVisible();
+  await page.getByLabel("Search bets").fill("Entrada de");
+  await expect(page.getByText("No bets match the filters.")).toBeVisible();
 });
 
 test("no Sigma, os dias do calendário e do risco e o CSV levam o grupo", async ({
@@ -97,20 +97,20 @@ test("no Sigma, os dias do calendário e do risco e o CSV levam o grupo", async 
 }) => {
   await page.goto(`${ROTA.painel}?grupo=sigma`);
   const dia = page
-    .getByRole("region", { name: "Lucro por dia" })
+    .getByRole("region", { name: "Profit by day" })
     .getByRole("link")
     .first();
   await expect(dia).toHaveAttribute("href", /[?&]grupo=sigma/, { timeout: 15_000 });
   const pior = page
-    .getByRole("region", { name: "Atenção" })
+    .getByRole("region", { name: "Risk" })
     .locator("div")
-    .filter({ has: page.locator("dt", { hasText: "Pior dia" }) })
+    .filter({ has: page.locator("dt", { hasText: "Worst day" }) })
     .getByRole("link");
   await expect(pior).toHaveAttribute("href", /[?&]grupo=sigma/);
 
   await pior.click();
   await expect(page).toHaveURL(dentro("apostas", "\\?.*grupo=sigma"));
-  const botao = page.getByRole("button", { name: "Baixar CSV" });
+  const botao = page.getByRole("button", { name: "Download CSV" });
   await expect(botao).toBeEnabled();
   const [download] = await Promise.all([page.waitForEvent("download"), botao.click()]);
   expect(download.suggestedFilename()).toMatch(/^geogetips-sigma-/);
@@ -123,12 +123,12 @@ test("o link do Histórico do Sigma abre o Histórico do Sigma", async ({ page }
     "true",
     { timeout: 15_000 }
   );
-  await expect(page.getByText(/com 3 dias de atraso/)).toBeVisible();
+  await expect(page.getByText(/are delayed by 3 days/)).toBeVisible();
 });
 
 test("a lista de espera leva à página do Sigma na prop.ag", async ({ page }) => {
   await page.goto(ROTA.painel);
-  const link = page.getByRole("link", { name: "Entrar na lista de espera" });
+  const link = page.getByRole("link", { name: "Join the waiting list" });
   await expect(link).toHaveAttribute("href", "https://prop.ag/exemplo-sigma");
   await expect(link).toHaveAttribute("target", "_blank");
 });
@@ -141,7 +141,7 @@ for (const tema of ["claro", "escuro"] as const) {
     const page = await contexto.newPage();
     await page.addInitScript((v) => localStorage.setItem("geogetips-tema", v), tema);
     await page.goto(`${ROTA.painel}?grupo=sigma`, { waitUntil: "networkidle" });
-    await expect(page.getByText(/com 3 dias de atraso/)).toBeVisible();
+    await expect(page.getByText(/are delayed by 3 days/)).toBeVisible();
     const varredura = await textosSemContraste(page);
     conferirQueMediu(varredura, `painel do Sigma no tema ${tema}`);
     expect(varredura.falhas).toEqual([]);

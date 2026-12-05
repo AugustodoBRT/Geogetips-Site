@@ -15,7 +15,7 @@ test("no celular a tip da última aposta cabe inteira na linha dela", async ({ p
   await page.setViewportSize(CELULAR);
   await page.goto(ROTA.painel);
 
-  const secao = page.getByRole("region", { name: "Últimas Apostas Registradas" });
+  const secao = page.getByRole("region", { name: "Latest Recorded Bets" });
   await expect(secao).toBeVisible({ timeout: 15_000 });
 
   // A tip curta cabe inteira; a longa corta com reticências, como toda lista
@@ -34,8 +34,8 @@ test("no celular a tip da última aposta cabe inteira na linha dela", async ({ p
 test("o card de Top Esportes começa no topo, e não no meio", async ({ page }) => {
   await page.goto(ROTA.estatisticas);
 
-  const esportes = page.getByRole("button", { name: "Ver todos os esportes em detalhe" });
-  const casas = page.getByRole("button", { name: "Ver todas as casas em detalhe" });
+  const esportes = page.getByRole("button", { name: "View every sport in detail" });
+  const casas = page.getByRole("button", { name: "View every bookmaker in detail" });
   await expect(esportes).toBeVisible({ timeout: 15_000 });
 
   // Os dois cards são vizinhos de grade: o conteúdo do mais baixo boiava no
@@ -57,7 +57,7 @@ test("no celular o diálogo das casas mostra o resultado sem arrastar", async ({
   await page.setViewportSize(CELULAR);
   await page.goto(ROTA.estatisticas);
 
-  await page.getByRole("button", { name: "Ver todas as casas em detalhe" }).click();
+  await page.getByRole("button", { name: "View every bookmaker in detail" }).click();
   const dialogo = page.getByRole("dialog");
   await expect(dialogo).toBeVisible();
 
@@ -75,7 +75,7 @@ test("no celular o diálogo das casas mostra o resultado sem arrastar", async ({
     .evaluate((t) => t.scrollWidth <= (t.parentElement?.clientWidth ?? 0) + 1);
   expect(cabe).toBe(true);
 
-  await expect(dialogo.getByRole("columnheader", { name: "Resultado" })).toBeVisible();
+  await expect(dialogo.getByRole("columnheader", { name: "Result" })).toBeVisible();
   // E o escudo da casa continua com tamanho de escudo.
   const logo = dialogo.locator("tbody img").first();
   if (await logo.count()) {
@@ -99,29 +99,38 @@ test("a rosca de resultados soma 100%", async ({ page }) => {
 });
 
 /**
- * O 404 do Next vem em inglês de fábrica. `src/app/not-found.tsx` existe para
- * substituí-lo, e o comentário de lá diz por quê: num site que vive de parecer
- * confiável, o endereço errado não pode responder noutra língua.
+ * O 404 do Next vem em inglês de fábrica, e `src/app/not-found.tsx` existe para
+ * substituí-lo. Até a #218 o motivo era idioma: num site que vive de parecer
+ * confiável, o endereço errado não podia responder noutra língua.
  *
- * A linha de baixo que procura "This page could not be found" é uma **guarda**,
- * não um vazamento: ela afirma que a tela padrão não está aparecendo. Quando o
- * site virar para o inglês (#128), ela precisa ser invertida ou apagada junto
- * com o resto deste teste — não deixada aí, onde passaria a proibir exatamente
- * o texto certo. Está escrito aqui para a decisão não depender de alguém se
- * lembrar.
+ * ## A guarda deixou de poder ser por idioma, e virou estrutura
+ *
+ * O aviso que estava aqui dizia que a linha que procurava "This page could not
+ * be found" precisaria ser invertida ou apagada na virada, porque passaria a
+ * proibir texto quase igual ao certo — o nosso 404 agora diz "This page does
+ * not exist.", e a diferença entre as duas frases é redação, não idioma.
+ *
+ * Então a prova mudou de lado: em vez de proibir a frase do Next, ela **exige**
+ * o que o Next não tem. A tela do site traz a voz dela e os seis atalhos, numa
+ * `<nav>` com nome próprio; a tela padrão do Next é título e mais nada. O
+ * docblock de `src/texto/naoEncontrada.ts` conta o outro lado da mesma troca.
  */
-test("o endereço errado responde em português", async ({ page }) => {
+test("o endereço errado responde com a tela do site, e não com a do Next", async ({
+  page,
+}) => {
   const resposta = await page.goto("/pagina-que-nao-existe");
   expect(resposta?.status()).toBe(404);
 
   await expect(
-    page.getByRole("heading", { name: "Esta página não existe." })
+    page.getByRole("heading", { name: "This page does not exist." })
   ).toBeVisible();
-  await expect(page.getByText("This page could not be found")).toHaveCount(0);
-  await expect(page).toHaveTitle(/Página não encontrada/);
+  const atalhos = page.getByRole("navigation", { name: "Site shortcuts" });
+  await expect(atalhos).toBeVisible();
+  await expect(atalhos.getByRole("link")).toHaveCount(6);
+  await expect(page).toHaveTitle(/Page not found/);
 
   // E oferece caminho de volta que funciona.
-  await page.getByRole("link", { name: /Voltar para o início/ }).click();
+  await page.getByRole("link", { name: /Back to home/ }).click();
   await expect(page).toHaveURL(fim("home"));
 });
 
@@ -149,10 +158,10 @@ test("o 404 chega pronto no HTML, sem depender de JS", async ({ request }) => {
   expect(html).not.toContain('id="__next_error__"');
   expect(html).toMatch(/<html[^>]*\slang="/);
   // O conteúdo está no HTML, e não só na carga que o React hidrata.
-  expect(html).toContain("Esta página não existe.");
-  expect(html).toMatch(/<title>Página não encontrada[^<]*<\/title>/);
+  expect(html).toContain("This page does not exist.");
+  expect(html).toMatch(/<title>Page not found[^<]*<\/title>/);
   // E o título da home não aparece no lugar do dele.
-  expect(html).not.toMatch(/<title>GeogeTips — Matemática/);
+  expect(html).not.toMatch(/<title>GeogeTips — Maths/);
 });
 
 /**
@@ -161,15 +170,17 @@ test("o 404 chega pronto no HTML, sem depender de JS", async ({ request }) => {
  * `destinoDoIdioma` deixa passar sem prefixo quem tem ponto no nome — é por
  * ali que `robots.txt` e `sitemap.xml` chegam. O que a varredura de robô pede
  * (`/index.html`, `/wp-login.php`) passa pelo mesmo buraco, e antes do conserto
- * pegava a tela padrão do Next, em inglês. Os dois lados estão aqui: o que tem
- * de responder 404 em português, e o que tem de continuar respondendo 200.
+ * pegava a tela padrão do Next. Os dois lados estão aqui: o que tem de
+ * responder com o 404 do site, e o que tem de continuar respondendo 200.
  */
-test("endereço com ponto no nome responde em português", async ({ request }) => {
+test("endereço com ponto no nome cai no 404 do site, e não na tela do Next", async ({
+  request,
+}) => {
   for (const endereco of ["/index.html", "/wp-login.php", "/sitemap.xml.gz"]) {
     const resposta = await request.get(endereco);
     expect(resposta.status(), endereco).toBe(404);
     const html = await resposta.text();
-    expect(html, endereco).toContain("Esta página não existe.");
+    expect(html, endereco).toContain("This page does not exist.");
     expect(html, endereco).not.toContain("This page could not be found");
   }
 
@@ -182,7 +193,7 @@ test("intervalo invertido se explica e se conserta num clique", async ({ page })
   await page.goto(ROTA.apostas);
   // Os campos existem antes dos dados, e os limites do calendário só chegam com
   // a aba carregada — ler antes disso pulava o teste em silêncio.
-  await expect(page.getByRole("button", { name: /^Ver detalhes: / }).first()).toBeVisible(
+  await expect(page.getByRole("button", { name: /^View details: / }).first()).toBeVisible(
     {
       timeout: 15_000,
     }
@@ -197,7 +208,9 @@ test("intervalo invertido se explica e se conserta num clique", async ({ page })
   await de.fill(ultimo as string);
   await ate.fill(primeiro as string);
 
-  const trocar = page.getByRole("button", { name: /data inicial está depois da final/ });
+  const trocar = page.getByRole("button", {
+    name: /The start date is after the end date/,
+  });
   await expect(trocar).toBeVisible();
 
   await trocar.click();

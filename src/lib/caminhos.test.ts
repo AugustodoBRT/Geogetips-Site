@@ -43,12 +43,17 @@ describe("caminho", () => {
 });
 
 describe("textoEm", () => {
-  it("o `/en` de hoje serve português, e diz isso", () => {
-    // Não é defeito, é o estado do projeto: as rotas viraram na #128, o
-    // dicionário vira na #218. Enquanto isso o `lang`, o `og:locale` e a
-    // chave do `hreflang` descrevem o texto que existe, e não o endereço
-    // em que ele mora.
-    expect(textoEm("en")).toEqual({ lang: "pt-BR", og: "pt_BR" });
+  it("o `/en` serve inglês, e diz isso", () => {
+    // Entre a #128 e a #218 esta asserção dizia o contrário, e era verdade: as
+    // rotas viraram primeiro e o dicionário depois, então o `lang`, o
+    // `og:locale` e a chave do `hreflang` descreviam o texto que existia
+    // — português — e não o endereço em que ele morava. A #218 traduziu, e os
+    // dois lados passaram a coincidir.
+    //
+    // A asserção continua datilografada, e não montada de `IDIOMA_PADRAO`:
+    // é ela que fica vermelha se alguém publicar um idioma sem traduzir o
+    // dicionário dele, que é o erro que a tabela existe para tornar visível.
+    expect(textoEm("en")).toEqual({ lang: "en", og: "en_US" });
   });
 
   it("todo idioma publicado tem as duas etiquetas", () => {
@@ -76,7 +81,7 @@ describe("destinoDoIdioma", () => {
   it("endereço sem idioma ganha o prefixo", () => {
     expect(destinoDoIdioma("/dashboard")).toBe("/en/dashboard");
     // O que não existe também ganha: é assim que ele cai no 404 **do site**,
-    // com menu e em português, em vez da tela padrão do Next.
+    // com menu e com os seis atalhos, em vez da tela padrão do Next.
     expect(destinoDoIdioma("/nao-existe")).toBe("/en/nao-existe");
   });
 

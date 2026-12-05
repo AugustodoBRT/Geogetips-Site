@@ -32,7 +32,7 @@ test("a primeira carga mostra esqueleto e depois o conteúdo", async ({ page }) 
   // JavaScript rodar. É por isso que não há `loading.tsx` de rota.
   await expect(page.locator(".animate-shimmer").first()).toBeVisible();
 
-  const kpis = page.getByRole("region", { name: "Indicadores do período" });
+  const kpis = page.getByRole("region", { name: "Period indicators" });
   await expect(kpis).toBeVisible({ timeout: 15_000 });
   await expect(page.locator(".animate-shimmer")).toHaveCount(0);
 });
@@ -40,12 +40,12 @@ test("a primeira carga mostra esqueleto e depois o conteúdo", async ({ page }) 
 test("atualizar não apaga a tela, só mostra progresso", async ({ page }) => {
   await page.goto(ROTA.painel);
 
-  const kpis = page.getByRole("region", { name: "Indicadores do período" });
+  const kpis = page.getByRole("region", { name: "Period indicators" });
   await expect(kpis).toBeVisible({ timeout: 15_000 });
 
   // O atraso entra só agora: a primeira carga foi rápida, a releitura é lenta.
   await atrasarApi(page, 2000);
-  await page.getByRole("button", { name: "Recarregar dados" }).click();
+  await page.getByRole("button", { name: "Reload data" }).click();
 
   // Durante a releitura: barra de progresso à vista e **os números no lugar**.
   await expect(page.getByRole("progressbar")).toBeVisible();
@@ -59,7 +59,7 @@ test("atualizar não apaga a tela, só mostra progresso", async ({ page }) => {
 test("trocar de aba troca o conteúdo pelo esqueleto", async ({ page }) => {
   await page.goto(ROTA.painel);
 
-  const kpis = page.getByRole("region", { name: "Indicadores do período" });
+  const kpis = page.getByRole("region", { name: "Period indicators" });
   await expect(kpis).toBeVisible({ timeout: 15_000 });
 
   await atrasarApi(page, 2000);
