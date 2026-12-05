@@ -8,6 +8,7 @@ import {
   reaisAoSair,
   unidadesAoSair,
 } from "./digitacao";
+import { lerNumeroDigitado } from "./format";
 
 /**
  * Os campos da calculadora enquanto se digita (#82). Espaço não separável do
@@ -60,6 +61,41 @@ describe("digitandoValor", () => {
     expect(digitandoValor("R$ 1.000,509")).toBe("1.000,50");
     expect(digitandoValor("100,5,0")).toBe("100,50");
     expect(digitandoValor("abc")).toBe("");
+  });
+
+  /**
+   * O corte tem de ser no decimal **do locale** (#222).
+   *
+   * Esta função roda a cada tecla, antes do leitor, e o leitor só vê o que
+   * sobra dela. Enquanto o decimal estava escrito à mão aqui, "10,000.00" em
+   * `en-US` parava em "10,00" — o corte caía na vírgula, que lá é milhar — e
+   * virava 10 na leitura. Mil vezes menor, em silêncio, e a banca alimenta o
+   * cálculo de Kelly.
+   *
+   * São as quatro linhas da tabela do sintoma da #222, pela porta da digitação.
+   */
+  it.each([
+    ["1,000", "1,000"],
+    ["10,000.00", "10,000.00"],
+    ["1,500.50", "1,500.50"],
+    ["12,345.678", "12,345.67"],
+    ["$ 1,000.5", "1,000.5"],
+    ["100.5.0", "100.50"],
+    ["abc", ""],
+  ])("em en-US deixa %s como %s", (digitado, esperado) => {
+    expect(digitandoValor(digitado, "en-US")).toBe(esperado);
+  });
+
+  it("em en-US o que sai daqui chega inteiro ao leitor", () => {
+    // A corrente completa, que é o que a #222 promete: campo -> leitor.
+    for (const [digitado, valor] of [
+      ["1,000", 1000],
+      ["10,000.00", 10000],
+      ["1,500.50", 1500.5],
+      ["2,500", 2500],
+    ] as const) {
+      expect(lerNumeroDigitado(digitandoValor(digitado, "en-US"), "en-US")).toBe(valor);
+    }
   });
 });
 

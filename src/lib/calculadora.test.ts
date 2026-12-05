@@ -42,7 +42,7 @@ describe("lerOdd", () => {
     expect(lerOdd("12")).toBe(12);
   });
 
-  // Em lerNumeroBR "1.850" é milhar. Em odd, é o jeito como a casa escreve 1,85.
+  // Em lerNumeroDigitado "1.850" é milhar. Em odd, é o jeito como a casa escreve 1,85.
   it("lê odd com três casas como decimal, e não como milhar", () => {
     expect(lerOdd("1.850")).toBe(1.85);
     expect(lerOdd("1,850")).toBe(1.85);

@@ -9,7 +9,7 @@ import {
   UNIDADE_MINIMA,
   escreverUnidade,
   formatarReais,
-  lerNumeroBR,
+  lerNumeroDigitado,
 } from "@/lib/format";
 import { textoDosControles } from "@/texto/controles";
 
@@ -36,11 +36,11 @@ export function SeletorUnidade() {
    *
    * Aqui morava o defeito mais caro da tela: `parseFloat("1.000")` é 1, então
    * quem digitava mil reais passava a ver o site inteiro cem vezes menor, sem
-   * nenhum aviso. Quem lê número agora é `lerNumeroBR`, que entende o ponto de
+   * nenhum aviso. Quem lê número agora é `lerNumeroDigitado`, que entende o ponto de
    * milhar brasileiro e tem teto e piso.
    */
   function aplicar(texto: string) {
-    const n = lerNumeroBR(texto);
+    const n = lerNumeroDigitado(texto);
     if (n === null) {
       setRecusado(true);
       setRascunho(escreverUnidade(unidade));

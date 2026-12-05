@@ -18,7 +18,9 @@ import {
   formatarUnidades,
   formatarUnidadesSemSinal,
   formatarUnidadesSimples,
-  lerNumeroBR,
+  escreverUnidade,
+  lerNumeroDigitado,
+  separadoresDe,
   tamanhoDoValor,
   tempoDecorrido,
   varDoValor,
@@ -270,7 +272,7 @@ describe("tempoDecorrido", () => {
   });
 });
 
-describe("lerNumeroBR", () => {
+describe("lerNumeroDigitado", () => {
   /**
    * O campo de unidade lia "1.000" como 1 — mil reais viravam um real, e todo
    * valor do site aparecia cem vezes menor para quem digitou. Estes casos são
@@ -290,19 +292,109 @@ describe("lerNumeroBR", () => {
     [" 80 ", 80],
     ["0,01", 0.01],
   ])("lê %s como %s", (texto, esperado) => {
-    expect(lerNumeroBR(texto as string)).toBe(esperado);
+    expect(lerNumeroDigitado(texto as string)).toBe(esperado);
   });
 
   it.each([["0"], ["-5"], ["abc"], [""], ["99999999999"], ["1e9"], ["0,001"]])(
     "recusa %s",
     (texto) => {
-      expect(lerNumeroBR(texto)).toBeNull();
+      expect(lerNumeroDigitado(texto)).toBeNull();
     }
   );
 
   it("recusa acima do teto e aceita o teto exato", () => {
-    expect(lerNumeroBR("1.000.000")).toBe(UNIDADE_MAXIMA);
-    expect(lerNumeroBR("1.000.001")).toBeNull();
+    expect(lerNumeroDigitado("1.000.000")).toBe(UNIDADE_MAXIMA);
+    expect(lerNumeroDigitado("1.000.001")).toBeNull();
+  });
+
+  /**
+   * O mesmo leitor, em `en-US` (#222).
+   *
+   * Antes da #222 as regras estavam escritas à mão no corpo da função, e estes
+   * cinco casos saíam **mil vezes menores**, em silêncio — a função devolvia
+   * número válido, não `null`, então nenhum campo ficava vermelho. A banca da
+   * calculadora alimenta o cálculo de Kelly, e uma banca de 10.000 lida como
+   * 10 devolve aposta recomendada mil vezes menor.
+   *
+   * Passar o locale não é desenhar o código em função do teste: a função
+   * passou a derivar as regras de um locale, e recebê-lo é a forma dela. É o
+   * que torna a promessa da #218 demonstrável antes de ela ser feita.
+   */
+  it.each([
+    ["1,500.50", 1500.5],
+    ["1,000", 1000],
+    ["2,500", 2500],
+    ["10,000.00", 10000],
+    ["1500.50", 1500.5],
+    ["1.5", 1.5],
+    ["250", 250],
+    ["R$ 1,000", 1000],
+    [" 80 ", 80],
+    ["0.01", 0.01],
+    // O milhar solto com uma ou duas casas vale decimal nos dois locales. Em
+    // pt-BR é concessão ao teclado de celular; aqui é só simetria.
+    ["1,5", 1.5],
+  ])("em en-US lê %s como %s", (texto, esperado) => {
+    expect(lerNumeroDigitado(texto as string, "en-US")).toBe(esperado);
+  });
+
+  it.each([["0"], ["-5"], ["abc"], [""], ["99999999999"], ["1e9"], ["0.001"]])(
+    "em en-US recusa %s",
+    (texto) => {
+      expect(lerNumeroDigitado(texto, "en-US")).toBeNull();
+    }
+  );
+
+  it("o teto vale igual nos dois locales, escrito como cada um escreve", () => {
+    expect(lerNumeroDigitado("1,000,000", "en-US")).toBe(UNIDADE_MAXIMA);
+    expect(lerNumeroDigitado("1,000,001", "en-US")).toBeNull();
+  });
+
+  /**
+   * A trava que impede a dupla de divergir de novo.
+   *
+   * `escreverUnidade` é o inverso exato do leitor, e o docblock das duas já
+   * dizia que "separadas, uma esquece a outra" — mas nada provava. Agora prova,
+   * e nos dois locales: é a asserção que ficaria vermelha se alguém mexesse só
+   * num dos lados.
+   */
+  it.each(["pt-BR", "en-US", "es-ES", "pt-PT", "de-DE", "fr-FR"])(
+    "ida e volta fecha em %s",
+    (locale) => {
+      for (const v of [0.01, 1, 1.5, 80, 250, 1000, 1500.5, 12345.67, 1_000_000]) {
+        expect(lerNumeroDigitado(escreverUnidade(v, locale), locale)).toBe(v);
+      }
+    }
+  );
+
+  /**
+   * O locale precisa ser perguntado com amostra grande o bastante.
+   *
+   * `es`, `it`, `pl`, `pt-PT` e mais uma dúzia têm `minimumGroupingDigits = 2`:
+   * só agrupam a partir de cinco dígitos. Perguntar o separador formatando
+   * 1234,5 devolvia `group` vazio nesses locales, e aí `"250"` virava 0,25 —
+   * cem vezes menor, em silêncio. Esta é a asserção que teria pegado isso, e
+   * a lista de locales acima é a outra.
+   */
+  it.each(["pt-BR", "en-US", "es-ES", "pt-PT", "it-IT", "pl-PL", "de-DE", "fr-FR"])(
+    "em %s os dois separadores existem e são diferentes",
+    (locale) => {
+      const { milhar, decimal } = separadoresDe(locale);
+      expect(milhar).not.toBe("");
+      expect(decimal).not.toBe("");
+      expect(milhar).not.toBe(decimal);
+    }
+  );
+
+  it("um inteiro comum não vira fração em locale que agrupa a partir de cinco dígitos", () => {
+    // O modo de falha exato de antes: 250 lido como 0,25 em es-ES e pt-PT,
+    // enquanto 1500 saía certo por acidente do ramo de grupos — os dois na
+    // mesma tela, que é o que tornava a coisa traiçoeira.
+    for (const locale of ["es-ES", "pt-PT", "it-IT", "pl-PL"]) {
+      expect(lerNumeroDigitado("250", locale)).toBe(250);
+      expect(lerNumeroDigitado("80", locale)).toBe(80);
+      expect(lerNumeroDigitado("1500", locale)).toBe(1500);
+    }
   });
 });
 
@@ -352,10 +444,11 @@ describe("a convenção de formatação", () => {
     formatarUnidadesSimples: "escreve",
     escreverUnidade: "escreve",
     // Lê o que o visitante digitou.
-    lerNumeroBR: "lê",
+    lerNumeroDigitado: "lê",
     // Carregam a decisão de formato.
     LOCALE_DOS_NUMEROS: "decide",
     LOCALE_DE_ENTRADA: "decide",
+    separadoresDe: "decide",
     FORMATO_REAIS_COM_SINAL: "decide",
     FORMATO_UNIDADE_COM_SINAL: "decide",
     FORMATO_ROI: "decide",

@@ -18,7 +18,7 @@ const ODD_MAXIMA = 1000;
 /**
  * Lê uma odd digitada: "1,85", "1.85" e "1.850" são todas 1,85.
  *
- * Não usa `lerNumeroBR` de propósito. Lá, "1.850" é mil oitocentos e cinquenta
+ * Não usa `lerNumeroDigitado` de propósito. Lá, "1.850" é mil oitocentos e cinquenta
  * (ponto de milhar), que é o certo para dinheiro e o errado para odd: casa de
  * aposta escreve odd com três casas, e quem cola "1.850" quer 1,85. Odd não
  * tem milhar, então aqui ponto e vírgula são sempre a vírgula decimal.

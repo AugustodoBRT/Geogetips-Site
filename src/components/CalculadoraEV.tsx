@@ -18,7 +18,7 @@ import {
   formatarPorcentagem,
   formatarReais,
   formatarUnidadesSemSinal,
-  lerNumeroBR,
+  lerNumeroDigitado,
   formatarDecimal,
 } from "@/lib/format";
 import {
@@ -553,7 +553,7 @@ function StakeRecomendada({
   onGestao: (gestao: Gestao) => void;
 }) {
   const { unidade } = useUnidade();
-  const bancaLida = lerNumeroBR(gestao.banca);
+  const bancaLida = lerNumeroDigitado(gestao.banca);
   const bancaValida = bancaLida !== null && bancaLida > 0;
   const stake = stakeDeKelly(
     odd,
@@ -747,7 +747,7 @@ function ResumoDeValor({
   probabilidade: number;
   gestao: Gestao;
 }) {
-  const banca = lerNumeroBR(gestao.banca);
+  const banca = lerNumeroDigitado(gestao.banca);
   const stake = stakeDeKelly(odd, probabilidade, gestao.fracao, banca ?? 0);
   return (
     <Resumo tom={valorEsperado > 0 ? "verde" : "vermelho"}>
@@ -1137,7 +1137,7 @@ export function CalculadoraEV() {
       resultado = <FaltaAEncontrada oddJusta={oddJusta} />;
     }
   } else if (modo === "surebet") {
-    const investimento = lerNumeroBR(surebet.investimento);
+    const investimento = lerNumeroDigitado(surebet.investimento);
     const erroInvestimento = surebet.investimento.trim() !== "" && investimento === null;
     const odds = surebet.odds.slice(0, surebet.resultados).map(lerCampoDeOdd);
 
