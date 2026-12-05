@@ -44,28 +44,27 @@ export type Idioma = (typeof IDIOMAS)[number];
 export const IDIOMA_PADRAO: Idioma = "en";
 
 /**
- * Em que língua está o texto que cada idioma publicado serve **hoje**.
+ * A etiqueta de língua de cada idioma publicado, nos dois formatos que o
+ * documento precisa.
  *
- * Não é redundante com `IDIOMAS`, e a diferença é o estado em que o projeto
- * está: a rota `/en` existe, o dicionário em `src/texto` ainda está em
- * português. O segmento da URL diz **qual edição** é a página; o `lang` do
- * `<html>`, o `og:locale` e a chave do `hreflang` dizem **em que língua estão
- * os bytes** dela. São perguntas diferentes, e hoje as respostas diferem.
+ * ## O que esta tabela era, e deixou de ser
  *
- * Dizer `en` aqui antes de traduzir não seria um detalhe: o leitor de tela
- * leria português com fonética inglesa, e o buscador indexaria a página na
- * língua errada — e o `hreflang` mandaria o buscador servir a página a quem
- * fala inglês. Com `pt-BR`, o que sai é verdade: *a versão pt-BR desta
- * página está em `/en`*.
+ * Entre a #128 e a #218 ela guardava uma **divergência**: a rota `/en` existia
+ * e o dicionário de `src/texto` ainda estava em português, então ela devolvia
+ * `pt-BR` para o `lang` do `<html>` enquanto o segmento dizia `en`. Isso era
+ * de propósito, e era a verdade — *a versão pt-BR desta página está em `/en`*
+ * —, porque dizer `en` antes de traduzir faria o leitor de tela ler português
+ * com fonética inglesa e o buscador indexar a página na língua errada.
  *
- * `e2e/acessibilidade.spec.ts` confere justamente isso — que o idioma
- * declarado é o idioma do texto — e fica vermelho se esta tabela mentir.
+ * A #218 traduziu o dicionário, e a divergência acabou. O que a tabela guarda
+ * agora é só o que `IDIOMAS` não tem como dar: a **região** que o Open Graph
+ * exige. Ela não é mais um registro de estado provisório.
  *
- * Fechar a #218 é trocar a linha de baixo por
- * `{ en: { lang: "en", og: "en_US" } }` e apagar esta tabela.
+ * `e2e/acessibilidade.spec.ts` continua conferindo que o idioma declarado é o
+ * idioma do texto, e fica vermelho se esta tabela voltar a mentir.
  */
 const TEXTO_EM: Record<Idioma, { lang: string; og: string }> = {
-  en: { lang: "pt-BR", og: "pt_BR" },
+  en: { lang: "en", og: "en_US" },
 };
 
 /**

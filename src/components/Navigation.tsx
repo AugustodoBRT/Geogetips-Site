@@ -262,7 +262,12 @@ function Navigation() {
               className="mt-2 flex items-center justify-center gap-2 px-4 py-3 bg-[var(--accent)] text-[var(--sobre-cor)] rounded-xl text-sm font-bold hover:bg-[var(--accent-hover)] active:scale-[0.98] transition-all"
             >
               <IconeTelegram className="w-4 h-4" />
-              <span>Entrar no grupo grátis</span>
+              {/* O rótulo do botão do Telegram, inteiro: aqui cabe a frase, e
+                  no cabeçalho é o `botaoCurto` acima. Esta linha era a única
+                  cópia datilografada que sobrou da extração da #127 — nenhum
+                  teste de dicionário a alcançava, e a #218 a encontrou ainda
+                  em português. */}
+              <span>{textoDoTelegram().botao}</span>
             </a>
           </motion.div>
         )}

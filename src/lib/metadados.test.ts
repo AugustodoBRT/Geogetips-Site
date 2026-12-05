@@ -5,29 +5,33 @@ import { idiomasAlternativos, metadadosDaRota } from "./metadados";
 /**
  * O que estes testes seguram é o **argumento central da #128**: a chave do
  * `hreflang`, o `og:locale` e o `lang` do `<html>` dizem a língua do *texto*,
- * e o segmento da URL diz qual *edição* é a página. Hoje as duas respostas
- * diferem — `/en` serve português —, e a tabela `TEXTO_EM` de `caminhos.ts` é
- * o único lugar onde isso está escrito.
+ * e o segmento da URL diz qual *edição* é a página. São perguntas diferentes,
+ * e a tabela `TEXTO_EM` de `caminhos.ts` é o único lugar onde a resposta de
+ * cada uma está escrita.
  *
  * Os valores esperados são **datilografados**, e não montados com `caminho()`
  * nem com `textoEm()`: um teste que recalcula com a mesma função passa até
  * quando a função está errada.
  *
- * Quando a #218 traduzir o dicionário, estes testes ficam vermelhos e pedem
- * `en`/`en_US` no lugar de `pt-BR`/`pt_BR`. Ficar vermelho ali é o serviço
- * deles: é a lista do que a tradução tem de acertar junto.
+ * ## Estes testes já cobraram uma vez, e foi o serviço deles
+ *
+ * Escritos na #219 com `pt-BR`/`pt_BR`, porque era o que o site servia: a rota
+ * `/en` existia e o dicionário ainda estava em português. O docblock deles
+ * dizia que a #218 os deixaria vermelhos, pedindo `en`/`en_US` — e foi o que
+ * aconteceu. A lista de linhas trocadas abaixo é a lista do que a tradução
+ * tinha de acertar junto, e nenhum item dela dependeu de alguém se lembrar.
  */
 describe("idiomasAlternativos", () => {
   it("a chave é a língua do texto, e não o segmento da URL", () => {
     expect(idiomasAlternativos("home")).toEqual({
-      "pt-BR": "/en",
+      en: "/en",
       "x-default": "/en",
     });
   });
 
   it("vale para rota interna, com o slug em inglês", () => {
     expect(idiomasAlternativos("painel")).toEqual({
-      "pt-BR": "/en/dashboard",
+      en: "/en/dashboard",
       "x-default": "/en/dashboard",
     });
   });
@@ -46,7 +50,7 @@ describe("idiomasAlternativos", () => {
 });
 
 describe("metadadosDaRota", () => {
-  const TEXTO = { titulo: "Apostas", descricao: "As apostas do grupo." };
+  const TEXTO = { titulo: "Bets", descricao: "Every bet the group has sent." };
 
   it("o canônico sai da chave e do idioma, e não de literal", async () => {
     const meta = await metadadosDaRota(
@@ -66,8 +70,8 @@ describe("metadadosDaRota", () => {
     // Os dois saem de `TEXTO_EM`: um com hífen, como manda o BCP 47, o outro
     // com sublinhado, como manda o Open Graph. Se um deles passar a sair do
     // segmento da URL, este par deixa de casar.
-    expect(meta.openGraph?.locale).toBe("pt_BR");
-    expect(meta.alternates?.languages).toHaveProperty("pt-BR");
+    expect(meta.openGraph?.locale).toBe("en_US");
+    expect(meta.alternates?.languages).toHaveProperty("en");
   });
 
   it("o título da aba é o da rota, e o template compõe o resto", async () => {
@@ -76,7 +80,7 @@ describe("metadadosDaRota", () => {
       TEXTO,
       Promise.resolve({ locale: "en" })
     );
-    expect(meta.title).toBe("Apostas");
-    expect(meta.openGraph?.title).toBe("Apostas · GeogeTips");
+    expect(meta.title).toBe("Bets");
+    expect(meta.openGraph?.title).toBe("Bets · GeogeTips");
   });
 });
