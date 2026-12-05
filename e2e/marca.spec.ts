@@ -36,7 +36,7 @@ test("a marca da barra acompanha o tema", async ({ page }) => {
     no: "rgb(107, 63, 228)",
   });
 
-  await page.getByRole("button", { name: "Tema escuro" }).click();
+  await page.getByRole("button", { name: "Dark theme" }).click();
   expect(await coresDaMarca(page)).toEqual({
     traco: "rgb(238, 235, 245)",
     no: "rgb(155, 124, 246)",

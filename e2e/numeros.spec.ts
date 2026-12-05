@@ -14,7 +14,7 @@ import { ROTA } from "./rotas";
 test("unidade digitada com ponto de milhar vale mil, não um", async ({ page }) => {
   await page.goto(ROTA.painel);
   await verEmDinheiro(page);
-  const campo = page.getByLabel("Valor de 1 unidade em reais");
+  const campo = page.getByLabel("Value of 1 unit in reais");
   await expect(campo).toBeVisible({ timeout: 15_000 });
 
   await campo.fill("1.000");
@@ -31,13 +31,13 @@ test("unidade digitada com ponto de milhar vale mil, não um", async ({ page }) 
 test("unidade fora dos limites é recusada, e a tela diz", async ({ page }) => {
   await page.goto(ROTA.painel);
   await verEmDinheiro(page);
-  const campo = page.getByLabel("Valor de 1 unidade em reais");
+  const campo = page.getByLabel("Value of 1 unit in reais");
   await expect(campo).toBeVisible({ timeout: 15_000 });
 
   await campo.fill("99999999999");
   await campo.blur();
 
-  await expect(page.getByText(/Valor não aceito/)).toBeVisible();
+  await expect(page.getByText(/Value not accepted/)).toBeVisible();
   await expect(campo).toHaveValue("100");
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem("geogetips:unidade")))
@@ -46,10 +46,10 @@ test("unidade fora dos limites é recusada, e a tela diz", async ({ page }) => {
 
 test("a busca acha o time escrito com e sem acento", async ({ page }) => {
   await page.goto(ROTA.apostas);
-  const busca = page.getByLabel("Buscar apostas");
+  const busca = page.getByLabel("Search bets");
   await expect(busca).toBeVisible({ timeout: 15_000 });
 
-  const cartoes = page.getByRole("button", { name: /^Ver detalhes: / });
+  const cartoes = page.getByRole("button", { name: /^View details: / });
   const semAcento = (t: string) =>
     t
       .normalize("NFD")

@@ -17,8 +17,8 @@ test("escolher um adm encolhe o feed", async ({ page }) => {
   await expect(linhas.first()).toBeVisible({ timeout: 15_000 });
   const antes = await linhas.count();
 
-  await page.getByRole("button", { name: "Todos os Adms" }).click();
-  const lista = page.getByRole("group", { name: "Todos os Adms" });
+  await page.getByRole("button", { name: "All Tipsters" }).click();
+  const lista = page.getByRole("group", { name: "All Tipsters" });
   await expect(lista).toBeVisible();
 
   const primeiro = lista.locator("label").first();
@@ -32,6 +32,6 @@ test("escolher um adm encolhe o feed", async ({ page }) => {
   expect(await linhas.count()).toBeGreaterThan(0);
 
   // E o nome do adm vira o rótulo da pílula.
-  await expect(page.getByRole("button", { name: "Todos os Adms" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "All Tipsters" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: nome, exact: true })).toBeVisible();
 });

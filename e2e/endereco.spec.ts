@@ -10,7 +10,7 @@ import { ROTA, dentro, fim } from "./rotas";
  */
 
 async function esperarFeed(page: Page) {
-  await expect(page.getByRole("button", { name: /^Ver detalhes: / }).first()).toBeVisible(
+  await expect(page.getByRole("button", { name: /^View details: / }).first()).toBeVisible(
     {
       timeout: 15_000,
     }
@@ -25,7 +25,7 @@ test("voltar do navegador devolve o filtro que estava na tela", async ({ page })
   await green.click();
   await expect(page).toHaveURL(/resultado=green/);
 
-  await page.getByRole("link", { name: "Painel", exact: true }).first().click();
+  await page.getByRole("link", { name: "Dashboard", exact: true }).first().click();
   await expect(page).toHaveURL(dentro("painel"));
   await page.goBack();
 
@@ -44,10 +44,11 @@ test("o link com recorte abre o mesmo recorte", async ({ page }) => {
     "true",
     { timeout: 15_000 }
   );
-  await expect(
-    page.getByRole("button", { name: "Visualizar em tabela" })
-  ).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByLabel("Buscar apostas")).toHaveValue("milao");
+  await expect(page.getByRole("button", { name: "View as table" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+  await expect(page.getByLabel("Search bets")).toHaveValue("milao");
 });
 
 test("endereço com valor inválido abre no padrão, sem quebrar", async ({ page }) => {
@@ -55,7 +56,7 @@ test("endereço com valor inválido abre no padrão, sem quebrar", async ({ page
   await esperarFeed(page);
 
   await expect(
-    page.getByRole("button", { name: "Todas", exact: true }).first()
+    page.getByRole("button", { name: "All", exact: true }).first()
   ).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#periodo-de")).toHaveValue("");
   // E o endereço é reescrito sem o lixo.
@@ -65,7 +66,7 @@ test("endereço com valor inválido abre no padrão, sem quebrar", async ({ page
 test("o Painel guarda o intervalo no endereço", async ({ page }) => {
   await page.goto(ROTA.painel);
   const de = page.locator("#periodo-de");
-  await expect(page.getByRole("region", { name: "Indicadores do período" })).toBeVisible({
+  await expect(page.getByRole("region", { name: "Period indicators" })).toBeVisible({
     timeout: 15_000,
   });
   const ultimo = await page.locator("#periodo-ate").getAttribute("max");
@@ -87,7 +88,7 @@ test("a linha do Histórico abre o Painel daquele mês", async ({ page }) => {
 
   await mes.click();
   await expect(page).toHaveURL(dentro("painel"));
-  await expect(page.getByRole("region", { name: "Indicadores do período" })).toBeVisible({
+  await expect(page.getByRole("region", { name: "Period indicators" })).toBeVisible({
     timeout: 15_000,
   });
 });
@@ -102,7 +103,7 @@ test("o Painel relê a planilha sozinho a cada minuto, só com a aba à vista", 
   });
 
   await page.goto(ROTA.painel);
-  await expect(page.getByRole("region", { name: "Indicadores do período" })).toBeVisible({
+  await expect(page.getByRole("region", { name: "Period indicators" })).toBeVisible({
     timeout: 15_000,
   });
   const inicial = leituras;
@@ -139,7 +140,7 @@ test("abrir o Painel não suja o endereço com a janela que a aba escolheu sozin
   // Num mês curto a janela de 30 dias não existe, e a tela cai em "Tudo" por
   // conta própria. Isso não é escolha da pessoa: o endereço tem de ficar limpo.
   await page.goto(ROTA.painel);
-  await expect(page.getByRole("region", { name: "Indicadores do período" })).toBeVisible({
+  await expect(page.getByRole("region", { name: "Period indicators" })).toBeVisible({
     timeout: 15_000,
   });
   await page.waitForTimeout(800);

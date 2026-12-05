@@ -28,8 +28,8 @@ test("o link do menu acende no clique e apaga quando a tela chega", async ({ pag
   await page.goto(ROTA.home);
 
   const link = page
-    .getByRole("navigation", { name: "Navegação principal" })
-    .getByRole("link", { name: "Painel", exact: true });
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Dashboard", exact: true });
   const ponto = link.locator('[data-indicador="navegacao"]');
   await expect(ponto).toHaveCSS("opacity", "0");
 
@@ -48,10 +48,10 @@ test("no celular, a linha do menu mostra o mesmo ponto", async ({ page }) => {
   const soltar = await segurarOPainel(page);
   await page.goto(ROTA.home);
 
-  await page.getByRole("button", { name: "Abrir menu" }).click();
+  await page.getByRole("button", { name: "Open menu" }).click();
   const link = page
     .getByRole("navigation", { name: "Menu" })
-    .getByRole("link", { name: "Painel", exact: true });
+    .getByRole("link", { name: "Dashboard", exact: true });
   await link.click();
   await expect(link.locator('[data-indicador="navegacao"]')).toHaveCSS("opacity", "1");
 

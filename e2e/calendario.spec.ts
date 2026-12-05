@@ -10,7 +10,7 @@ import { dentro, ROTA } from "./rotas";
  * auditoria do Painel em tema.spec.ts, nos dois temas.
  */
 
-const calendario = (page: Page) => page.getByRole("region", { name: "Lucro por dia" });
+const calendario = (page: Page) => page.getByRole("region", { name: "Profit by day" });
 
 /**
  * "+12,34u" → 12.34, com sinal.
@@ -35,7 +35,7 @@ test("os dias somam o total do mês", async ({ page }) => {
   );
   const soma = rotulos.reduce((acc, r) => acc + valor(r), 0);
   const total = await calendario(page)
-    .getByText(/^Total de /)
+    .getByText(/^Total for /)
     .textContent();
   /*
    * A soma fecha com o total dentro do arredondamento da própria tela.
@@ -58,16 +58,16 @@ test("tocar num dia abre o feed com as apostas dele", async ({ page }) => {
   await expect(dia).toBeVisible({ timeout: 15_000 });
   const rotulo = (await dia.getAttribute("aria-label")) ?? "";
   const data = rotulo.slice(0, 10);
-  const apostas = Number(rotulo.match(/em (\d+) aposta/)?.[1]);
+  const apostas = Number(rotulo.match(/from (\d+) bets?/)?.[1]);
   const [d, m, a] = data.split("/");
 
   await dia.click();
   await expect(page).toHaveURL(
     dentro("apostas", `\\?.*de=${a}-${m}-${d}&ate=${a}-${m}-${d}`)
   );
-  await expect(page.getByText(`(dia ${data})`)).toBeVisible();
+  await expect(page.getByText(`(on ${data})`)).toBeVisible();
   await expect(
-    page.getByRole("button", { name: new RegExp(`${data}.*\\(${apostas} apostas?\\)`) })
+    page.getByRole("button", { name: new RegExp(`${data}.*\\(${apostas} bets?\\)`) })
   ).toBeVisible();
 });
 
@@ -86,6 +86,6 @@ test("com intervalo no Painel, os dias de fora ficam sem cor", async ({ page }) 
   );
   await expect(calendario(page).locator("td[data-fora]").first()).toBeVisible();
   await expect(calendario(page)).toContainText(
-    "fora do período escolhido aparecem sem cor"
+    "outside the chosen period appear without colour"
   );
 });

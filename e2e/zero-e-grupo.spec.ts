@@ -18,7 +18,7 @@ function cartao(page: Page, regiao: string, rotulo: string) {
 test("no Painel, o período sem aposta não sai em verde", async ({ page }) => {
   // Um dia sem aposta nenhuma: lucro e ROI fecham em zero.
   await page.goto(`${ROTA.painel}?de=2026-09-02&ate=2026-09-02`);
-  const lucro = cartao(page, "Indicadores do período", "Lucro no Período");
+  const lucro = cartao(page, "Period indicators", "Period Profit");
   await expect(lucro).toBeVisible({ timeout: 15_000 });
   await expect(lucro.locator(".sr-only").first()).toHaveText(/^0,00u$/);
 
@@ -30,7 +30,7 @@ test("no Painel, o período sem aposta não sai em verde", async ({ page }) => {
   );
   expect(cores).toEqual([]);
 
-  const roi = cartao(page, "Indicadores do período", "ROI");
+  const roi = cartao(page, "Period indicators", "ROI");
   await expect(roi.locator(".sr-only").first()).toHaveText("0,00%");
   const coresRoi = await roi.evaluate((c) =>
     [...c.querySelectorAll("div, span")]
@@ -72,14 +72,14 @@ test("o link da própria página não devolve quem está no Sigma para o gratuit
   page,
 }) => {
   await page.goto(`${ROTA.historico}?grupo=sigma`);
-  const sigma = page.getByRole("group", { name: "Grupo" }).getByRole("button", {
+  const sigma = page.getByRole("group", { name: "Group" }).getByRole("button", {
     name: "Sigma",
   });
   await expect(sigma).toHaveAttribute("aria-pressed", "true", { timeout: 15_000 });
 
   await page
-    .getByRole("navigation", { name: "Navegação principal" })
-    .getByRole("link", { name: "Histórico" })
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "History" })
     .click();
 
   // O grupo não é recorte: ele fica, e a tela continua no Sigma.
@@ -90,11 +90,11 @@ test("o link da própria página não devolve quem está no Sigma para o gratuit
 test("o logo fecha o menu do celular na própria home", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(ROTA.home);
-  await page.getByRole("button", { name: "Abrir menu" }).click();
+  await page.getByRole("button", { name: "Open menu" }).click();
   await expect(page.locator("#menu-mobile")).toBeVisible();
 
   await page
-    .getByRole("navigation", { name: "Navegação principal" })
+    .getByRole("navigation", { name: "Main navigation" })
     .getByRole("link", { name: "GeogeTips" })
     .click();
   await expect(page.locator("#menu-mobile")).toHaveCount(0);
@@ -121,13 +121,13 @@ test("o logo fecha o menu do celular na própria home", async ({ page }) => {
  * Agora procura a palavra que a tela escreve, e a bateria de mutação do PR
  * confere que colar o plural em `painel.ts` deixa isto vermelho.
  */
-test("uma aposta só não vira '1 apostas' nas listas", async ({ page }) => {
+test("uma aposta só não vira '1 bets' nas listas", async ({ page }) => {
   await page.goto(ROTA.painel);
-  const casas = page.getByRole("region", { name: "Top Casas" });
-  await expect(casas).toContainText("1 aposta ·", { timeout: 15_000 });
-  for (const regiao of ["Top Casas", "Top Esportes", "Ranking de Adms"]) {
+  const casas = page.getByRole("region", { name: "Top Bookmakers" });
+  await expect(casas).toContainText("1 bet ·", { timeout: 15_000 });
+  for (const regiao of ["Top Bookmakers", "Top Sports", "Tipster Ranking"]) {
     await expect(
       page.getByRole("region", { name: new RegExp(regiao) })
-    ).not.toContainText("1 apostas");
+    ).not.toContainText("1 bets");
   }
 });

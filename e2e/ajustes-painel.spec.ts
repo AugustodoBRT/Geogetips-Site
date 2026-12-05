@@ -28,21 +28,29 @@ test("o bloco Atenção tem a maior alta ao lado da maior queda e não tem mais 
   page,
 }) => {
   await page.goto(ROTA.painel);
-  const bloco = page.getByRole("region", { name: "Atenção" });
-  await expect(bloco.getByText("Maior queda")).toBeVisible({ timeout: 15_000 });
+  const bloco = page.getByRole("region", { name: "Risk" });
+  await expect(bloco.getByText("Max drawdown")).toBeVisible({ timeout: 15_000 });
   await expect(bloco).toContainText(
-    /Como a banca se comportou durante \S+: o tamanho das fases boas e ruins; não só aonde o grupo chegou\./
+    /How the bankroll behaved during \S+: the size of the good and bad runs; not just where the group ended up\./
   );
+  // Rótulo que a #119 tirou do bloco. A guarda nasceu em português e ficou
+  // trivial com a virada de idioma — nenhuma tela escreve isto em idioma
+  // nenhum —, e por isso continua escrita como estava: trocá-la por uma
+  // palavra inglesa que nunca existiu seria inventar a prova.
+  // Rótulo que a #119 tirou do bloco. A guarda nasceu em português e ficou
+  // trivial com a virada de idioma — nenhuma tela escreve isto em idioma
+  // nenhum —, e por isso continua escrita como estava: trocá-la por uma
+  // palavra inglesa que nunca existiu seria inventar a prova.
   await expect(bloco.getByText("Reds seguidos")).toHaveCount(0);
   await expect(bloco.locator("dt")).toHaveCount(8);
 
   // A fase boa ao lado da ruim, na mesma linha.
   const alta = bloco
     .locator("div")
-    .filter({ has: page.locator("dt", { hasText: "Maior alta" }) });
-  await expect(alta.locator("dd span").first()).toHaveText(/^(\+[\d.]+,\d{2}u|Nenhuma)$/);
+    .filter({ has: page.locator("dt", { hasText: "Max run-up" }) });
+  await expect(alta.locator("dd span").first()).toHaveText(/^(\+[\d.]+,\d{2}u|None)$/);
   const [yQueda, yAlta] = await Promise.all(
-    ["Maior queda", "Maior alta"].map((r) =>
+    ["Max drawdown", "Max run-up"].map((r) =>
       bloco
         .locator("dt", { hasText: r })
         .evaluate((e) => Math.round(e.getBoundingClientRect().top))
@@ -63,7 +71,7 @@ test("cada dia do calendário mostra unidade, e dinheiro quando pedido", async (
 }) => {
   await page.goto(ROTA.painel);
   const dia = page
-    .getByRole("region", { name: "Lucro por dia" })
+    .getByRole("region", { name: "Profit by day" })
     .getByRole("link")
     .first();
   await expect(dia).toBeVisible({ timeout: 15_000 });
@@ -74,12 +82,12 @@ test("cada dia do calendário mostra unidade, e dinheiro quando pedido", async (
   const emUnidade = texto.match(/([+-]?[\d.]+,\d{2})u/);
   expect(emUnidade, `"${texto}"`).not.toBeNull();
   expect(texto).not.toContain("R$");
-  await expect(dia).toHaveAttribute("aria-label", /[\d.]+,\d{2}u em /);
+  await expect(dia).toHaveAttribute("aria-label", /[\d.]+,\d{2}u from /);
 
   // Em dinheiro, o valor volta a reais e o parêntese de unidade reaparece —
   // é ali que ele deixa de ser repetição. A relação entre os dois é a mesma
   // que esta prova verificava antes: 1u = R$ 100 na unidade do grupo.
-  await page.getByRole("button", { name: "Dinheiro" }).click();
+  await page.getByRole("button", { name: "Money" }).click();
   const comDinheiro = (await dia.innerText()).replace(/\s+/g, " ");
   const m = comDinheiro.match(/([+-]?)R\$ ([\d.]+,\d{2}) \((\d+,\d{2})u\)/);
   expect(m, `"${comDinheiro}"`).not.toBeNull();
@@ -94,7 +102,7 @@ test("no celular o dia fica resumido, porque o valor inteiro não cabe", async (
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(ROTA.painel);
   const dia = page
-    .getByRole("region", { name: "Lucro por dia" })
+    .getByRole("region", { name: "Profit by day" })
     .getByRole("link")
     .first();
   await expect(dia).toBeVisible({ timeout: 15_000 });
@@ -105,8 +113,8 @@ test("no celular o dia fica resumido, porque o valor inteiro não cabe", async (
 
 test("Lucro por dia vem antes de Top Casas", async ({ page }) => {
   await page.goto(ROTA.painel);
-  const calendario = page.getByRole("region", { name: "Lucro por dia" });
-  const casas = page.getByRole("region", { name: "Top Casas" });
+  const calendario = page.getByRole("region", { name: "Profit by day" });
+  const casas = page.getByRole("region", { name: "Top Bookmakers" });
   await expect(calendario.getByRole("link").first()).toBeVisible({ timeout: 15_000 });
   const [yCalendario, yCasas] = await Promise.all([
     calendario.evaluate((e) => e.getBoundingClientRect().top),
@@ -118,10 +126,10 @@ test("Lucro por dia vem antes de Top Casas", async ({ page }) => {
 test("no celular, o menu tem a FAQ depois de Estatísticas", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(ROTA.home);
-  await page.getByRole("button", { name: "Abrir menu" }).click();
+  await page.getByRole("button", { name: "Open menu" }).click();
   const itens = await page
     .getByRole("navigation", { name: "Menu" })
     .getByRole("link")
     .allTextContents();
-  expect(itens.map((t) => t.trim()).slice(-2)).toEqual(["Estatísticas", "FAQ"]);
+  expect(itens.map((t) => t.trim()).slice(-2)).toEqual(["Stats", "FAQ"]);
 });

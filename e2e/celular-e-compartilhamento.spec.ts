@@ -13,7 +13,7 @@ test("no celular os indicadores do Painel ficam dois por linha", async ({ page }
   await page.setViewportSize(CELULAR);
   await page.goto(ROTA.painel);
 
-  const kpis = page.getByRole("region", { name: "Indicadores do período" });
+  const kpis = page.getByRole("region", { name: "Period indicators" });
   await expect(kpis).toBeVisible({ timeout: 15_000 });
 
   const caixas = await kpis
@@ -45,7 +45,7 @@ test("no celular as funcionalidades da home são uma lista, sem carrossel preso"
   await page.setViewportSize(CELULAR);
   await page.goto(ROTA.home);
 
-  const titulo = page.getByRole("heading", { name: /Tudo que você precisa/ });
+  const titulo = page.getByRole("heading", { name: /Everything you need,/ });
   await titulo.scrollIntoViewIfNeeded();
   await expect(titulo).toBeVisible();
 
@@ -54,11 +54,11 @@ test("no celular as funcionalidades da home são uma lista, sem carrossel preso"
   await expect(page.locator("main .sticky:visible")).toHaveCount(0);
   // Os cinco cartões estão lá, todos legíveis.
   for (const nome of [
-    "Registro automático",
-    "Planilha Sincronizada",
-    "Análise por Adm",
-    "Gestão de Banca",
-    "Estatísticas Completas",
+    "Automatic recording",
+    "Synced Spreadsheet",
+    "Analysis by Tipster",
+    "Bankroll Management",
+    "Complete Statistics",
   ]) {
     await expect(page.getByRole("heading", { name: nome })).toBeVisible();
   }
@@ -77,7 +77,7 @@ test("a home já chega no celular com a lista, antes de qualquer script rodar", 
   const page = await contexto.newPage();
   await page.goto(ROTA.home);
 
-  await expect(page.getByRole("heading", { name: "Registro automático" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Automatic recording" })).toBeVisible();
   await expect(page.locator("main .sticky:visible")).toHaveCount(0);
   await contexto.close();
 });

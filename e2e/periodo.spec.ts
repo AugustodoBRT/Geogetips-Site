@@ -13,14 +13,12 @@ test("a home diz desde quando o histórico existe e quantos dias teve aposta", a
   request,
 }) => {
   const html = await (await request.get("/")).text();
-  expect(html).toMatch(/apostas registradas desde [a-zç]+ de \d{4}/);
+  expect(html).toMatch(/bets recorded since [A-Z][a-z]+ \d{4}/);
 
   await page.goto(ROTA.home);
   // O número e o texto moram no mesmo elemento, em nós separados.
-  await expect(
-    page.getByText(/apostas registradas desde [a-zç]+ de \d{4}/)
-  ).toBeVisible();
-  const dias = page.getByText(/\d+\s*dias? com aposta/);
+  await expect(page.getByText(/bets recorded since [A-Z][a-z]+ \d{4}/)).toBeVisible();
+  const dias = page.getByText(/\d+\s*betting days?/);
   await expect(dias).toBeVisible();
   expect(Number((await dias.textContent())?.replace(/\D/g, ""))).toBeGreaterThan(0);
 });
