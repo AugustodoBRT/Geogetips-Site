@@ -1,5 +1,6 @@
 import { CORES, CORES_ESCURO } from "@/lib/cores";
 import { SITE_URL } from "@/lib/constants";
+import { IDIOMA_PADRAO, textoEm } from "@/lib/caminhos";
 import { textoDaMoldura } from "@/texto/moldura";
 import { textoDasRotas } from "@/texto/rotas";
 import { SCRIPT_TEMA_INICIAL } from "@/lib/tema";
@@ -34,6 +35,38 @@ const jetbrainsMono = JetBrains_Mono({
 
 const { titulo: TITULO, descricao: DESCRICAO } = textoDasRotas().home;
 
+/**
+ * O layout raiz: quem desenha `<html>`, `<body>` e a moldura do site.
+ *
+ * ## Por que ele está aqui, e não em `[locale]/layout.tsx`
+ *
+ * O padrão de i18n do Next põe o layout raiz dentro do segmento do idioma, para
+ * o `lang` sair do parâmetro da rota. A #128 fez isso, e **custou o 404**: sem
+ * um `layout.tsx` na raiz de `app/`, a rota interna `/_not-found` — a que o Next
+ * serve para endereço que não casa com rota nenhuma — fica sem moldura, e o que
+ * sai é a tela dele, em inglês.
+ *
+ * Pior: com o `<html>` dentro do segmento, um `notFound()` em renderização
+ * dinâmica derruba a casca do documento. O HTML servido virava
+ * `<html id="__next_error__">` — sem `lang`, sem as fontes, com o `<body>`
+ * vazio e o título da **home** no `<head>` —, e só a hidratação consertava.
+ * Para quem lê sem JS (o robô de prévia do Telegram, do WhatsApp, do Slack) o
+ * 404 era uma página branca anunciada como a home. Medido com `curl`, não
+ * suposto: o teste de tela passava porque o navegador hidrata.
+ *
+ * Com o layout aqui, `/_not-found` volta a ser gerado no build, completo e em
+ * português, e `[locale]/layout.tsx` fica só com o que depende do idioma.
+ *
+ * ## O `lang` enquanto há um idioma só
+ *
+ * O `lang` sai de `textoEm(IDIOMA_PADRAO)`, e não do parâmetro da rota: um
+ * layout de raiz não vê parâmetro de segmento. Isso vale **enquanto
+ * `IDIOMAS` tiver um item** — e é por isso que este arquivo está na lista
+ * `PENDENTES` de `src/lib/caminhos.test.ts`, que fica vermelha no dia em que o
+ * segundo idioma entrar. Ler a língua do pedido aqui não serve: `headers()`
+ * num layout de raiz torna **todas** as páginas dinâmicas, e as oito são
+ * estáticas hoje.
+ */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -42,7 +75,6 @@ export const metadata: Metadata = {
   },
   description: DESCRICAO,
   applicationName: "GeogeTips",
-  alternates: { canonical: "/" },
   // "tipster" fica só aqui: o site chama de adm, mas é o termo que as pessoas
   // digitam no Google. Palavra-chave de busca, não rótulo de interface.
   keywords: [
@@ -54,20 +86,6 @@ export const metadata: Metadata = {
     "palpites",
     "ROI apostas",
   ],
-  openGraph: {
-    type: "website",
-    locale: "pt_BR",
-    url: SITE_URL,
-    siteName: "GeogeTips",
-    title: TITULO,
-    description: DESCRICAO,
-  },
-  twitter: {
-    card: "summary_large_image",
-    site: "@GeogeTips",
-    title: TITULO,
-    description: DESCRICAO,
-  },
   robots: {
     index: true,
     follow: true,
@@ -85,14 +103,12 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
-      lang="pt-BR"
+      // Do texto, e não do segmento: hoje `/en` serve português, e o `lang`
+      // descreve os bytes da página. Ver `TEXTO_EM` em `caminhos.ts`, e a #218.
+      lang={textoEm(IDIOMA_PADRAO).lang}
       className={`${dmSerif.variable} ${inter.variable} ${jetbrainsMono.variable}`}
       // O script abaixo põe `data-tema` antes de o React chegar, e o servidor
       // não tem como saber o valor. A diferença é esperada; o aviso só vale

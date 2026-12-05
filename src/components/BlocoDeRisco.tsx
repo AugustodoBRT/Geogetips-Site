@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 import { SkeletonLinhas } from "@/components/Skeleton";
+import { caminho } from "@/lib/caminhos";
 import { reaisParaUnidades } from "@/lib/constants";
 import { paraISO } from "@/lib/date";
 import { abaParaEndereco, escreverConsulta } from "@/lib/endereco";
@@ -84,7 +85,7 @@ function LinkDoDia({
   const iso = paraISO(dia.data);
   return (
     <Link
-      href={`/apostas${escreverConsulta({
+      href={`${caminho("apostas")}${escreverConsulta({
         aba: abaParaEndereco(aba),
         grupo: grupoParaEndereco(grupo),
         de: iso,

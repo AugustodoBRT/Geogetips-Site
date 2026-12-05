@@ -1,8 +1,8 @@
 /**
- * O texto de `src/app/page.tsx`, a home.
+ * O texto de `src/app/[locale]/page.tsx`, a home.
  *
  * Quarenta e três entradas, seis delas montadas, tiradas das 372 linhas de
- * `src/app/page.tsx`.
+ * `src/app/[locale]/page.tsx`.
  *
  * É a última rota do site a entrar na camada de texto, e a primeira que não é
  * tela de dados: quase tudo aqui é prosa de captação, escrita para convencer,
@@ -15,16 +15,18 @@
  * texto desta tela), `CarrosselProfundidade` (o contador "01 / 05") e
  * `animacoes` (`TextoQueCai`, `Revelar`, `EntradaSequencial`, que só embrulham).
  *
- * ## Rótulo que também é valor, outra vez
+ * ## Rótulo que também é valor, outra vez — resolvido na #128
  *
- * A prévia do Painel desenha uma barra de endereço falsa com `/painel` escrito
- * dentro. O mesmo `/painel` é o `href` do botão "Ver os resultados", vinte
- * linhas acima. Um é texto na tela, o outro é destino — e a #128 **renomeia as
- * rotas**, pondo-as sob um segmento de idioma e com nome em inglês. No dia em
- * que `/painel` virar outra coisa, os dois mudam, e só um deles dá erro se
- * ficar para trás: o `href` quebra o link, a barra falsa continua mentindo
- * calada. Por isso o texto está aqui, e o `href` continua no JSX, onde o Next
- * o confere.
+ * A prévia do Painel desenha uma barra de endereço falsa com o caminho do
+ * Painel escrito dentro. O mesmo caminho é o `href` do botão "Ver os
+ * resultados", vinte linhas acima. Um é texto na tela, o outro é destino — e
+ * enquanto os dois eram literais, renomear a rota mexia nos dois, mas só o
+ * `href` dava erro se ficasse para trás: ele quebra o link, a barra falsa
+ * continua mentindo calada.
+ *
+ * Desde a #128 os dois saem de `caminho("painel")`, e divergir deixou de ser
+ * possível. O texto continua aqui porque é texto, e `home.test.ts` prende o
+ * valor datilografado para ele continuar afirmado em algum lugar.
  *
  * ## O plural que **não** pode usar a `contagem`
  *
@@ -61,6 +63,8 @@
  * ciclos diferentes — mudar o Painel não deve mexer na vitrine sem alguém
  * decidir isso.
  */
+
+import { caminho } from "@/lib/caminhos";
 
 const HOME = {
   /**
@@ -141,8 +145,15 @@ const HOME = {
    * "sem" não aparecem na suíte de tela; ver o topo do arquivo.
    */
   previa: {
-    /** O que a barra de endereço falsa escreve. Ver o topo do arquivo. */
-    endereco: "/painel",
+    /**
+     * O que a barra de endereço falsa escreve.
+     *
+     * Sai de `caminhos.ts`, e não de uma literal: é o mesmo endereço do
+     * botão "Ver os resultados" ao lado, e antes da #128 um podia mudar
+     * sem o outro — o href daria erro, o texto na tela passaria a mentir
+     * em silêncio. Ver também o topo do arquivo.
+     */
+    endereco: caminho("painel"),
 
     lucro: {
       titulo: "Lucro Acumulado",

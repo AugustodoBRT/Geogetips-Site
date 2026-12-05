@@ -8,8 +8,8 @@ import type { ComponentProps, MouseEvent } from "react";
  * um recorte no endereço.
  *
  * O Next não remonta a página quando o caminho é o mesmo. Em
- * `/apostas?resultado=green`, clicar em "Apostas" no menu levava o endereço
- * para `/apostas`, e a tela continuava filtrada: recarregar ou compartilhar o
+ * `/en/bets?resultado=green`, clicar em "Apostas" no menu levava o endereço
+ * para `/en/bets`, e a tela continuava filtrada: recarregar ou compartilhar o
  * link dava outra coisa. Aqui essa navegação vira uma carga nova, que abre a
  * tela no padrão, com tela e endereço concordando.
  *

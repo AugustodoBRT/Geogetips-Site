@@ -9,7 +9,7 @@ import type {
 /**
  * O texto da tela de perguntas frequentes.
  *
- * Quatro entradas vieram das 143 linhas de `src/app/perguntas/page.tsx`, e
+ * Quatro entradas vieram das 143 linhas de `src/app/[locale]/faq/page.tsx`, e
  * **cinquenta e cinco** vieram de `src/lib/perguntas.ts` na #151: as onze do PR
  * 7a — os seis nomes curtos do método e os cinco rótulos de link — e as
  * **quarenta e quatro** do 7b, que são as dezessete perguntas e as vinte e sete

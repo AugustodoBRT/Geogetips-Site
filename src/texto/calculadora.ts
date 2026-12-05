@@ -15,7 +15,7 @@ import type { Trecho } from "./forma";
  *
  * ## Rótulo que também é valor, outra vez
  *
- * O modo vai para o endereço — `/calculadora?modo=hold` — e volta por
+ * O modo vai para o endereço — `/en/calculator?modo=hold` — e volta por
  * `escolher()`. Os quatro `id` são valor e os quatro rótulos são texto, como as
  * janelas do Painel. Aqui a separação já existia no código (`MODOS` tinha `id`
  * e `rotulo` lado a lado); o que mudou é que só o rótulo saiu, e o mapa é

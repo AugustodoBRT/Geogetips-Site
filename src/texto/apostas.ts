@@ -3,10 +3,10 @@ import type { BetResult } from "@/lib/types";
 import { contagem, type Periodo, type Trecho } from "./forma";
 
 /**
- * O texto de `src/app/apostas/page.tsx`.
+ * O texto de `src/app/[locale]/bets/page.tsx`.
  *
  * Cinquenta e duas entradas, onze delas montadas, tiradas das 1161 linhas de
- * `src/app/apostas/page.tsx`.
+ * `src/app/[locale]/bets/page.tsx`.
  *
  * É a seção mais amarrada à suíte de tela: **dez** arquivos de `e2e/` acham
  * botão, campo, cartão ou grupo por um rótulo que está aqui, e só o prefixo

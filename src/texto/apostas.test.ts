@@ -3,7 +3,7 @@ import { textoDasApostas } from "./apostas";
 import type { Periodo, Trecho } from "./forma";
 
 /**
- * A trava do texto de `/apostas` (#127).
+ * A trava do texto de Apostas (#127).
  *
  * Os textos esperados aqui **foram lidos da tela rodando**, com
  * `NEXT_PUBLIC_USE_MOCK=1`, antes da extração: um retrato de vinte estados, com

@@ -1,3 +1,4 @@
+import { caminho } from "./caminhos";
 import { PLANILHA_URL, TELEGRAM_URL, VALOR_UNIDADE } from "./constants";
 import { formatarDecimal, formatarReais } from "./format";
 
@@ -191,8 +192,8 @@ export const METODO: IdDoTermo[] = [
 export const PERGUNTAS: Pergunta[] = [
   { id: "de-onde-vem", acao: PLANILHA },
   { id: "atualizacao" },
-  { id: "conferir", acao: { id: "feed", href: "/apostas" } },
-  { id: "adm", acao: { id: "adms", href: "/adms" } },
+  { id: "conferir", acao: { id: "feed", href: caminho("apostas") } },
+  { id: "adm", acao: { id: "adms", href: caminho("adms") } },
   { id: "travas" },
   { id: "como-entrar", acao: { id: "telegram", href: TELEGRAM_URL } },
   { id: "pago" },

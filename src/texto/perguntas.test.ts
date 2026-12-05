@@ -8,7 +8,7 @@ import { textoDasPerguntas } from "./perguntas";
 /**
  * A trava do texto da tela de perguntas.
  *
- * Quatro frases da moldura vieram do componente na #127, lidas do `/perguntas`
+ * Quatro frases da moldura vieram do componente na #127, lidas da página de perguntas
  * rodando. As **onze** do PR 7a da #151 — nomes curtos e rótulos de link — e as
  * **quarenta e quatro** do 7b — dezessete perguntas e vinte e sete respostas —
  * vieram de `src/lib/perguntas.ts`, e foram conferidas contra o retrato de dois

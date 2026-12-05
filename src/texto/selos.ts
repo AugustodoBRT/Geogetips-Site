@@ -5,8 +5,8 @@
  * 1019 de `components/BookieBadge.tsx`. Onze são rótulos de esporte; a décima
  * segunda é uma frase do selo de casa.
  *
- * Os selos aparecem em cinco lugares — `/apostas`, `/painel`, `/estatisticas`,
- * `/adms` e o diálogo de `DetalheAposta` —, então são arquivo próprio, como
+ * Os selos aparecem em cinco lugares — Apostas, Painel, Estatísticas,
+ * Adms e o diálogo de `DetalheAposta` —, então são arquivo próprio, como
  * `controles.ts` e `telegram.ts`, e não seção de uma tela.
  *
  * ## Por que estes dois arquivos somam 1157 linhas e entregam doze entradas

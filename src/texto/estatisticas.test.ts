@@ -95,7 +95,7 @@ describe("texto das estatísticas", () => {
 
   it("a rosca fala 'anuladas' onde a legenda escreve 'Void (anulada)'", () => {
     // Mesma coisa, duas grafias, na mesma tela: quem enxerga lê uma e quem ouve
-    // lê a outra. É a mesma divergência que /adms tem entre a barra e o selo.
+    // lê a outra. É a mesma divergência que Adms tem entre a barra e o selo.
     // Duas anuladas de propósito: com uma só a frase diz "1 anulada", e o que
     // se confere aqui é a escolha da palavra, não o plural dela.
     const falada = T.distribuicao.aria({
@@ -111,7 +111,7 @@ describe("texto das estatísticas", () => {
   });
 
   it("a legenda ordena green, red, pendente, void", () => {
-    // A ordem é a mesma da fala desta tela, e **não** a de /adms, que põe void
+    // A ordem é a mesma da fala desta tela, e **não** a de Adms, que põe void
     // em terceiro. Uniformizar as duas muda a saída de uma delas.
     expect(Object.values(T.distribuicao.legenda)).toEqual([
       "Green (Vitórias)",

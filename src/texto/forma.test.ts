@@ -184,7 +184,7 @@ describe("rotuloDaAba", () => {
  *
  * - aqui, o rótulo da aba agregada — **texto de tela, que se traduz**;
  * - em `lib/padroes.ts`, o `ADM_GERAL`: o adm que a planilha não informou,
- *   que `/apostas` **compara** para esconder o selo — e que não se traduz.
+ *   que Apostas **compara** para esconder o selo — e que não se traduz.
  *
  * Unificar as duas por parecerem iguais faz o selo do adm aparecer sempre,
  * sem erro e sem teste vermelho. O que impede isso é não haver caminho entre

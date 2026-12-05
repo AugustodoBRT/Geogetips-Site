@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { SkeletonLinhas } from "@/components/Skeleton";
+import { caminho } from "@/lib/caminhos";
 import { timestampDoISO } from "@/lib/date";
 import { abaParaEndereco, escreverConsulta } from "@/lib/endereco";
 import { grupoParaEndereco, type IdGrupo } from "@/lib/grupos";
@@ -255,7 +256,7 @@ export function CalendarioDeLucro({
                       >
                         {clicavel ? (
                           <Link
-                            href={`/apostas${escreverConsulta({
+                            href={`${caminho("apostas")}${escreverConsulta({
                               aba: abaParaEndereco(aba),
                               grupo: grupoParaEndereco(grupo),
                               de: dia.iso,

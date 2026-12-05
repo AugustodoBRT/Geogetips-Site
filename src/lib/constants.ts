@@ -126,7 +126,7 @@ const SITE_URL_PADRAO = "https://geogetips.vercel.app";
  * ## Os dois erros que cabem numa caixa de texto de painel (#210)
  *
  * **Barra final.** `https://geogetips.com/` fazia o sitemap listar
- * `https://geogetips.com//painel` e o robots apontar `//sitemap.xml`, porque
+ * `https://geogetips.com//en/dashboard` e o robots apontar `//sitemap.xml`, porque
  * quem consome concatena caminho. Calado: o build passa, as URLs saem erradas.
  *
  * **Esquema ausente.** `geogetips.com` fazia `new URL(SITE_URL)` lançar

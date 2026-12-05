@@ -128,7 +128,7 @@ export function corDoValor(valor: number): string {
  * o SVG do gráfico, que preenche com `fill` e `stroke`.
  *
  * O neutro aqui é `--text-3`, não `--text`: é o cinza das marcas desenhadas, o
- * mesmo da barra zerada em /estatisticas e /historico. Para texto, `corDoValor`.
+ * mesmo da barra zerada em Estatísticas e Histórico. Para texto, `corDoValor`.
  */
 export function varDoValor(valor: number): string {
   if (ehZero(valor)) return "var(--text-3)";

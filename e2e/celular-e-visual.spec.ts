@@ -125,6 +125,59 @@ test("o endereço errado responde em português", async ({ page }) => {
   await expect(page).toHaveURL(fim("home"));
 });
 
+/**
+ * O mesmo 404, lido **sem navegador**.
+ *
+ * O teste de cima usa a página, que hidrata — e hidratação conserta documento
+ * quebrado. Este lê os bytes que o servidor manda, que é o que vê quem não roda
+ * JS: o robô de prévia de link do Telegram, do WhatsApp e do Slack, e o
+ * buscador no primeiro passe.
+ *
+ * Existe porque a #128 quebrou exatamente isto **e o teste de cima ficou
+ * verde**. Com o `<html>` dentro de `[locale]`, um `notFound()` em
+ * renderização dinâmica derrubava a casca do documento: o HTML servido vinha
+ * `<html id="__next_error__">`, sem `lang`, com o `<body>` vazio e o título da
+ * **home** no `<head>`. O conserto foi devolver o `layout.tsx` para a raiz de
+ * `app/`, e o docblock de `src/app/layout.tsx` conta o caso.
+ */
+test("o 404 chega pronto no HTML, sem depender de JS", async ({ request }) => {
+  const resposta = await request.get("/pagina-que-nao-existe");
+  expect(resposta.status()).toBe(404);
+  const html = await resposta.text();
+
+  // A casca é a do site, e não a de erro do Next.
+  expect(html).not.toContain('id="__next_error__"');
+  expect(html).toMatch(/<html[^>]*\slang="/);
+  // O conteúdo está no HTML, e não só na carga que o React hidrata.
+  expect(html).toContain("Esta página não existe.");
+  expect(html).toMatch(/<title>Página não encontrada[^<]*<\/title>/);
+  // E o título da home não aparece no lugar do dele.
+  expect(html).not.toMatch(/<title>GeogeTips — Matemática/);
+});
+
+/**
+ * Endereço com ponto no nome cai no 404 do site, e não na tela do Next.
+ *
+ * `destinoDoIdioma` deixa passar sem prefixo quem tem ponto no nome — é por
+ * ali que `robots.txt` e `sitemap.xml` chegam. O que a varredura de robô pede
+ * (`/index.html`, `/wp-login.php`) passa pelo mesmo buraco, e antes do conserto
+ * pegava a tela padrão do Next, em inglês. Os dois lados estão aqui: o que tem
+ * de responder 404 em português, e o que tem de continuar respondendo 200.
+ */
+test("endereço com ponto no nome responde em português", async ({ request }) => {
+  for (const endereco of ["/index.html", "/wp-login.php", "/sitemap.xml.gz"]) {
+    const resposta = await request.get(endereco);
+    expect(resposta.status(), endereco).toBe(404);
+    const html = await resposta.text();
+    expect(html, endereco).toContain("Esta página não existe.");
+    expect(html, endereco).not.toContain("This page could not be found");
+  }
+
+  for (const endereco of ["/robots.txt", "/sitemap.xml"]) {
+    expect((await request.get(endereco)).status(), endereco).toBe(200);
+  }
+});
+
 test("intervalo invertido se explica e se conserta num clique", async ({ page }) => {
   await page.goto(ROTA.apostas);
   // Os campos existem antes dos dados, e os limites do calendário só chegam com

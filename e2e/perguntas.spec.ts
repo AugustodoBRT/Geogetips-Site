@@ -95,7 +95,7 @@ for (const tema of ["claro", "escuro"] as const) {
     await abrirTodas(page);
     await page.waitForTimeout(300);
     const varredura = await textosSemContraste(page);
-    conferirQueMediu(varredura, "/perguntas com tudo aberto");
+    conferirQueMediu(varredura, `${ROTA.perguntas} com tudo aberto`);
     expect(varredura.falhas).toEqual([]);
     await contexto.close();
   });

@@ -96,7 +96,7 @@ const PROVA_DE_ALVO = "__prova-de-alvo__";
  * ## Por que não basta devolver a lista (#136)
  *
  * Lista vazia não distinguia "nenhum alvo é pequeno" de "não achei alvo nenhum
- * para medir". O caso concreto: `/adms` rende `null` no estado de erro, e a
+ * para medir". O caso concreto: Adms rende `null` no estado de erro, e a
  * varredura passaria numa tela sem a grade de cartões.
  *
  * Um piso do tipo `medidos > 0` **não** resolveria isso, e foi medido: o erro
@@ -302,14 +302,15 @@ async function pluraisColados(page: Page) {
  *
  * Levantadas do `MOCK_BETS`, que é o dado que a suíte renderiza:
  *
- * - `/apostas?odd=alta` — só `bet-10` tem odd acima de 3,0, então o `title` do
- *   botão de CSV diz "a 1 aposta";
- * - `/estatisticas` e `/adms` — o mock tem **uma** aposta anulada, e dois adms
- *   com **uma** pendente cada. Não precisa de filtro: é o estado que já estava
- *   errado antes deste PR;
- * - `/historico?grupo=sigma` — o atraso de três dias deixa uma aba de mês só,
- *   e a tira falada dizia "Resultado de 1 meses";
- * - `/painel?grupo=sigma&de=2026-08-27&ate=2026-08-27` — um dia com uma aposta.
+ * - `/en/bets?odd=alta` — só `bet-10` tem odd acima de 3,0, então o `title`
+ *   do botão de CSV diz "a 1 aposta";
+ * - `/en/stats` e `/en/tipsters` — o mock tem **uma** aposta anulada, e dois
+ *   adms com **uma** pendente cada. Não precisa de filtro: é o estado que já
+ *   estava errado antes daquele PR;
+ * - `/en/history?grupo=sigma` — o atraso de três dias deixa uma aba de mês
+ *   só, e a tira falada dizia "Resultado de 1 meses";
+ * - `/en/dashboard?grupo=sigma&de=2026-08-27&ate=2026-08-27` — um dia com uma
+ *   aposta.
  */
 const ESTADOS_COM_UM = [
   `${ROTA.apostas}?odd=alta`,

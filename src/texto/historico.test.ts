@@ -50,7 +50,7 @@ describe("texto do histórico", () => {
   // decisão com vermelho junto. Agora cobra o singular, e o cartão e a tira
   // falam a mesma coisa.
   //
-  // Alcançável em `/historico?grupo=sigma`, onde o atraso de três dias deixa
+  // Alcançável em `/en/history?grupo=sigma`, onde o atraso de três dias deixa
   // uma aba de mês só.
   it("o aria das barras concorda com o cartão no singular", () => {
     expect(T.barras.aria.involucro({ meses: 1, lista: "ago/26 4,61 unidades" })).toBe(

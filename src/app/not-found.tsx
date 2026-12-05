@@ -1,34 +1,53 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Compass } from "lucide-react";
+import { caminho } from "@/lib/caminhos";
 import { textoDaMoldura } from "@/texto/moldura";
 import { textoDaPaginaNaoEncontrada } from "@/texto/naoEncontrada";
 
 const T = textoDaMoldura();
 const N = textoDaPaginaNaoEncontrada();
 
+const ATALHOS = [
+  { href: caminho("painel"), nome: T.rotas.painel, texto: N.atalhos.painel },
+  { href: caminho("apostas"), nome: T.rotas.apostas, texto: N.atalhos.apostas },
+  { href: caminho("historico"), nome: T.rotas.historico, texto: N.atalhos.historico },
+  { href: caminho("adms"), nome: T.rotas.adms, texto: N.atalhos.adms },
+  {
+    href: caminho("estatisticas"),
+    nome: T.rotas.estatisticas,
+    texto: N.atalhos.estatisticas,
+  },
+  { href: caminho("perguntas"), nome: T.rotas.perguntas, texto: N.atalhos.perguntas },
+];
+
+/**
+ * O título e o `robots` do 404.
+ *
+ * O `metadata` de um `not-found.tsx` é lido quando o Next monta a rota
+ * `/_not-found` a partir dele — o que só acontece porque existe um
+ * `layout.tsx` na raiz de `app/`. Enquanto o `<html>` morou dentro de
+ * `[locale]`, esta rota era a interna do Next e um `metadata` aqui não era
+ * lido por ninguém; o docblock de `src/app/layout.tsx` conta o caso.
+ */
 export const metadata: Metadata = {
-  title: N.titulo,
+  title: textoDaPaginaNaoEncontrada().titulo,
   // Página de erro não tem o que indexar, e ainda faria o buscador guardar um
   // endereço quebrado como se fosse conteúdo.
   robots: { index: false, follow: true },
 };
 
-const ATALHOS = [
-  { href: "/painel", nome: T.rotas.painel, texto: N.atalhos.painel },
-  { href: "/apostas", nome: T.rotas.apostas, texto: N.atalhos.apostas },
-  { href: "/historico", nome: T.rotas.historico, texto: N.atalhos.historico },
-  { href: "/adms", nome: T.rotas.adms, texto: N.atalhos.adms },
-  { href: "/estatisticas", nome: T.rotas.estatisticas, texto: N.atalhos.estatisticas },
-  { href: "/perguntas", nome: T.rotas.perguntas, texto: N.atalhos.perguntas },
-];
-
 /**
- * O 404 do site.
+ * O 404 do site, na raiz de `app/`.
  *
- * Sem este arquivo, o Next serve a tela dele: "404 — This page could not be
- * found", em inglês, com o título da home. Num site em português que vive de
- * parecer confiável, o endereço errado não pode responder em outra língua.
+ * Fica aqui, e não sob `[locale]`, porque é a raiz que o Next procura para
+ * qualquer endereço que não case com rota nenhuma: `/en/nao-existe`,
+ * `/index.html`, `/api/inexistente`. Sob o segmento, os três caíam na tela
+ * padrão do Next — "404 — This page could not be found", em inglês. Num site
+ * em português que vive de parecer confiável, o endereço errado não pode
+ * responder em outra língua.
+ *
+ * Os atalhos usam `caminho()`, então eles já saem com o prefixo do idioma.
  */
 export default function NaoEncontrada() {
   return (
@@ -60,7 +79,7 @@ export default function NaoEncontrada() {
         </nav>
 
         <Link
-          href="/"
+          href={caminho("home")}
           className="inline-flex items-center gap-2 mt-6 px-4 py-2 rounded-full bg-[var(--text)] text-[var(--bg)] text-xs font-bold hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-opacity"
         >
           <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />

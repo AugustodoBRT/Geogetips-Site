@@ -4,18 +4,18 @@ import { contagem, type Periodo, type Trecho } from "./forma";
  * O texto da tela de Estatísticas.
  *
  * Quarenta e cinco entradas, tiradas das 708 linhas de
- * `src/app/estatisticas/page.tsx`: a rosca de distribuição, as médias de odd,
+ * `src/app/[locale]/stats/page.tsx`: a rosca de distribuição, as médias de odd,
  * os dois cartões de Top, e os dois diálogos de detalhe com uma tabela cada.
  *
  * ## Duas inconsistências preservadas, e uma consertada
  *
  * **"anuladas" contra "Void (anulada)".** O `aria-label` da rosca diz
  * "anuladas"; a legenda logo ao lado dela diz "Void (anulada)". É a mesma
- * divergência que `/adms` tem entre a barra e o selo, aqui com a terceira
+ * divergência que Adms tem entre a barra e o selo, aqui com a terceira
  * grafia da mesma palavra.
  *
  * **As duas telas ordenam os quatro resultados de jeitos diferentes.** Aqui a
- * legenda e a fala concordam: green, red, pendente, void. Em `/adms` a barra e
+ * legenda e a fala concordam: green, red, pendente, void. Em Adms a barra e
  * os selos também concordam entre si — mas na outra ordem, com void em terceiro
  * e pendente em quarto. Dentro de cada tela está coerente; entre as duas, não.
  * Quem uniformizar muda a saída de uma delas.
