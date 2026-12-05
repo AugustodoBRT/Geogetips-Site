@@ -107,11 +107,13 @@ test("o logo fecha o menu do celular na própria home", async ({ page }) => {
  *
  * ## A metade negativa estava vazia (#181)
  *
- * Até a #180 a asserção procurava `"1 tips"`. Medido: a palavra "tip" **não
- * existe** em `src/texto/painel.ts` — as três regiões escrevem "aposta" e
- * "apostas", pela `contagem`, em dez lugares do arquivo. Então o laço procurava,
- * em três regiões, uma palavra que nenhuma delas pode produzir: colar o plural
- * em qualquer uma das dez entradas não deixava este teste vermelho.
+ * Até a #180 a asserção procurava `"1 tips"`. Medido na época: a palavra "tip"
+ * **não existia** em `src/texto/painel.ts` — as três regiões escreviam "aposta"
+ * e "apostas", pela `contagem`, em dez lugares do arquivo. Então o laço
+ * procurava, em três regiões, uma palavra que nenhuma delas podia produzir:
+ * colar o plural em qualquer uma das dez entradas não deixava este teste
+ * vermelho. Hoje a `contagem` escreve "bet" e "bets", e a palavra a conferir
+ * muda a cada virada de idioma.
  *
  * O teste nasceu na #93, quando o defeito era literalmente "1 tips". Depois o
  * texto saiu dos componentes para o dicionário (#127) e a palavra virou

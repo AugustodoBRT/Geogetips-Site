@@ -170,10 +170,12 @@ test("o 404 chega pronto no HTML, sem depender de JS", async ({ request }) => {
  * `destinoDoIdioma` deixa passar sem prefixo quem tem ponto no nome — é por
  * ali que `robots.txt` e `sitemap.xml` chegam. O que a varredura de robô pede
  * (`/index.html`, `/wp-login.php`) passa pelo mesmo buraco, e antes do conserto
- * pegava a tela padrão do Next, em inglês. Os dois lados estão aqui: o que tem
- * de responder 404 em português, e o que tem de continuar respondendo 200.
+ * pegava a tela padrão do Next. Os dois lados estão aqui: o que tem de
+ * responder com o 404 do site, e o que tem de continuar respondendo 200.
  */
-test("endereço com ponto no nome responde em português", async ({ request }) => {
+test("endereço com ponto no nome cai no 404 do site, e não na tela do Next", async ({
+  request,
+}) => {
   for (const endereco of ["/index.html", "/wp-login.php", "/sitemap.xml.gz"]) {
     const resposta = await request.get(endereco);
     expect(resposta.status(), endereco).toBe(404);

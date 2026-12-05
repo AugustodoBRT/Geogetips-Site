@@ -54,8 +54,8 @@ const { titulo: TITULO, descricao: DESCRICAO } = textoDasRotas().home;
  * 404 era uma página branca anunciada como a home. Medido com `curl`, não
  * suposto: o teste de tela passava porque o navegador hidrata.
  *
- * Com o layout aqui, `/_not-found` volta a ser gerado no build, completo e em
- * português, e `[locale]/layout.tsx` fica só com o que depende do idioma.
+ * Com o layout aqui, `/_not-found` volta a ser gerado no build, completo, e
+ * `[locale]/layout.tsx` fica só com o que depende do idioma.
  *
  * ## O `lang` enquanto há um idioma só
  *
@@ -87,7 +87,7 @@ export const metadata: Metadata = {
   keywords: [
     "sports betting tips",
     "tipster results",
-    "verified betting record",
+    "public betting record",
     "bankroll management",
     "betting ROI",
     "betting statistics",

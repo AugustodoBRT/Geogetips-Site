@@ -152,7 +152,7 @@ test("a stake de Kelly sai em unidades, e a fração e a banca ficam guardadas",
     .getByRole("heading", { name: "Recommended stake" })
     .locator("..")
     .locator("..");
-  await expect(stake).toContainText("Kelly 1/4");
+  await expect(stake).toContainText("1/4 Kelly");
   await expect(stake).toContainText("1,14u");
   await expect(stake).toContainText("1,14% of bankroll");
   await expect(stake).toContainText(/R\$\s113,64 at 1u = R\$\s100,00/);

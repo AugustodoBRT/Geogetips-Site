@@ -11,7 +11,7 @@ import { ROTA } from "./rotas";
 test("escolher um adm encolhe o feed", async ({ page }) => {
   await page.goto(ROTA.apostas);
 
-  // O rodapé "Exibindo N de M" só aparece acima de cem apostas, e o modo
+  // O rodapé "Showing N of M bets" só aparece acima de cem apostas, e o modo
   // demonstração tem onze — então quem conta aqui são as linhas do feed.
   const linhas = page.locator("main button").filter({ hasText: /@\d/ });
   await expect(linhas.first()).toBeVisible({ timeout: 15_000 });

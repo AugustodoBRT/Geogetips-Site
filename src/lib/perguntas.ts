@@ -24,7 +24,7 @@ import { formatarDecimal, formatarReais } from "./format";
  * ## O que ficou, e por quê
  *
  * - **as âncoras** (`id`), que não são palavra: outras telas apontam para elas
- *   (`/perguntas#roi`), e traduzir uma quebraria o link em silêncio;
+ *   (`/en/faq#roi`), e traduzir uma quebraria o link em silêncio;
  * - **os `href`**, que são destino, não palavra;
  * - **as contas da unidade**, em `valoresDaUnidade`, porque são aritmética.
  *
@@ -94,7 +94,7 @@ export type IdDoFaq = IdDoTermo | IdDaPergunta;
  * dicionário, indexadas por este `id`.
  */
 export interface Pergunta {
-  /** Âncora na página: outras telas apontam para cá (`/perguntas#roi`). */
+  /** Âncora na página: outras telas apontam para cá (`/en/faq#roi`). */
   id: IdDaPergunta;
   acao?: Acao;
 }

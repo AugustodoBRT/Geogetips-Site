@@ -25,9 +25,10 @@
  *
  * ## Os títulos são os da tabela do glossário
  *
- * Os oito vieram da #218, e os sete que têm rota no `/en` são exatamente os de
- * `src/texto/GLOSSARIO.md`: título de metadado e `<h1>` saem desta entrada, e
- * o slug em inglês mora em `caminhos.ts`, do outro lado da fronteira.
+ * Os oito vieram da #218, e são exatamente os oito da tabela "As telas" de
+ * `src/texto/GLOSSARIO.md` — a home inclusive, que tem rota sob `/en` como as
+ * outras, com slug vazio. Título de metadado e `<h1>` saem desta entrada, e o
+ * slug em inglês mora em `caminhos.ts`, do outro lado da fronteira.
  *
  * Em `estatisticas` o `<h1>` escrevia `&amp;` e o metadado escrevia `&`. Não era
  * divergência de saída: o JSX resolve a entidade em tempo de compilação, então

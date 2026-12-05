@@ -81,7 +81,7 @@ describe("destinoDoIdioma", () => {
   it("endereço sem idioma ganha o prefixo", () => {
     expect(destinoDoIdioma("/dashboard")).toBe("/en/dashboard");
     // O que não existe também ganha: é assim que ele cai no 404 **do site**,
-    // com menu e em português, em vez da tela padrão do Next.
+    // com menu e com os seis atalhos, em vez da tela padrão do Next.
     expect(destinoDoIdioma("/nao-existe")).toBe("/en/nao-existe");
   });
 

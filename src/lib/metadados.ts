@@ -28,9 +28,11 @@ interface Pagina {
  *
  * A **chave** é a língua do texto (`textoEm`), e não o segmento da URL. O
  * hreflang serve para o buscador escolher a quem servir cada endereço: dizer
- * `en -> /en` enquanto o texto está em português pediria para servir uma
- * página portuguesa a quem fala inglês. Hoje sai `pt-BR -> /en`, que é o que
- * de fato existe. Ver a tabela `TEXTO_EM` em `caminhos.ts`, e a #218.
+ * `en -> /en` enquanto o texto estivesse em português pediria para servir uma
+ * página portuguesa a quem fala inglês. Entre a #128 e a #218 saía
+ * `pt-BR -> /en`, que era o que de fato existia; a #218 traduziu o dicionário,
+ * e hoje os dois lados coincidem: sai `en -> /en`. Ver a tabela `TEXTO_EM` em
+ * `caminhos.ts`.
  *
  * Quando o segundo idioma entrar, esta função já o inclui sem ninguém mexer
  * nela: ela percorre `IDIOMAS`.

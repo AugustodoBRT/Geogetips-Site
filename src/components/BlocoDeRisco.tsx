@@ -179,8 +179,8 @@ export function BlocoDeRisco({
           {/* O tom sai do número CONVERTIDO, que é o que o cartão escreve: na
               unidade do visitante um valor pode imprimir "R$ 0,00", e zero não
               é perda nem ganho (#103). Já o corte entre mostrar o valor e dizer
-              "Nenhuma" segue no dado CRU — a curva caiu de verdade, e trocar o
-              número por "Nenhuma" porque ele arredondou mentiria sobre o
+              "None" segue no dado CRU — a curva caiu de verdade, e trocar o
+              número por "None" porque ele arredondou mentiria sobre o
               recorte. Mesma divisão nos seis cartões abaixo. */}
           <Medida
             rotulo={T.queda.rotulo}
@@ -220,7 +220,7 @@ export function BlocoDeRisco({
             </Medida>
           )}
 
-          {/* Sem red (ou sem green) no recorte, o cartão diz "Nenhuma", como a
+          {/* Sem red (ou sem green) no recorte, o cartão diz "None", como a
               maior queda: "+R$ 0,00" se lia como uma aposta que empatou. */}
           <Medida
             rotulo={T.red.rotulo}

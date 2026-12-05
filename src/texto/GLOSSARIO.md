@@ -156,6 +156,61 @@ cartões e deixado dois em caixa de frase, com os dois lados presos por teste
 verde; os quatro cartões agora seguem o português ("Resultado Consolidado" →
 "Overall Result") e os cinco do Painel.
 
+### A segunda conferência, por lente adversária
+
+Depois das varreduras, uma revisão leu o diff inteiro em seis eixos — fatos,
+consistência, código morto, documentação, idioma e regressão —, e cada achado
+passou por uma lente cética encarregada de **derrubá-lo**. Trinta e cinco
+sobreviveram. Quatro mexem no que o visitante lê, e por isso são decisão:
+
+| decisão | onde |
+| --- | --- |
+| a fração vem **antes**: `1/4 Kelly`, `full Kelly` | `calculadora.ts` |
+| o exemplo de milhar segue `LOCALE_DE_ENTRADA`, e não o idioma | `controles.ts`, `calculadora.ts` |
+| a preposição da aba sai do `prefixo`, nunca datilografada | `painel.ts` |
+| palavra-chave de metadado não afirma o que o site nega | `layout.tsx` |
+
+**`Kelly full` não é inglês.** O cabeçalho do cartão escrevia "Kelly full" e o
+rodapé do mesmo cartão escrevia "full Kelly" — e a ordem certa é a do rodapé.
+As duas formas estavam presas por teste verde, uma de cada lado.
+
+**O exemplo de milhar não acompanha o idioma do texto, e sim o locale que lê o
+número.** A tradução pôs "a comma can separate thousands, as in 1,000", que é a
+regra do inglês — mas `LOCALE_DE_ENTRADA` continua `pt-BR`, e
+`lerNumeroDigitado("1,000")` devolve **1**. Quem seguisse a instrução punha um
+real de banca sem ver recusa nenhuma. O exemplo volta ao ponto até a #224 virar
+a constante, e o docblock passa a dizer de onde ele sai.
+
+**A preposição é dado, não prosa.** `periodoDaAba` devolve `{ prefixo, nome }`
+justamente porque a preposição muda entre o mês ("in Novembro26") e o agregado
+("over all months"). Três frases do Painel traziam o "in" datilografado e
+escreviam "in all months" na vista mais usada do site, ao lado de um cabeçalho
+que escrevia "over all months". As três agora leem o `prefixo`, e a aba
+agregada passou a ter asserção — não tinha, e é por isso que ninguém viu.
+
+**Palavra-chave não é lugar de afirmar.** "verified betting record" apareceu na
+tradução sem existir no português, e o site diz o contrário três vezes: o
+registro é automático, não verificado, e o rodapé promete explicitamente que
+não há garantia. Virou "public betting record", que é o que `rotas.ts` já
+promete.
+
+Os outros trinta e um achados são documentação: docblock ou comentário que
+citava uma string que a virada trocou. Pela regra deste arquivo, isso é defeito
+— quem grepa a palavra da tela tem de chegar ao código que a escreve.
+
+### A família de frases de falha de leitura fica para a #176
+
+Com o site em inglês, o aviso de erro de leitura sai bilíngue: título em inglês
+("Could not read the spreadsheet") sobre um corpo em português, porque
+`lib/sheets.ts`, as duas rotas de API e os dois hooks escrevem as frases de
+falha à mão, fora do dicionário. O docblock de `avisos.ts` dizia que esse texto
+vinha do Google e por isso não se traduzia; não vem — é nosso.
+
+Não entra aqui porque a #176 já existe para isto, já nomeia as mesmas linhas e
+já previu este cenário ("o site fala inglês até a planilha falhar, e aí volta ao
+português"). São onze frases numa família, e metade delas é inalcançável pela
+tela hoje: somá-las de uma vez é o trabalho dela, não desta.
+
 ### Um vazamento que a extração tinha deixado passar
 
 `src/components/Navigation.tsx` escrevia "Entrar no grupo grátis" à mão, no

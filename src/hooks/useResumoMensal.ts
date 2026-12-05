@@ -58,7 +58,7 @@ export function useResumoMensal(): UseResumoMensal {
     const silenciosa = silenciosaRef.current;
     silenciosaRef.current = false;
     // Voltou ao gratuito: sem isto, a leitura seguinte saía sem esqueleto e a
-    // tela dizia "Nenhum mês encontrado na planilha" até ela chegar.
+    // tela dizia "No month found in the spreadsheet." até ela chegar.
     let trocouDeGrupo = false;
 
     async function carregar() {

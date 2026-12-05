@@ -173,7 +173,7 @@ function conteudo(valores: ValoresDaUnidade) {
     "casa-de-apostas": {
       pergunta: "Is GeogeTips a bookmaker?",
       resposta: [
-        "No. GeogeTips records and analyses the tips sent in the channel. We are not a bookmaker, we do not broker bets and we do not guarantee any return.",
+        "No. GeogeTips records and analyses the tips sent in the channel. We are not a bookmaker, we do not broker bets and we do not guarantee returns.",
       ],
     },
     ajuda: {
@@ -207,14 +207,15 @@ const PERGUNTAS = {
    * O nome curto de cada termo do método, no `<dt>` do cartão.
    *
    * Indexado pelo `id`, que é a âncora da página — `/en/faq#roi` sai de
-   * `painel/page.tsx`. A chave **não** se traduz; o nome, sim.
+   * `[locale]/dashboard/page.tsx`. A chave **não** se traduz; o nome, sim.
    *
    * "ROI" fica em caixa alta porque é sigla, e as outras cinco são capitalizadas
    * só na primeira: é o que a tela escrevia, e o `<dt>` não tem
-   * `text-transform` nenhum. A mesma palavra está em mais quatro arquivos, em
+   * `text-transform` nenhum. A mesma palavra está em mais seis arquivos, em
    * duas caixas: "Win Rate" nos cartões de indicador de `painel.ts`,
-   * `apostas.ts` e `home.ts`, e "Win rate" aqui, em `estatisticas.ts`, em
-   * `adms.ts` e na coluna de tabela de `historico.ts`. O que separa as duas não
+   * `apostas.ts`, `home.ts` e `historico.ts`, e "Win rate" aqui, em
+   * `estatisticas.ts`, em `adms.ts` e na coluna de tabela do próprio
+   * `historico.ts` — que é o único nos dois grupos. O que separa as duas não
    * é a tela, é o papel — rótulo de cartão contra nome curto de termo —, e em
    * português a divisão era a mesma ("Taxa de Acerto" contra "Acerto").
    */

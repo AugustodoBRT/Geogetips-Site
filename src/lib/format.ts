@@ -360,8 +360,8 @@ export function formatarOddExata(odd: number): string {
  *
  * É a régua contra a qual se compara a odd encontrada, que pode ter três
  * casas. Com duas, a odd justa de 2,781 aparecia como "2,78", e a tela dizia
- * "Sem valor" para uma odd de 2,78 e, na mesma frase, "tem valor qualquer odd
- * acima de 2,78".
+ * "No value" para uma odd de 2,78 e, na mesma frase, "There's value in any odd
+ * above 2,78".
  */
 export function formatarOddJusta(odd: number): string {
   return formatarDecimal(odd, 3);

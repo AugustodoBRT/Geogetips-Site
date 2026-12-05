@@ -18,7 +18,7 @@ function cartoes(page: Page) {
   return page.getByRole("button", { name: /^View details: / });
 }
 
-/** O número entre parênteses no cabeçalho: "(3 apostas)" → 3. */
+/** O número entre parênteses no cabeçalho: "(3 bets)" → 3. */
 async function contagemDoCabecalho(cabecalho: Locator) {
   const texto = (await cabecalho.textContent()) ?? "";
   return Number(texto.match(/\((\d+) bets?\)/)?.[1]);

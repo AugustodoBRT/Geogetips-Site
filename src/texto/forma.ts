@@ -311,9 +311,10 @@ export function periodoDaAba(aba: Aba): Periodo {
  * traduzir para "Resumo Geral" ou "Résumé" para o nome sair com espaço ou
  * acento, e o e2e peneira com `/^geogetips-[a-z0-9]+-green\.csv$/`.
  *
- * Agora o arquivo tem fatia própria, em `csv.ts`, que é slug e não rótulo. As
- * duas coincidem hoje, em minúscula, e podem divergir amanhã sem quebrar nada:
- * o arquivo baixado é aberto pelo Excel de quem baixou, não pela página.
+ * Agora o arquivo tem fatia própria, em `csv.ts`, que é slug e não rótulo. A
+ * #218 as fez divergir — este rótulo virou "Overall" e a fatia continua
+ * "geral" — e nada quebrou: o arquivo baixado é aberto pelo Excel de quem
+ * baixou, não pela página.
  */
 export function rotuloDaAba(aba: Aba): string {
   return aba.tipo === "todas" ? "Overall" : aba.nome;

@@ -31,12 +31,8 @@ test("o bloco Atenção tem a maior alta ao lado da maior queda e não tem mais 
   const bloco = page.getByRole("region", { name: "Risk" });
   await expect(bloco.getByText("Max drawdown")).toBeVisible({ timeout: 15_000 });
   await expect(bloco).toContainText(
-    /How the bankroll behaved during \S+: the size of the good and bad runs; not just where the group ended up\./
+    /How the bankroll behaved over .+: the size of the good and bad runs; not just where the group ended up\./
   );
-  // Rótulo que a #119 tirou do bloco. A guarda nasceu em português e ficou
-  // trivial com a virada de idioma — nenhuma tela escreve isto em idioma
-  // nenhum —, e por isso continua escrita como estava: trocá-la por uma
-  // palavra inglesa que nunca existiu seria inventar a prova.
   // Rótulo que a #119 tirou do bloco. A guarda nasceu em português e ficou
   // trivial com a virada de idioma — nenhuma tela escreve isto em idioma
   // nenhum —, e por isso continua escrita como estava: trocá-la por uma

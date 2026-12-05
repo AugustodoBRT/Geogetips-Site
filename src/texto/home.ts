@@ -196,7 +196,7 @@ const HOME = {
      * Aqui mora só o que se lê.
      */
     registro: {
-      titulo: "Automatic recording",
+      titulo: "Automatic Recording",
       texto:
         "Every tip sent on the channel becomes a row in the spreadsheet automatically, " +
         "with match, market, odd and stake. No manual typing and none missed.",

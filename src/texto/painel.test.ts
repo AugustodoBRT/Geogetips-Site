@@ -221,6 +221,15 @@ describe("texto do painel", () => {
       "Who generated the most return 24 Aug 2026 to 26 Aug 2026"
     );
 
+    // A aba agregada, que é a vista mais usada: a preposição sai do `prefixo`,
+    // e não datilografada. Com "in" no lugar dele, as três escreviam
+    // "in all months" enquanto o cabeçalho ao lado escrevia "over all months".
+    expect(T.casas.descricao(TODAS)).toBe("Most used over all months");
+    expect(T.ultimas.descricao(TODAS)).toBe("The most recent tips over all months");
+    expect(T.ranking.descricao(TODAS)).toBe(
+      "Who generated the most return over all months"
+    );
+
     expect(T.ultimas.vazio(MES)).toBe("No bets in this period.");
     expect(T.ultimas.vazio(COM_INTERVALO)).toBe("No bets 24 Aug 2026 to 26 Aug 2026.");
 
@@ -300,12 +309,18 @@ describe("texto do painel", () => {
     const R = T.risco;
     expect(R.titulo).toBe("Risk");
     expect(R.descricao("Novembro26")).toBe(
-      "How the bankroll behaved during Novembro26: the size of the good and bad " +
+      "How the bankroll behaved over Novembro26: the size of the good and bad " +
         "runs; not just where the group ended up."
     );
     expect(R.descricao("Novembro26 (on 25 Aug 2026)")).toBe(
-      "How the bankroll behaved during Novembro26 (on 25 Aug 2026): the size of the " +
+      "How the bankroll behaved over Novembro26 (on 25 Aug 2026): the size of the " +
         "good and bad runs; not just where the group ended up."
+    );
+    // A preposição é a mesma nos três ramos, inclusive no agregado: "during
+    // all months" era a frase que a vista mais usada do Painel escrevia.
+    expect(R.descricao(T.risco.recorte(TODAS))).toBe(
+      "How the bankroll behaved over all months: the size of the good and bad " +
+        "runs; not just where the group ended up."
     );
     expect(R.vazio).toBe("No settled bets in this view.");
   });

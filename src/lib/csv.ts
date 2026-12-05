@@ -113,10 +113,11 @@ export function apostasParaCsv(
  * "Resumo Geral" ou "Résumé" punha espaço ou acento num nome de arquivo, e
  * `e2e/csv.spec.ts` peneira com `/^geogetips-[a-z0-9]+-green\.csv$/`.
  *
- * Coincide hoje com o rótulo, em minúscula, e pode divergir amanhã: pelo mesmo
- * motivo que o resto deste arquivo não segue o locale da página, o CSV é
- * aberto pelo Excel de quem baixou e não pela página. Se um dia tiver de
- * seguir o idioma, é decisão própria, e esta constante é onde ela aterrissa.
+ * Coincidia com o rótulo, em minúscula, até a #218 traduzi-lo para "Overall";
+ * esta fatia ficou "geral" de propósito, pelo mesmo motivo que o resto deste
+ * arquivo não segue o locale da página: o CSV é aberto pelo Excel de quem
+ * baixou e não pela página. Se um dia tiver de seguir o idioma, é decisão
+ * própria, e esta constante é onde ela aterrissa.
  *
  * O nome do mês vai cru, em minúscula: "agosto26" é vocabulário da planilha.
  */

@@ -113,12 +113,14 @@ describe("texto dos controles", () => {
     expect(T.unidade.moeda).toBe("R$");
   });
 
-  it("a recusa diz os limites e dá o exemplo da vírgula de milhar", () => {
-    // Em português o exemplo era "1.000", com ponto. Em inglês é a vírgula que
-    // separa milhar, e a frase tem de dizer isso: o exemplo acompanha o idioma.
-    expect(T.unidade.recusado({ minimo: "R$ 0.01", maximo: "R$ 1,000,000.00" })).toBe(
-      "Value not accepted. Use something between R$ 0.01 and R$ 1,000,000.00 — a " +
-        "comma can separate thousands, as in 1,000."
+  it("a recusa diz os limites e dá o exemplo do ponto de milhar", () => {
+    // Os limites vêm formatados de `formatarReais`, então são exatamente estes
+    // dois — e o separador do exemplo é o deles, o de `LOCALE_DE_ENTRADA`, que
+    // é o único que `lerNumeroDigitado` lê como milhar. Vira vírgula junto com
+    // a constante, na #224.
+    expect(T.unidade.recusado({ minimo: "R$ 0,01", maximo: "R$ 1.000.000,00" })).toBe(
+      "Value not accepted. Use something between R$ 0,01 and R$ 1.000.000,00 — a " +
+        "dot can separate thousands, as in 1.000."
     );
   });
 

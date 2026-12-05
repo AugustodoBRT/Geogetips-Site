@@ -52,13 +52,13 @@ describe("texto da calculadora", () => {
       )
     ).toBe("1.14% of bankroll · R$ 113.64 at 1u = R$ 100.00");
 
-    expect(T.stake.kelly("1/4")).toBe("Kelly 1/4");
-    expect(T.stake.kelly("full")).toBe("Kelly full");
+    expect(T.stake.kelly("1/4")).toBe("1/4 Kelly");
+    expect(T.stake.kelly("full")).toBe("full Kelly");
   });
 
   it("as quatro frações do Kelly trazem duas formas, e só 'Full' difere", () => {
     // Vieram de `lib/calculadora.ts`, onde eram o campo `rotulo` de cada
-    // fração (#151). Os quatro rótulos e as quatro frases "Kelly …" estão no
+    // fração (#151). Os quatro rótulos e as quatro frases "… Kelly" estão no
     // retrato da tela, nos dois estados de cada botão.
     expect(T.stake.fracoes[0.125]).toEqual({ sozinho: "1/8", naFrase: "1/8" });
     expect(T.stake.fracoes[0.25]).toEqual({ sozinho: "1/4", naFrase: "1/4" });
@@ -66,8 +66,8 @@ describe("texto da calculadora", () => {
     expect(T.stake.fracoes[1]).toEqual({ sozinho: "Full", naFrase: "full" });
 
     // A frase sai da forma `naFrase`, que é a única em que a maiúscula cai.
-    expect(T.stake.kelly(T.stake.fracoes[1].naFrase)).toBe("Kelly full");
-    expect(T.stake.kelly(T.stake.fracoes[0.25].naFrase)).toBe("Kelly 1/4");
+    expect(T.stake.kelly(T.stake.fracoes[1].naFrase)).toBe("full Kelly");
+    expect(T.stake.kelly(T.stake.fracoes[0.25].naFrase)).toBe("1/4 Kelly");
 
     // O `satisfies` pega fração sem rótulo; isto pega rótulo que sobrou de uma
     // fração apagada. Ordenado porque `Object.keys` de chave numérica não sai

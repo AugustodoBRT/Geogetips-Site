@@ -338,7 +338,7 @@ const PAINEL = {
       r.comIntervalo ? `${r.aba.nome} (${r.intervalo})` : r.aba.nome,
 
     descricao: (recorte: string) =>
-      `How the bankroll behaved during ${recorte}: the size of the good and bad ` +
+      `How the bankroll behaved over ${recorte}: the size of the good and bad ` +
       "runs; not just where the group ended up.",
 
     /**
@@ -517,7 +517,9 @@ const PAINEL = {
     titulo: "Top Bookmakers",
     link: "See all",
     descricao: (r: Recorte) =>
-      r.comIntervalo ? `Most used ${r.intervalo}` : `Most used in ${r.aba.nome}`,
+      r.comIntervalo
+        ? `Most used ${r.intervalo}`
+        : `Most used ${r.aba.prefixo} ${r.aba.nome}`,
     vazio: "No bookmakers in this period.",
     linha: (d: { apostas: number; roi: string }) =>
       `${contagem(d.apostas, "bet", "bets")} · ROI ${d.roi}`,
@@ -542,7 +544,7 @@ const PAINEL = {
     descricao: (r: Recorte) =>
       r.comIntervalo
         ? `Who generated the most return ${r.intervalo}`
-        : `Who generated the most return in ${r.aba.nome}`,
+        : `Who generated the most return ${r.aba.prefixo} ${r.aba.nome}`,
     vazio: "No tipsters in this period.",
     linha: (d: { apostas: number; acerto: string }) =>
       `${contagem(d.apostas, "bet", "bets")} · ${d.acerto} win rate`,

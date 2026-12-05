@@ -139,7 +139,7 @@ describe("texto da home", () => {
 
   it("os cinco cartões saem inteiros, sem espaço perdido na emenda", () => {
     const f = T.funcionalidades;
-    expect(f.registro.titulo).toBe("Automatic recording");
+    expect(f.registro.titulo).toBe("Automatic Recording");
     expect(f.registro.texto).toBe(
       "Every tip sent on the channel becomes a row in the spreadsheet automatically, " +
         "with match, market, odd and stake. No manual typing and none missed."

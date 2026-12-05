@@ -43,9 +43,9 @@ export const metadata: Metadata = {
  * Fica aqui, e não sob `[locale]`, porque é a raiz que o Next procura para
  * qualquer endereço que não case com rota nenhuma: `/en/nao-existe`,
  * `/index.html`, `/api/inexistente`. Sob o segmento, os três caíam na tela
- * padrão do Next — "404 — This page could not be found", em inglês. Num site
- * em português que vive de parecer confiável, o endereço errado não pode
- * responder em outra língua.
+ * padrão do Next — "404 — This page could not be found", título e mais nada.
+ * Desde a #218 a diferença não é de idioma: é a voz do site, os seis atalhos e
+ * a casca do documento que este `layout.tsx` da raiz garante.
  *
  * Os atalhos usam `caminho()`, então eles já saem com o prefixo do idioma.
  */

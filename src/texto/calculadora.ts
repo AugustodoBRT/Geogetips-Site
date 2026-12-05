@@ -100,7 +100,7 @@ const CALCULADORA = {
     erro: {
       odd: "Use a number greater than 1, like 1.85.",
       porcentagem: "Use a percentage between 0 and 100, like 4 or 4.5.",
-      reais: "Use an amount in reais, like 100 or 1,000.",
+      reais: "Use an amount in reais, like 100 or 1.000.",
       unidades: "Use a number of units greater than zero.",
     },
 
@@ -160,8 +160,13 @@ const CALCULADORA = {
       1: { sozinho: "Full", naFrase: "full" },
     } as const satisfies Record<FracaoDeKelly, { sozinho: string; naFrase: string }>,
 
-    /** "Kelly 1/4", "Kelly full". A fração entra na forma `naFrase`. */
-    kelly: (fracao: string) => `Kelly ${fracao}`,
+    /**
+     * "1/4 Kelly", "full Kelly". A fração entra na forma `naFrase`.
+     *
+     * A fração vem **antes** em inglês: "Kelly full" não é inglês, e o rodapé
+     * do mesmo cartão, em `ajudaDaBanca`, já escreve "full Kelly".
+     */
+    kelly: (fracao: string) => `${fracao} Kelly`,
 
     semBanca: "Enter your bankroll in units to see the stake.",
 

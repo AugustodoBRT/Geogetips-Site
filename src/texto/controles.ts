@@ -164,7 +164,7 @@ const CONTROLES = {
      */
     explicacao: (unidade: string, emUnidade: boolean) =>
       emUnidade
-        ? "Values show in units, the same way tips are published in the " +
+        ? "Values appear in units, the way the tips are published in the " +
           "channel. It reads the same in every country and every currency."
         : `The group's unit is ${unidade}. Enter yours and every value moves ` +
           "to your bankroll — ROI and win rate don't change.",
@@ -196,16 +196,18 @@ const CONTROLES = {
     /**
      * A recusa, que o `role="status"` anuncia sem roubar o foco do campo.
      *
-     * O "1,000" do fim é exemplo de **vírgula** como separador de milhar,
-     * porque é a vírgula que separa milhar em inglês. Em português o exemplo
-     * era "1.000", com ponto, e era a resposta ao defeito que o componente
-     * documentava: `parseFloat("1.000")` devolvia 1. A #223 passou a ler o
-     * número digitado pelo locale, então o exemplo acompanha o idioma — e só
-     * funciona no idioma cujo separador ele mostra.
+     * O exemplo de milhar do fim acompanha `LOCALE_DE_ENTRADA`, de
+     * `src/lib/format.ts`, e **não** o idioma do texto: é esse locale que
+     * `lerNumeroDigitado` consulta, e ele continua `pt-BR`, onde a vírgula é o
+     * decimal. Com vírgula no exemplo, quem seguisse a instrução digitaria
+     * "1,000" e o campo aceitaria **1** sem reclamar. Em inglês o separador de
+     * milhar é a vírgula, então esta frase está escrita na língua certa e no
+     * formato errado — e é a #224, que vira a constante, que a conserta de
+     * vez, fazendo-a derivar de `separadoresDe(LOCALE_DE_ENTRADA)`.
      */
     recusado: (d: { minimo: string; maximo: string }) =>
       `Value not accepted. Use something between ${d.minimo} and ${d.maximo} — a ` +
-      "comma can separate thousands, as in 1,000.",
+      "dot can separate thousands, as in 1.000.",
 
     /**
      * O aviso de que o recálculo é simulação, com **dois** destaques de cores

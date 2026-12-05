@@ -449,7 +449,7 @@ export function linhasParaBets(
  *
  * **O resto é do mais recente para o mais antigo, com desempate dentro do
  * mesmo dia.** Ordenar só pela data preservava a ordem da planilha, que é
- * crescente: "Últimas Apostas Registradas" mostrava as PRIMEIRAS do dia. A
+ * crescente: "Latest Recorded Bets" mostrava as PRIMEIRAS do dia. A
  * posição na planilha desempata.
  *
  * Nada aqui muda número: a aposta de longo prazo continua contando no ROI, no
