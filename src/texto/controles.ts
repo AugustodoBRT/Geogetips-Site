@@ -34,23 +34,22 @@ import { contagem, type Trecho } from "./forma";
  * ele escreve de seu é o nome da barra de botões.
  *
  * **O rótulo da aba agregada tem dois donos, e os dois ficam.** O seletor
- * escreve "Todos os Meses (Geral)" na opção; `rotuloDaAba`, em
- * `src/texto/forma.ts`, devolve "Geral" para a mesma aba, e é esse que vira
+ * escreve "All Months (Overall)" na opção; `rotuloDaAba`, em
+ * `src/texto/forma.ts`, devolve "Overall" para a mesma aba, e é esse que vira
  * título de tela. Duas palavras para a mesma coisa, em dois lugares, de
  * propósito: uma é opção de menu e a outra é rótulo curto. Quem unificar
  * decide pelos dois — e são os dois que se traduzem, ao contrário do `Geral`
- * sentinela de `lib/padroes.ts`, que é o adm sem nome.
+ * sentinela de `lib/padroes.ts`, que é o adm sem nome e continua em português.
  *
  * O nome do arquivo CSV **não** sai mais daí: tem fatia própria em `csv.ts`
  * desde a #151, porque nome de arquivo é slug e não rótulo.
  *
- * ## Dois plurais sem singular, preservados
+ * ## Dois plurais na mesma frase, os dois flexionados
  *
- * `grupo.atraso` escreve "com 3 dias de atraso" e "3 dias depois da data do
- * jogo". Com um dia só, diria "1 dias" nas duas. Hoje não acontece — o único
- * grupo com atraso tem três —, mas o texto não tem defesa nenhuma contra isso,
- * e trocar para `contagem` mudaria a saída no dia em que acontecesse. Fica
- * como está, com teste, e o conserto é a #159.
+ * `grupo.atraso` escreve "delayed by 3 days" e "3 days after the match date":
+ * o mesmo número sai duas vezes. Com um dia só as duas diziam "1 days", e o
+ * conserto da #180 foi passar as duas por `contagem`. O teste cobra o singular
+ * nos **dois** lugares, porque consertar um deixava o defeito vivo no outro.
  *
  * ## Uma frase com dois destaques de cores diferentes
  *
@@ -67,15 +66,15 @@ const CONTROLES = {
   /**
    * O intervalo de datas, aberto dos dois lados.
    *
-   * "De" e "até" são palavras soltas em volta dos campos, e não um rótulo
+   * "From" e "to" são palavras soltas em volta dos campos, e não um rótulo
    * partido ao meio: o `<label>` de cada campo é o `sr-only` ao lado, que diz
    * a coisa inteira. Em outro idioma as duas podem virar uma só, ou nenhuma.
    */
   periodo: {
-    de: "De",
-    ate: "até",
-    dataInicial: "Data inicial",
-    dataFinal: "Data final",
+    de: "From",
+    ate: "to",
+    dataInicial: "Start date",
+    dataFinal: "End date",
 
     /**
      * O que o filtro diz quando alguém digita um fim anterior ao começo.
@@ -85,24 +84,28 @@ const CONTROLES = {
      * inútil. Esta frase é a correção disso, e também é o botão que troca as
      * pontas: ela tem de continuar legível como ação.
      */
-    invertido: "A data inicial está depois da final — trocar",
+    invertido: "The start date is after the end date — swap",
 
     /** Sai duas vezes no mesmo botão: `aria-label` e `title`. */
-    limpar: "Limpar intervalo de datas",
+    limpar: "Clear date range",
   },
 
   /**
    * O filtro de várias opções, hoje só na tela de apostas.
    *
-   * O substantivo — "esportes", "casas", "adms" — vem de quem usa o
+   * O substantivo — "sports", "bookmakers", "tipsters" — vem de quem usa o
    * componente, e está em `apostas.ts`. Estas duas frases o recebem pronto:
-   * a de baixo monta "2 casas" e a de cima "Limpar filtro de casas". Quem
+   * `varios` monta "2 bookmakers" e `limpar` "Clear bookmakers filter". Quem
    * traduzir mexe nos dois arquivos, e é por isso que os dois dizem isso.
+   *
+   * Em inglês o substantivo passou a vir **antes** de "filter", e não depois de
+   * uma preposição: é a ordem natural da língua, e a entrada continua recebendo
+   * a mesma palavra pronta.
    */
   multiplo: {
     varios: (d: { quantas: number; substantivo: string }) =>
       `${d.quantas} ${d.substantivo}`,
-    limpar: (substantivo: string) => `Limpar filtro de ${substantivo}`,
+    limpar: (substantivo: string) => `Clear ${substantivo} filter`,
 
     /**
      * Quando não há opção nenhuma para marcar.
@@ -110,21 +113,21 @@ const CONTROLES = {
      * A suíte de tela não alcança: as opções saem de todas as apostas da aba,
      * e no modo demonstração toda aba tem apostas. Travada no teste.
      */
-    vazio: "Nada para filtrar neste período.",
+    vazio: "Nothing to filter in this period.",
   },
 
   aba: {
     /** O `<label>` do `<select>`, só no áudio. */
-    rotulo: "Selecionar mês",
+    rotulo: "Select month",
     /** A opção do agregado. Ver o topo do arquivo: há outra palavra para ela. */
-    todas: "Todos os Meses (Geral)",
+    todas: "All Months (Overall)",
     /** `aria-label` e `title` do botão de recarregar. */
-    recarregar: "Recarregar dados",
+    recarregar: "Reload data",
   },
 
   grupo: {
     /** O nome da barra de botões, só no áudio. O rótulo de cada um vem do catálogo. */
-    aria: "Grupo",
+    aria: "Group",
 
     /**
      * O aviso de que o grupo mostrado atrasa o que publica.
@@ -138,11 +141,11 @@ const CONTROLES = {
       // Era latente — nenhum grupo tem atraso de um dia hoje —, e bastava
       // alguém pôr `atrasoDias: 1` para a frase quebrar nos dois lugares de uma
       // vez. É a #180.
-      const quantos = contagem(d.dias, "dia", "dias");
+      const quantos = contagem(d.dias, "day", "days");
       return [
-        { forte: `Resultados do ${d.grupo} com ${quantos} de atraso.` },
-        ` Cada aposta aparece aqui ${quantos} depois da data do jogo, para as ` +
-          "entradas do grupo não circularem de graça. Hoje o site mostra as apostas até ",
+        { forte: `Results from ${d.grupo} are delayed by ${quantos}.` },
+        ` Each bet shows up here ${quantos} after the match date, so the group's ` +
+          "tips don't circulate for free. Today the site shows bets up to ",
         { forte: d.ate },
         ".",
       ];
@@ -150,32 +153,33 @@ const CONTROLES = {
   },
 
   unidade: {
-    titulo: "Como você quer ver os valores?",
+    titulo: "How do you want to see the values?",
 
     /**
      * A explicação muda com o modo, porque a pergunta que ela responde é outra.
      *
-     * Em unidade não há o que configurar: o número já está pronto. Em dinheiro
-     * aparece a pergunta antiga desta seção — quanto vale 1u para quem lê.
+     * Em unidade não há o que configurar: o número já está pronto, e é esse o
+     * modo em que a tela abre. Em dinheiro aparece a pergunta antiga desta
+     * seção — quanto vale 1u para quem lê.
      */
     explicacao: (unidade: string, emUnidade: boolean) =>
       emUnidade
-        ? "Os valores aparecem em unidades, como as tips são publicadas no " +
-          "canal. É a mesma leitura em qualquer país e em qualquer moeda."
-        : `A unidade do grupo é ${unidade}. Coloque a sua e todos os valores ` +
-          "passam para a sua banca — o ROI e a taxa de acerto não mudam.",
+        ? "Values show in units, the same way tips are published in the " +
+          "channel. It reads the same in every country and every currency."
+        : `The group's unit is ${unidade}. Enter yours and every value moves ` +
+          "to your bankroll — ROI and win rate don't change.",
 
     /** O par de botões que escolhe a linguagem dos valores. */
     modo: {
-      rotulo: "Linguagem dos valores",
-      unidade: "Unidade",
-      dinheiro: "Dinheiro",
+      rotulo: "Units or money",
+      unidade: "Unit",
+      dinheiro: "Money",
     },
 
     /** O nome da fileira de atalhos de valor, só no áudio. */
-    sugeridos: "Valores sugeridos",
+    sugeridos: "Suggested values",
     /** O `<label>` do campo, só no áudio. */
-    rotuloDoCampo: "Valor de 1 unidade em reais",
+    rotuloDoCampo: "Value of 1 unit in reais",
 
     /**
      * O "R$" desenhado dentro do campo, antes do número.
@@ -187,30 +191,34 @@ const CONTROLES = {
     moeda: "R$",
 
     /** `aria-label` e `title` do botão que volta à unidade do grupo. */
-    restaurar: "Voltar para a unidade do grupo",
+    restaurar: "Back to the group's unit",
 
     /**
      * A recusa, que o `role="status"` anuncia sem roubar o foco do campo.
      *
-     * O "1.000" do fim é exemplo de ponto como separador de milhar, e é a
-     * resposta ao defeito que o componente documenta: `parseFloat("1.000")`
-     * devolvia 1. O exemplo só funciona em idioma que separe milhar com ponto.
+     * O "1,000" do fim é exemplo de **vírgula** como separador de milhar,
+     * porque é a vírgula que separa milhar em inglês. Em português o exemplo
+     * era "1.000", com ponto, e era a resposta ao defeito que o componente
+     * documentava: `parseFloat("1.000")` devolvia 1. A #223 passou a ler o
+     * número digitado pelo locale, então o exemplo acompanha o idioma — e só
+     * funciona no idioma cujo separador ele mostra.
      */
     recusado: (d: { minimo: string; maximo: string }) =>
-      `Valor não aceito. Use algo entre ${d.minimo} e ${d.maximo} — o ponto pode ` +
-      "separar o milhar, como em 1.000.",
+      `Value not accepted. Use something between ${d.minimo} and ${d.maximo} — a ` +
+      "comma can separate thousands, as in 1,000.",
 
     /**
      * O aviso de que o recálculo é simulação, com **dois** destaques de cores
      * diferentes: a abertura em âmbar e, no meio, a ênfase comum.
      */
     simulacao: (d: { original: string; escolhida: string }): Trecho[] => [
-      { forte: "Simulação aproximada, não resultado exato.", papel: "aviso" },
-      ` O histórico real foi operado a ${d.original} por unidade, e o recálculo ` +
-        `para ${d.escolhida} apenas escala os valores proporcionalmente. Ele `,
-      { forte: "não considera limites de aposta nem a liquidez" },
-      " de cada mercado: em stakes maiores a casa pode não aceitar o valor cheio, e " +
-        "odds altas costumam cair conforme o volume entra. Trate como ordem de grandeza.",
+      { forte: "Approximate simulation, not an exact result.", papel: "aviso" },
+      ` The real history was staked at ${d.original} per unit, and recalculating ` +
+        `it to ${d.escolhida} only scales the values proportionally. It `,
+      { forte: "does not account for bet limits or the liquidity" },
+      " of each market: at larger stakes the bookmaker may not accept the full " +
+        "amount, and high odds tend to drop as volume comes in. Treat it as an order " +
+        "of magnitude.",
     ],
   },
 } as const;

@@ -42,11 +42,17 @@ const AVISOS = {
    * altura, sem texto. Quem enxerga vê o fio atravessar; quem não enxerga
    * ouve isto.
    */
-  carregando: "Carregando dados da planilha",
+  carregando: "Loading spreadsheet data",
 
   erro: {
-    titulo: "Não foi possível ler a planilha",
-    tentar: "Tentar novamente",
+    titulo: "Could not read the spreadsheet",
+    /**
+     * Repete **a leitura**, e não a tela: é por isso que não é o "Try again"
+     * de `erro.ts`, que recarrega tudo. Em português as duas eram quase a
+     * mesma frase — "Tentar novamente" aqui, "Tentar de novo" lá —, e em
+     * inglês a diferença de ação ficou na palavra.
+     */
+    tentar: "Retry",
 
     /**
      * Quando a busca não chega a ter resposta. Escrita pelos dois hooks, que
@@ -55,7 +61,7 @@ const AVISOS = {
      * Uma entrada para os dois: eram duas cópias iguais, e vê-las divergirem
      * seria defeito.
      */
-    semServidor: "Não foi possível falar com o servidor. Verifique sua conexão.",
+    semServidor: "Could not reach the server. Check your connection.",
   },
 
   /**
@@ -66,8 +72,8 @@ const AVISOS = {
    * **dois** destaques e por isso precisou de papel.
    */
   mock: (): Trecho[] => [
-    { forte: "Dados de demonstração." },
-    " Os números abaixo são fictícios e não refletem resultados reais do grupo.",
+    { forte: "Demo data." },
+    " The numbers below are made up and do not reflect the group's real results.",
   ],
 } as const;
 

@@ -15,18 +15,18 @@ const corrido = (partes: readonly Trecho[]) =>
   partes.map((p) => (typeof p === "string" ? p : p.forte)).join("");
 
 describe("texto da moldura", () => {
-  it("os nomes curtos são os que já estavam no menu e no rodapé", () => {
-    expect(T.rotas.home).toBe("Início");
-    expect(T.rotas.painel).toBe("Painel");
-    expect(T.rotas.apostas).toBe("Apostas");
-    expect(T.rotas.historico).toBe("Histórico");
-    expect(T.rotas.adms).toBe("Adms");
-    expect(T.rotas.estatisticas).toBe("Estatísticas");
+  it("os nomes curtos são os que o menu e o rodapé escrevem", () => {
+    expect(T.rotas.home).toBe("Home");
+    expect(T.rotas.painel).toBe("Dashboard");
+    expect(T.rotas.apostas).toBe("Bets");
+    expect(T.rotas.historico).toBe("History");
+    expect(T.rotas.adms).toBe("Tipsters");
+    expect(T.rotas.estatisticas).toBe("Stats");
   });
 
   it("perguntas tem um nome curto só, e é FAQ", () => {
-    // Era a única rota com dois: "FAQ" no menu e "Perguntas frequentes" no
-    // rodapé e no 404. Decisão de 24/11/2026.
+    // Era a única rota com dois: "FAQ" no menu e o título inteiro no rodapé e
+    // no 404. Decisão de 24/11/2026.
     expect(T.rotas.perguntas).toBe("FAQ");
   });
 
@@ -40,11 +40,13 @@ describe("texto da moldura", () => {
   });
 
   it("os rótulos de navegação são os que o e2e cobra pelo papel", () => {
-    expect(T.navegacao.principal).toBe("Navegação principal");
+    // "Skip to content" e "Main navigation" são a convenção de acessibilidade
+    // em inglês, e não a tradução palavra a palavra das frases que estavam aqui.
+    expect(T.navegacao.principal).toBe("Main navigation");
     expect(T.navegacao.menu).toBe("Menu");
-    expect(T.navegacao.abrir).toBe("Abrir menu");
-    expect(T.navegacao.fechar).toBe("Fechar menu");
-    expect(T.pularParaConteudo).toBe("Pular para o conteúdo");
+    expect(T.navegacao.abrir).toBe("Open menu");
+    expect(T.navegacao.fechar).toBe("Close menu");
+    expect(T.pularParaConteudo).toBe("Skip to content");
   });
 
   it("abrir e fechar não podem ser o mesmo texto", () => {
@@ -73,28 +75,29 @@ describe("texto da moldura", () => {
     // Medido nas seis telas do retrato. O rótulo é fixo e quem diz a posição
     // é o `aria-pressed`: alternando, o leitor de tela anunciaria a posição
     // duas vezes e com palavras que se contradizem.
-    expect(T.tema.rotulo).toBe("Tema escuro");
-    expect(T.tema.titulo).toBe("Alternar entre tema claro e escuro");
+    expect(T.tema.rotulo).toBe("Dark theme");
+    expect(T.tema.titulo).toBe("Switch between light and dark theme");
   });
 
   it("as quatro frases sobre a planilha são quatro, e não uma", () => {
     // Três estão na camada de texto e dizem promessas de tamanhos
     // diferentes. Se um dia virarem a mesma, que seja por decisão.
-    expect(T.planilha).toBe("Conferir linha a linha na planilha");
-    expect(T.rodape.planilha).toBe("Planilha pública");
+    expect(T.planilha).toBe("Check it line by line in the spreadsheet");
+    expect(T.rodape.planilha).toBe("Public spreadsheet");
     expect(T.planilha).not.toBe(T.rodape.planilha);
   });
 
   it("o rodapé diz a idade mínima, o risco e para onde ligar", () => {
-    expect(T.rodape.aria).toBe("Rodapé");
+    // Traduzido ao pé da letra: a idade e os dois canais de apoio continuam os
+    // da lei brasileira. Trocá-los é a #130, e é decisão de jurisdição.
+    expect(T.rodape.aria).toBe("Footer");
     expect(T.rodape.selo18).toBe("18+");
     expect(corrido(T.rodape.responsavel())).toBe(
-      "Proibido para menores de 18 anos. Apostas envolvem risco de perda " +
-        "financeira. Aposte apenas o que você pode perder e nunca para recuperar " +
-        "prejuízos."
+      "Prohibited for anyone under 18. Betting involves a risk of financial loss. " +
+        "Only bet what you can afford to lose, and never to recover losses."
     );
     expect(corrido(T.rodape.ajuda())).toBe(
-      "Se o jogo deixou de ser diversão, procure ajuda: Jogadores Anônimos · CVV 188."
+      "If gambling has stopped being fun, seek help: Jogadores Anônimos · CVV 188."
     );
   });
 
@@ -102,13 +105,13 @@ describe("texto da moldura", () => {
     // É o enquadramento legal do site. Perder qualquer das três negações
     // muda o que ele afirma ser.
     expect(T.rodape.naoSomos).toBe(
-      "O GeogeTips é uma ferramenta de registro e análise de resultados. Não somos " +
-        "casa de apostas, não intermediamos apostas e não garantimos retorno. " +
-        "Desempenho passado não indica resultado futuro."
+      "GeogeTips is a tool for recording and analysing results. We are not a " +
+        "bookmaker, we do not broker bets and we do not guarantee returns. " +
+        "Past performance does not indicate future results."
     );
-    expect(T.rodape.naoSomos).toContain("Não somos casa de apostas");
-    expect(T.rodape.naoSomos).toContain("não intermediamos apostas");
-    expect(T.rodape.naoSomos).toContain("não garantimos retorno");
+    expect(T.rodape.naoSomos).toContain("We are not a bookmaker");
+    expect(T.rodape.naoSomos).toContain("we do not broker bets");
+    expect(T.rodape.naoSomos).toContain("we do not guarantee returns");
   });
 
   it("o trecho marcado de cada frase do rodapé é o que a tela desenha à parte", () => {
@@ -116,17 +119,17 @@ describe("texto da moldura", () => {
       partes
         .filter((p) => typeof p !== "string")
         .map((p) => (p as { forte: string }).forte);
-    expect(marcado(T.rodape.responsavel())).toEqual([
-      "Proibido para menores de 18 anos.",
-    ]);
+    expect(marcado(T.rodape.responsavel())).toEqual(["Prohibited for anyone under 18."]);
     // Este vira o link da entidade, e vem no meio da frase de propósito:
     // noutro idioma o telefone pode vir antes do nome.
     expect(marcado(T.rodape.ajuda())).toEqual(["Jogadores Anônimos"]);
   });
 
   it("a assinatura fecha a página", () => {
+    // O slogan em minúscula no meio da frase, e em inglês britânico — "maths",
+    // pela mesma razão que escolheu "bookmaker".
     expect(T.rodape.assinatura).toBe(
-      "GeogeTips — matemática para ganhar. Feito com dados, não achismo."
+      "GeogeTips — maths that wins. Built on data, not hunches."
     );
   });
 });

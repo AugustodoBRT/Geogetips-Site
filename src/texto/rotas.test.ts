@@ -65,54 +65,54 @@ describe("nomes de rota", () => {
     // decide se ela é aberta ou exclusiva do canal pago, a página existe só
     // para quem tem o endereço — fora do menu, fora do sitemap, com noindex.
     // e2e/calculadora.spec.ts cobra a mesma coisa pelo outro lado.
-    expect(textoDasRotas().calculadora.titulo).toBe("Calculadora de valor esperado");
+    expect(textoDasRotas().calculadora.titulo).toBe("Expected Value Calculator");
     expect(caminhosDoSitemap()).not.toContain("/en/calculator");
   });
 
-  it("os nomes são, caractere a caractere, os que já estavam no código", () => {
-    // A trava. Este PR move texto de lugar e promete que a tela não muda; sem
-    // esta asserção a promessa não é verificável, e a hora de traduzir qualquer
-    // uma destas linhas é a #128, de propósito e com este teste vermelho junto.
+  it("os títulos são, caractere a caractere, os da tabela do glossário", () => {
+    // A trava. Os oito títulos são decisão de marca, e sete deles estão
+    // escritos na tabela de `src/texto/GLOSSARIO.md`: divergir aqui faz o site
+    // chamar a mesma tela de dois jeitos, e nada mais pega isso.
     expect(textoDasRotas()).toEqual({
       home: {
-        titulo: "GeogeTips — Matemática para ganhar",
+        titulo: "GeogeTips — Maths that wins",
         descricao:
-          "Histórico aberto de apostas esportivas: cada uma planilhada, com ROI, taxa de acerto e evolução da banca. Grupo gratuito no Telegram.",
+          "An open record of sports bets: every one on the spreadsheet, with ROI, win rate and bankroll over time. Free group on Telegram.",
       },
       painel: {
-        titulo: "Painel de Performance",
+        titulo: "Performance Dashboard",
         descricao:
-          "Lucro, ROI, taxa de acerto e evolução da banca do GeogeTips, calculados a partir da planilha pública de apostas.",
+          "Profit, ROI, win rate and bankroll over time for GeogeTips, all calculated from the public spreadsheet of bets.",
       },
       apostas: {
-        titulo: "Feed de Apostas",
+        titulo: "Bet Feed",
         descricao:
-          "Todas as apostas do GeogeTips em ordem cronológica, com odd, casa, valor e resultado. Filtre por data, esporte, casa e faixa de odd.",
+          "Every GeogeTips bet in chronological order, with odd, bookmaker, stake and result. Filter by date, sport, bookmaker and odd range.",
       },
       historico: {
-        titulo: "Histórico Mês a Mês",
+        titulo: "Month-by-Month History",
         descricao:
-          "Resultado, ROI e taxa de acerto de cada mês do GeogeTips lado a lado, incluindo os meses negativos.",
+          "Result, ROI and win rate for every GeogeTips month side by side, including the negative ones.",
       },
       adms: {
-        titulo: "Performance dos Adms",
+        titulo: "Tipster Performance",
         descricao:
-          "Taxa de acerto, volume, ROI e lucro em unidades de cada adm do GeogeTips.",
+          "Win rate, volume, ROI and profit in units for every GeogeTips tipster.",
       },
       estatisticas: {
-        titulo: "Estatísticas & Padrões",
+        titulo: "Stats & Patterns",
         descricao:
-          "Distribuição de resultados, médias de odd e lucro por esporte e por casa de apostas no GeogeTips.",
+          "Result distribution, average odds and profit by sport and by bookmaker on GeogeTips.",
       },
       perguntas: {
-        titulo: "Perguntas frequentes",
+        titulo: "Frequently Asked Questions",
         descricao:
-          "Como o lucro, o ROI, a taxa de acerto e a maior queda do GeogeTips são calculados, e o que perguntam antes de entrar no grupo.",
+          "How GeogeTips profit, ROI, win rate and max drawdown are calculated, and what people ask before joining the group.",
       },
       calculadora: {
-        titulo: "Calculadora de valor esperado",
+        titulo: "Expected Value Calculator",
         descricao:
-          "Odd justa, hold, surebet e múltiplas: descubra se uma odd paga mais do que a probabilidade real justifica, e quanto apostar nela pelo critério de Kelly.",
+          "Fair odds, hold, surebet and multiples: find out whether an odd pays more than the real probability justifies, and how much to stake on it by the Kelly criterion.",
       },
     });
   });

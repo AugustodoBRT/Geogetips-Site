@@ -16,11 +16,11 @@
  *
  * - o valor que vem da planilha entra como **padrão de busca** — "nba",
  *   "corrida de cavalo", "bet365" —, e é comparado;
- * - o que sai na tela é o **rótulo do catálogo** — "Basquete", "Turfe" —, e é
- *   lido.
+ * - o que sai na tela é o **rótulo do catálogo** — "Basketball", "Horse
+ *   Racing" —, e é lido.
  *
  * Só a segunda metade é texto. A planilha escreve `NBA` e o cartão desenha
- * "Basquete": traduzir o padrão junto com o rótulo faria o selo parar de casar
+ * "Basketball": traduzir o padrão junto com o rótulo faria o selo parar de casar
  * e cair no caminho de reserva, que escreve o valor cru da planilha. Sem erro,
  * sem teste vermelho, e com a tela parecendo quase certa. `src/lib/padroes.ts`
  * registra essa mesma fronteira do outro lado.
@@ -29,16 +29,16 @@
  * de cavalo" precisa vir antes de "corrida", que identifica a Fórmula 1. A
  * ordem fica lá, com os padrões; aqui os rótulos são um mapa, sem ordem.
  *
- * ## "Futebol" é rótulo aqui e sentinela em `padroes.ts`
+ * ## O homógrafo de "Futebol" se desfez na virada
  *
  * `ESPORTE_PADRAO` vale "Futebol" e é o que `sheets.ts` escreve quando a
- * planilha não informa o esporte. O rótulo da regra do futebol também é
- * "Futebol" — mesma palavra, dois papéis sem relação.
+ * planilha não informa o esporte. O rótulo da regra do futebol **era** a mesma
+ * palavra — "Futebol", dois papéis sem relação nenhuma — e agora é "Football":
+ * o da sentinela não se traduz, este se traduziu.
  *
- * O da sentinela **não** se traduz; este se traduz. E o mecanismo sobrevive à
- * tradução porque quem casa é o padrão `"futebol"`, que fica no componente: a
- * aposta sem esporte continua caindo na regra certa, e o selo passa a escrever
- * "Football". `padroes.ts` já nomeia esse par no comentário dele.
+ * E o mecanismo sobreviveu porque quem casa é o padrão `"futebol"`, que fica no
+ * componente: a aposta sem esporte continua caindo na regra certa, e o selo
+ * escreve "Football". `padroes.ts` já nomeia esse par no comentário dele.
  *
  * ## Os 99 nomes de casa não vêm para cá
  *
@@ -63,10 +63,11 @@
  *
  * ## Oito rótulos que a suíte de tela não alcança
  *
- * O mock tem três esportes: Futebol, NBA e Tênis. Turfe, NFL, eSports,
- * MMA / Luta, Vôlei, NHL, MLB e Fórmula 1 não aparecem em retrato nenhum, e
- * ficaram travados na suíte de unidade, conferidos letra por letra contra o
- * catálogo de antes.
+ * O mock tem três esportes, e a planilha de demonstração os escreve "Futebol",
+ * "NBA" e "Tênis" — os rótulos que saem em tela são Football, Basketball e
+ * Tennis. Horse Racing, NFL, eSports, MMA / Fighting, Volleyball, NHL, MLB e
+ * Formula 1 não aparecem em retrato nenhum, e ficaram travados na suíte de
+ * unidade, conferidos letra por letra contra o catálogo de antes.
  */
 
 /** A chave de cada regra do catálogo de esportes, em `SportBadge`. */
@@ -90,17 +91,17 @@ const SELOS = {
    * Sem ordem de propósito — a ordem é da busca, e fica com os padrões.
    */
   esportes: {
-    turfe: "Turfe",
+    turfe: "Horse Racing",
     nfl: "NFL",
-    futebol: "Futebol",
-    basquete: "Basquete",
-    tenis: "Tênis",
+    futebol: "Football",
+    basquete: "Basketball",
+    tenis: "Tennis",
     esports: "eSports",
-    luta: "MMA / Luta",
-    volei: "Vôlei",
+    luta: "MMA / Fighting",
+    volei: "Volleyball",
     nhl: "NHL",
     mlb: "MLB",
-    formula1: "Fórmula 1",
+    formula1: "Formula 1",
   } as const satisfies Record<EsporteDoSelo, string>,
 
   /**
@@ -109,7 +110,7 @@ const SELOS = {
    * O nome vem da planilha e entra cru: é o que torna evidente que falta
    * cadastrar, em vez de inventar uma cor.
    */
-  casaNaoCadastrada: (casa: string) => `${casa} — casa ainda não cadastrada`,
+  casaNaoCadastrada: (casa: string) => `${casa} — bookmaker not yet registered`,
 } as const;
 
 /** O acessador. É a única linha desta seção que a #128 vai mexer. */

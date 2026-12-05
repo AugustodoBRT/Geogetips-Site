@@ -7,10 +7,10 @@
  *
  * O comentário de topo de `src/app/not-found.tsx` explica por que esta página
  * existe — sem ela o Next responde "This page could not be found", em inglês.
- * Vale lembrar disso aqui porque, no dia da virada, **é o único arquivo do
- * site cujo motivo de existir muda de sentido**: a tela padrão em inglês deixa
- * de ser o problema. O teste que guarda isso, em
- * `e2e/celular-e-visual.spec.ts`, já carrega o aviso.
+ * Este é **o único arquivo do site cujo motivo de existir mudou de sentido na
+ * virada**: a tela padrão não é mais um problema de idioma, e o que sobrou do
+ * motivo é a voz do site e os seis atalhos, que o Next não tem. O teste que
+ * guarda isso, em `e2e/celular-e-visual.spec.ts`, já carrega o aviso.
  *
  * Os **nomes** dos atalhos não estão aqui: são nomes de rota, e moram em
  * `moldura.ts` junto com os do menu e os do rodapé. Aqui está só o que é
@@ -20,24 +20,24 @@
 
 const NAO_ENCONTRADA = {
   /** O `metadata.title`. O e2e cobra por `toHaveTitle`. */
-  titulo: "Página não encontrada",
-  selo: "Erro 404",
-  cabecalho: "Esta página não existe.",
+  titulo: "Page not found",
+  selo: "Error 404",
+  cabecalho: "This page does not exist.",
   texto:
-    "O endereço pode ter mudado, ou o link que te trouxe até aqui está errado. Os números continuam todos no lugar — é só escolher por onde entrar.",
+    "The address may have changed, or the link that brought you here is wrong. The numbers are all still where they were — just pick where to start.",
 
   atalhos: {
-    aria: "Atalhos do site",
+    aria: "Site shortcuts",
     /** Uma frase por destino, dizendo o que se acha lá. */
-    painel: "Lucro, ROI e evolução da banca",
-    apostas: "O feed, dia a dia",
-    historico: "Todos os meses lado a lado",
-    adms: "O resultado de cada adm",
-    estatisticas: "Por esporte e por casa",
-    perguntas: "Como cada número é calculado",
+    painel: "Profit, ROI and bankroll over time",
+    apostas: "The feed, day by day",
+    historico: "Every month side by side",
+    adms: "Each tipster's result",
+    estatisticas: "By sport and by bookmaker",
+    perguntas: "How each number is calculated",
   },
 
-  voltar: "Voltar para o início",
+  voltar: "Back to home",
 } as const;
 
 /** O acessador. É a única linha desta seção que a #128 vai mexer. */

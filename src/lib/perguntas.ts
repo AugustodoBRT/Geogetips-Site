@@ -118,7 +118,7 @@ export interface TextoDaPergunta {
  * Um exemplo de conversão de unidades para reais, com os dois lados juntos.
  *
  * **Os dois lados moram no mesmo lugar de propósito.** A frase da unidade
- * escreve "uma aposta de 2u é de R$ 200,00": se o "2" fosse palavra, no
+ * escreve "a bet of 2u is R$ 200,00": se o "2" fosse palavra, no
  * dicionário, e o "× 2" fosse conta, aqui, trocar o exemplo na tradução
  * deixaria a conta para trás — a frase diria "3u" e continuaria mostrando o
  * valor de duas, sem nada ficar vermelho. Antes do PR 7b os dois estavam na
@@ -142,7 +142,7 @@ interface ExemploDeUnidade {
 export interface ValoresDaUnidade {
   /** Quanto vale 1u, formatado: a base que as duas respostas citam. */
   uma: string;
-  /** O mesmo número sem centavos, para a frase "multiplicado por 100". */
+  /** O mesmo número sem centavos, para a frase "multiplied by 100". */
   fator: string;
   /** Uma aposta de exemplo, em unidades inteiras. */
   aposta: ExemploDeUnidade;

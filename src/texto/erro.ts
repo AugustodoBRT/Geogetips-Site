@@ -15,8 +15,8 @@
  * há rota que leve até ela, e provocar o erro de propósito seria código de
  * produção existindo para o teste.
  *
- * As cinco foram conferidas letra por letra contra o componente de antes, com
- * `git show main:`, e estão travadas na suíte de unidade.
+ * As cinco só têm a trava da suíte de unidade — nenhuma suíte de tela as
+ * alcança, nem antes nem depois da virada para inglês.
  *
  * ## O que não entra
  *
@@ -29,21 +29,27 @@
 
 const ERRO = {
   /** O selo de cima, em caixa alta por CSS. */
-  selo: "Algo deu errado",
+  selo: "Something went wrong",
 
-  titulo: "Esta tela não carregou.",
+  titulo: "This screen did not load.",
 
   /**
    * A promessa do meio, que é o motivo desta tela existir em vez da mensagem
-   * padrão do Next, em inglês.
+   * padrão do Next: ela diz que os números sobreviveram ao defeito.
    */
   texto:
-    "Foi um problema do site, não dos números: eles continuam todos na planilha, " +
-    "do jeito que o bot registrou. Tentar de novo costuma resolver.",
+    "It was the site that broke, not the numbers: they are all still in the " +
+    "spreadsheet, exactly as the bot recorded them. Trying again usually fixes it.",
 
-  /** Os dois caminhos de volta. */
-  tentar: "Tentar de novo",
-  inicio: "Voltar para o início",
+  /**
+   * Os dois caminhos de volta.
+   *
+   * "Try again" recarrega a tela. O botão de `avisos.ts` repete a leitura da
+   * planilha — botões diferentes, e por isso os dois rótulos não podem virar
+   * a mesma frase.
+   */
+  tentar: "Try again",
+  inicio: "Back to home",
 } as const;
 
 /** O acessador. É a única linha desta seção que a #128 vai mexer. */

@@ -18,9 +18,9 @@ import { contagem, type Periodo, type Trecho } from "./forma";
  * ## Quando a entrada recebe número e quando recebe texto já formatado
  *
  * Recebe **número** a frase que tem palavra no plural: só ela precisa escolher
- * entre "1 aposta" e "2 apostas", e é `contagem` quem decide. Recebe **texto**
- * a que só emenda um valor já pronto — `dias.valor` com "3 de 5", `fase.entre`
- * com "1,00u". Formatar dinheiro, porcentagem e unidade é de `lib/format.ts`, e
+ * entre "1 bet" e "2 bets", e é `contagem` quem decide. Recebe **texto**
+ * a que só emenda um valor já pronto — `dias.valor` com "3 of 5", `fase.entre`
+ * com "1.00u". Formatar dinheiro, porcentagem e unidade é de `lib/format.ts`, e
  * não deste diretório.
  *
  * ## O que esta tela tem e as outras não tinham
@@ -48,23 +48,23 @@ import { contagem, type Periodo, type Trecho } from "./forma";
  *
  * ## Três inconsistências preservadas de propósito
  *
- * **Quatro grafias de "maior queda", e agora todas neste arquivo.** O selo do
- * gráfico escreve "maior queda" em minúscula, o `title` dele "Maior queda de um
- * pico...", o `aria-label` da curva "Maior queda: ", e o cartão do bloco
- * Atenção "Maior queda" — que a tela imprime em caixa alta por CSS, "MAIOR
- * QUEDA". Com o bloco aqui dentro, as quatro ficaram visíveis de uma vez em
+ * **Quatro grafias de "max drawdown", e agora todas neste arquivo.** O selo do
+ * gráfico escreve "max drawdown" em minúscula, o `title` dele "Max drawdown
+ * from a peak...", o `aria-label` da curva "Max drawdown: ", e o cartão do
+ * bloco Risk "Max drawdown" — que a tela imprime em caixa alta por CSS, "MAX
+ * DRAWDOWN". Com o bloco aqui dentro, as quatro ficaram visíveis de uma vez em
  * `grafico` e `risco`; antes a última morava noutro arquivo e a divergência não
  * aparecia a quem lesse só este. Quem uniformizar muda a saída de pelo menos
  * uma, e mexe em `e2e/risco.spec.ts`, que acha o selo pelo `title`.
  *
- * **"Top Esportes" e "Top Casas" existem também em `estatisticas.ts`.** Os
+ * **"Top Sports" e "Top Bookmakers" existem também em `estatisticas.ts`.** Os
  * mesmos dois títulos, em dois dicionários, para duas telas que mostram a mesma
  * coisa com profundidades diferentes. Ficam repetidos porque unificar agora
  * significaria uma seção comum sem terceiro consumidor; o dia em que uma mudar,
  * as duas têm de mudar.
  *
- * **`esportes.linha` e `ranking.linha` são a mesma frase.** "4 apostas · 75,0%
- * acerto", nos dois. Não foram compartilhadas: descrevem sujeitos diferentes —
+ * **`esportes.linha` e `ranking.linha` são a mesma frase.** "4 bets · 75.0% win
+ * rate", nos dois. Não foram compartilhadas: descrevem sujeitos diferentes —
  * uma modalidade e uma pessoa — e a frase igual é coincidência de hoje, não um
  * mesmo rótulo em dois lugares. `adms.ts` tem a terceira, com ROI no fim. Quem
  * unificar decide pelas três de uma vez.
@@ -84,7 +84,10 @@ import { contagem, type Periodo, type Trecho } from "./forma";
 type Recorte = {
   /** A aba dentro de uma frase. É o `periodoDaAba`, de `forma.ts`. */
   aba: Periodo;
-  /** O rótulo curto da aba. É o `rotuloDaAba`, de `forma.ts`: "Geral" ou "Agosto26". */
+  /**
+   * O rótulo curto da aba. É o `rotuloDaAba`, de `forma.ts`: "Overall" ou
+   * "Agosto26" — o nome da aba da planilha, que não se traduz.
+   */
   rotulo: string;
   /** Verdadeiro na aba que agrega todos os meses. */
   todasAsAbas: boolean;
@@ -101,12 +104,12 @@ type Recorte = {
  * os cola no fim da frase, e `calendario.hoje` sai sozinho na célula que não é
  * link. Uma fonte só para cada um, e não uma cópia em cada lugar.
  */
-const DIA_DE_HOJE = ", hoje";
-const FORA_DO_PERIODO = ", fora do período escolhido";
+const DIA_DE_HOJE = ", today";
+const FORA_DO_PERIODO = ", outside the chosen period";
 
 /**
- * As unidades do selo de frescura, abreviadas como a tela as mostra: "há 5
- * min", "há 3 h", "há 2 d".
+ * As unidades do selo de frescura, abreviadas como a tela as mostra: "5 min
+ * ago", "3 h ago", "2 d ago".
  *
  * Fica fora do dicionário por motivo **diferente** dos dois acima: não é que
  * duas entradas a usem — é que quem a indexa é o próprio `selo.desde`, e não a
@@ -127,9 +130,9 @@ const UNIDADE_DECORRIDA = {
 const PAINEL = {
   /** O selo que só aparece quando a leitura veio mesmo da planilha. */
   selo: {
-    rotulo: "Atualizado",
+    rotulo: "Updated",
     /**
-     * " · agora", " · há 5 min", " · há 3 h", " · há 2 d".
+     * " · just now", " · 5 min ago", " · 3 h ago", " · 2 d ago".
      *
      * Recebe o degrau, não a frase: as palavras eram de `tempoRelativo`, em
      * `lib/format.ts`, e vieram para cá na #151. O espaço nas pontas é emenda
@@ -138,9 +141,9 @@ const PAINEL = {
      */
     desde: (decorrido: TempoDecorrido) =>
       decorrido.degrau === "agora"
-        ? " · agora"
-        : ` · há ${decorrido.quanto} ${UNIDADE_DECORRIDA[decorrido.degrau]}`,
-    titulo: (data: string) => `Leitura da planilha em ${data}`,
+        ? " · just now"
+        : ` · ${decorrido.quanto} ${UNIDADE_DECORRIDA[decorrido.degrau]} ago`,
+    titulo: (data: string) => `Spreadsheet read at ${data}`,
   },
 
   /**
@@ -149,13 +152,14 @@ const PAINEL = {
    * O nome do período leva o destaque comum; o intervalo leva o papel
    * `recorte`, que esta tela desenha com `<strong>`. Ver `Trecho`, em forma.ts.
    *
-   * Apostas tem a mesma frase na forma — "Feed cronológico de **Agosto26**
-   * (24/08 a 26/08)." — e lá o parêntese **não** tem destaque nenhum. É a mesma
-   * divergência de duas telas que o resto deste arquivo registra; quem extrair
-   * Apostas encontra o outro lado dela.
+   * Apostas tem a mesma frase na forma — o feed cronológico, com o nome do
+   * período em destaque e o intervalo entre parênteses —, e lá o parêntese
+   * **não** tem destaque nenhum. É a mesma divergência de duas telas que o
+   * resto deste arquivo registra; quem extrair Apostas encontra o outro lado
+   * dela.
    */
   escopo: (r: Recorte): Trecho[] => [
-    `Métricas consolidadas, evolução real da banca e atividades ${r.aba.prefixo} `,
+    `Consolidated metrics, the real bankroll curve and activity ${r.aba.prefixo} `,
     { forte: r.aba.nome },
     ...(r.comIntervalo
       ? ([" (", { forte: r.intervalo, papel: "recorte" }, ")"] as Trecho[])
@@ -171,26 +175,26 @@ const PAINEL = {
      * neles derruba a suíte da tela inteira — quebra larga, mas barulhenta, que
      * é o contrário das outras travas deste arquivo.
      */
-    aria: "Indicadores do período",
+    aria: "Period indicators",
 
     lucro: {
-      titulo: (r: Recorte) => (r.comIntervalo ? "Lucro no Período" : "Lucro Acumulado"),
+      titulo: (r: Recorte) => (r.comIntervalo ? "Period Profit" : "Cumulative Profit"),
       rodape: (r: Recorte) =>
         r.comIntervalo
-          ? `Resultado ${r.intervalo}`
+          ? `Result ${r.intervalo}`
           : r.todasAsAbas
-            ? "Resultado de todos os meses"
-            : `Resultado total em ${r.aba.nome}`,
+            ? "Result for all months"
+            : `Total result in ${r.aba.nome}`,
     },
 
     roi: {
       titulo: "ROI",
-      /** Leva a `/perguntas#roi`: o ROI daqui conta anuladas e pendentes. */
-      rodape: "Lucro sobre o total apostado",
+      /** Leva a `/faq#roi`: o ROI daqui conta anuladas e pendentes. */
+      rodape: "Profit over total staked",
     },
 
     apostas: {
-      titulo: "Total de Apostas",
+      titulo: "Total Bets",
 
       /**
        * "3 Green · 2 Red", com " · 1 Void" só quando há anulada.
@@ -203,26 +207,26 @@ const PAINEL = {
     },
 
     acerto: {
-      titulo: "Taxa de Acerto",
-      rodape: "Das apostas finalizadas",
+      titulo: "Win Rate",
+      rodape: "Of settled bets",
     },
 
     pendentes: {
-      titulo: "Apostas Pendentes",
+      titulo: "Pending Bets",
       /** Zero pendência é a situação boa, e por isso tem frase própria. */
       rodape: (tem: boolean) =>
-        tem ? "Aguardando resultado oficial" : "Tudo com resultado lançado",
+        tem ? "Waiting for the official result" : "Every result is in",
     },
   },
 
   grafico: {
-    titulo: (r: Recorte) => `Evolução da Banca (${r.rotulo})`,
+    titulo: (r: Recorte) => `Bankroll Curve (${r.rotulo})`,
 
     /** O que vem depois do valor no selo: espaço, e a janela entre parênteses. */
     seloDaJanela: (janela: string) => ` (${janela})`,
 
-    queda: (valor: string) => `maior queda ${valor}`,
-    tituloDaQueda: "Maior queda de um pico até o vale seguinte dentro da janela exibida",
+    queda: (valor: string) => `max drawdown ${valor}`,
+    tituloDaQueda: "Max drawdown from a peak to the next trough within the window shown",
 
     /**
      * A frase do ponto apontado na curva, com dois trechos destacados.
@@ -237,17 +241,17 @@ const PAINEL = {
       noDia: string;
       apostas: number;
     }): Trecho[] => [
-      "Dia ",
+      "Day ",
       { forte: d.dia },
-      ": Acumulado ",
+      ": cumulative ",
       { forte: d.acumulado, papel: "valor" },
-      ` (${d.noDia} no dia · ${contagem(d.apostas, "aposta", "apostas")})`,
+      ` (${d.noDia} on the day · ${contagem(d.apostas, "bet", "bets")})`,
     ],
 
     /** O que o parágrafo diz enquanto ninguém aponta a curva. */
-    semPonto: "Curva real calculada a partir de cada aposta registrada",
+    semPonto: "Real curve, calculated from every recorded bet",
 
-    vazio: "Sem apostas com data neste período.",
+    vazio: "No dated bets in this period.",
 
     /** A curva inteira numa frase, para quem não a vê. */
     aria: (d: {
@@ -257,8 +261,8 @@ const PAINEL = {
       resultado: string;
       queda: string;
     }) =>
-      `Evolução da banca ${d.aba.prefixo} ${d.aba.nome}, de ${d.primeiroDia} a ` +
-      `${d.ultimoDia}. Resultado do período: ${d.resultado}. Maior queda: ${d.queda}.`,
+      `Bankroll curve ${d.aba.prefixo} ${d.aba.nome}, from ${d.primeiroDia} to ` +
+      `${d.ultimoDia}. Period result: ${d.resultado}. Max drawdown: ${d.queda}.`,
 
     /**
      * Os rótulos do eixo, nas duas linguagens de valor.
@@ -266,10 +270,12 @@ const PAINEL = {
      * O símbolo é desenhado aqui, e não pelo `format.ts`: por isso o eixo
      * precisa da própria forma em unidade — foi o último lugar do painel a
      * continuar dizendo "R$" com a tela inteira em unidade.
+     *
+     * O "mil" do milhar virou o "k" que o eixo em inglês usa: "1.3k u".
      */
     eixo: {
       milhar: (valor: string, emUnidade: boolean) =>
-        emUnidade ? `${valor} mil u` : `R$ ${valor} mil`,
+        emUnidade ? `${valor}k u` : `R$ ${valor}k`,
       exato: (valor: string, emUnidade: boolean) =>
         emUnidade ? `${valor}u` : `R$ ${valor}`,
       zero: (emUnidade: boolean) => (emUnidade ? "0u" : "R$ 0"),
@@ -286,27 +292,27 @@ const PAINEL = {
       "30D": "30D",
       "90D": "90D",
       "120D": "120D",
-      Tudo: "Tudo",
+      Tudo: "All",
     },
   },
 
   /**
-   * O bloco Atenção: como a banca se comportou no caminho (#68, #80).
+   * O bloco Risk: como a banca se comportou no caminho (#68, #80).
    *
    * ## Uma frase para as duas fases
    *
-   * O cartão da maior queda escreve "1,00u, de 25/08 a 26/08", e o da maior
-   * alta "5,11u, de 23/08 a 27/08". Mesma frase, com os mesmos papéis: um
-   * valor, um começo e um fim. A queda vai do pico ao vale e a alta do vale ao
-   * pico — mas isso é **qual ponta é qual**, decisão do componente, não do
-   * texto. Por isso `fase` é uma entrada só, usada pelos dois.
+   * O cartão da maior queda escreve "1.00u, from 25 Aug to 26 Aug", e o da
+   * maior alta "5.11u, from 23 Aug to 27 Aug". Mesma frase, com os mesmos
+   * papéis: um valor, um começo e um fim. A queda vai do pico ao vale e a alta
+   * do vale ao pico — mas isso é **qual ponta é qual**, decisão do componente,
+   * não do texto. Por isso `fase` é uma entrada só, usada pelos dois.
    *
    * É o contrário do que este arquivo faz com `esportes.linha` e
    * `ranking.linha`: lá a frase igual descreve sujeitos diferentes — uma
    * modalidade e uma pessoa — e pode divergir sem que nada esteja errado. Aqui
    * o sujeito é o mesmo, um trecho da curva, dito duas vezes.
    *
-   * ## As quatro vezes de "Nenhuma"
+   * ## As quatro vezes de "None"
    *
    * Quatro cartões podem não ter o que mostrar — queda, alta, red e green —, e
    * os quatro escrevem a mesma palavra. Uma entrada só, de propósito: é a mesma
@@ -320,7 +326,7 @@ const PAINEL = {
    * letra contra o componente de antes.
    */
   risco: {
-    titulo: "Atenção",
+    titulo: "Risk",
 
     /**
      * O recorte da tela em palavras, que a página calcula e passa por prop.
@@ -332,46 +338,52 @@ const PAINEL = {
       r.comIntervalo ? `${r.aba.nome} (${r.intervalo})` : r.aba.nome,
 
     descricao: (recorte: string) =>
-      `Como a banca se comportou durante ${recorte}: o tamanho das fases boas e ` +
-      "ruins; não só aonde o grupo chegou.",
+      `How the bankroll behaved during ${recorte}: the size of the good and bad ` +
+      "runs; not just where the group ended up.",
 
-    vazio: "Sem apostas fechadas neste recorte.",
+    /**
+     * "recorte" é a janela de aba e intervalo que a tela mostra, e em inglês
+     * ela é **view**. Não é "selection": num site de apostas essa palavra é a
+     * perna de uma múltipla, e é o que `calculadora.ts` chama assim. A
+     * tradução colapsou as duas numa só, e a conferência da #218 as separou.
+     */
+    vazio: "No settled bets in this view.",
 
     /** O valor dos quatro cartões que podem não ter o que mostrar. */
-    nenhuma: "Nenhuma",
+    nenhuma: "None",
 
     /** O trecho da curva, nos dois sentidos. Ver o topo desta seção. */
     fase: {
       entre: (d: { valor: string; de: string; ate: string }) =>
-        `${d.valor}, de ${d.de} a ${d.ate}`,
+        `${d.valor}, from ${d.de} to ${d.ate}`,
       doInicio: (d: { valor: string; ate: string }) =>
-        `${d.valor}, do início até ${d.ate}`,
+        `${d.valor}, from the start to ${d.ate}`,
     },
 
-    queda: { rotulo: "Maior queda", vazio: "A curva não caiu neste recorte" },
-    alta: { rotulo: "Maior alta", vazio: "A curva não subiu neste recorte" },
+    queda: { rotulo: "Max drawdown", vazio: "The curve didn't fall in this view" },
+    alta: { rotulo: "Max run-up", vazio: "The curve didn't rise in this view" },
 
-    piorDia: "Pior dia",
-    melhorDia: "Melhor dia",
+    piorDia: "Worst day",
+    melhorDia: "Best day",
     /** O que vem depois da data, no cartão do pior e do melhor dia. */
-    apostasDoDia: (apostas: number) => ` · ${contagem(apostas, "aposta", "apostas")}`,
+    apostasDoDia: (apostas: number) => ` · ${contagem(apostas, "bet", "bets")}`,
 
-    red: { rotulo: "Maior red", vazio: "Nenhuma red neste recorte" },
-    green: { rotulo: "Maior green", vazio: "Nenhuma green neste recorte" },
+    red: { rotulo: "Biggest red", vazio: "No reds in this view" },
+    green: { rotulo: "Biggest green", vazio: "No greens in this view" },
     /** Red e green medem uma aposta, e não um dia como os cartões ao lado. */
-    umaAposta: "numa aposta só",
+    umaAposta: "in a single bet",
 
     dias: {
-      rotulo: "Dias no verde",
-      valor: (d: { verde: string; total: string }) => `${d.verde} de ${d.total}`,
-      vermelho: (dias: string) => `${dias} no vermelho`,
+      rotulo: "Days in the green",
+      valor: (d: { verde: string; total: string }) => `${d.verde} of ${d.total}`,
+      vermelho: (dias: string) => `${dias} in the red`,
       /** Só quando há dia zerado no recorte. Ver o topo desta seção. */
-      zero: (dias: string) => `, ${dias} no zero`,
+      zero: (dias: string) => `, ${dias} at zero`,
     },
 
     porDia: {
-      rotulo: "Apostas por dia",
-      media: (dias: number) => `média em ${contagem(dias, "dia", "dias")} com aposta`,
+      rotulo: "Bets per day",
+      media: (dias: number) => `average over ${contagem(dias, "day", "days")} with bets`,
     },
   },
 
@@ -380,7 +392,7 @@ const PAINEL = {
    *
    * ## Os sete dias, com nome e abreviação no mesmo par
    *
-   * A coluna escreve "DOM" e o `abbr` dela diz "domingo" — é o que faz um
+   * A coluna escreve "SUN" e o `abbr` dela diz "Sunday" — é o que faz um
    * leitor de tela ler o dia inteiro ao andar pelas colunas. Os dois ficam no
    * mesmo par porque são o mesmo dia em dois tamanhos; separá-los em duas
    * listas obrigaria a tradução a casar sete abreviações com sete nomes pela
@@ -390,13 +402,13 @@ const PAINEL = {
    * saem de `mesEAno`, em `forma.ts`, porque o calendário e a home precisam
    * dos mesmos doze (#151).
    *
-   * ## "Sem apostas com data neste período." aparece duas vezes
+   * ## "No dated bets in this period." aparece duas vezes
    *
    * A mesma frase está em `grafico.vazio`, e não foi compartilhada: uma é a
    * curva sem ponto para desenhar, a outra é o calendário sem mês para abrir.
-   * Hoje dizem a mesma coisa, e o calendário pode passar a dizer "neste mês"
-   * sem que a curva mude. É a política que este arquivo já aplica às linhas de
-   * esportes e de adms.
+   * Hoje dizem a mesma coisa, e o calendário pode passar a dizer "in this
+   * month" sem que a curva mude. É a política que este arquivo já aplica às
+   * linhas de esportes e de adms.
    *
    * ## Três ramos que a suíte de tela não alcança
    *
@@ -406,29 +418,35 @@ const PAINEL = {
    * letra contra o componente de antes.
    */
   calendario: {
-    titulo: "Lucro por dia",
+    titulo: "Profit by day",
     descricao:
-      "Cada dia do mês, com os ruins à vista. Toque num dia para ver as apostas dele.",
-    vazio: "Sem apostas com data neste período.",
+      "Every day of the month, with the bad ones in plain sight. Tap a day to " +
+      "see its bets.",
+    vazio: "No dated bets in this period.",
 
-    anterior: "Mês anterior",
-    proximo: "Próximo mês",
+    anterior: "Previous month",
+    proximo: "Next month",
 
     /** A legenda da tabela, só no áudio. */
-    legenda: (mes: string) => `Lucro por dia em ${mes}`,
+    legenda: (mes: string) => `Profit by day in ${mes}`,
 
-    /** Os sete dias: a abreviação da coluna e o nome que o `abbr` dela diz. */
+    /**
+     * Os sete dias: a abreviação da coluna e o nome que o `abbr` dela diz.
+     *
+     * Em português o nome ia em minúscula porque entrava no meio de frase; em
+     * inglês dia da semana é nome próprio e vai sempre com maiúscula.
+     */
     semana: [
-      { curto: "Dom", nome: "domingo" },
-      { curto: "Seg", nome: "segunda-feira" },
-      { curto: "Ter", nome: "terça-feira" },
-      { curto: "Qua", nome: "quarta-feira" },
-      { curto: "Qui", nome: "quinta-feira" },
-      { curto: "Sex", nome: "sexta-feira" },
-      { curto: "Sáb", nome: "sábado" },
+      { curto: "Sun", nome: "Sunday" },
+      { curto: "Mon", nome: "Monday" },
+      { curto: "Tue", nome: "Tuesday" },
+      { curto: "Wed", nome: "Wednesday" },
+      { curto: "Thu", nome: "Thursday" },
+      { curto: "Fri", nome: "Friday" },
+      { curto: "Sat", nome: "Saturday" },
     ],
 
-    /** O resultado em unidades, entre parênteses: "(9,35u)". */
+    /** O resultado em unidades, entre parênteses: "(9.35u)". */
     unidades: (valor: string) => `(${valor})`,
 
     /**
@@ -437,7 +455,7 @@ const PAINEL = {
      * Entrada própria, e não a mesma de `risco.apostasDoDia`: aquela já vem com
      * o separador ` · ` na frente, porque lá a contagem vem depois da data.
      */
-    apostas: (apostas: number) => contagem(apostas, "aposta", "apostas"),
+    apostas: (apostas: number) => contagem(apostas, "bet", "bets"),
 
     hoje: DIA_DE_HOJE,
     fora: FORA_DO_PERIODO,
@@ -457,8 +475,8 @@ const PAINEL = {
       hoje: boolean;
       fora: boolean;
     }) =>
-      `${d.data}: ${[d.valor, d.unidades].filter(Boolean).join(" ")} em ` +
-      `${contagem(d.apostas, "aposta", "apostas")}` +
+      `${d.data}: ${[d.valor, d.unidades].filter(Boolean).join(" ")} from ` +
+      `${contagem(d.apostas, "bet", "bets")}` +
       `${d.hoje ? DIA_DE_HOJE : ""}${d.fora ? FORA_DO_PERIODO : ""}`,
 
     /**
@@ -476,63 +494,59 @@ const PAINEL = {
       dias: number;
       comIntervalo: boolean;
     }): Trecho[] => [
-      `Total de ${d.mes}: `,
+      `Total for ${d.mes}: `,
       { forte: d.valor },
-      `${d.unidades ? ` ${d.unidades}` : ""} · ${contagem(d.apostas, "aposta", "apostas")} em ` +
-        `${contagem(d.dias, "dia", "dias")}`,
-      d.comIntervalo ? ". Os dias fora do período escolhido aparecem sem cor" : "",
+      `${d.unidades ? ` ${d.unidades}` : ""} · ${contagem(d.apostas, "bet", "bets")} over ` +
+        `${contagem(d.dias, "day", "days")}`,
+      d.comIntervalo ? ". Days outside the chosen period appear without colour" : "",
       ".",
     ],
   },
 
   esportes: {
-    titulo: "Top Esportes",
-    link: "Detalhes",
+    titulo: "Top Sports",
+    link: "Details",
     descricao: (r: Recorte) =>
-      r.comIntervalo
-        ? `Distribuição ${r.intervalo}`
-        : "Distribuição por modalidades cadastradas",
-    vazio: "Sem modalidades neste período.",
+      r.comIntervalo ? `Breakdown ${r.intervalo}` : "Breakdown by recorded sports",
+    vazio: "No sports in this period.",
     linha: (d: { apostas: number; acerto: string }) =>
-      `${contagem(d.apostas, "aposta", "apostas")} · ${d.acerto} acerto`,
+      `${contagem(d.apostas, "bet", "bets")} · ${d.acerto} win rate`,
   },
 
   casas: {
-    titulo: "Top Casas",
-    link: "Ver todas",
+    titulo: "Top Bookmakers",
+    link: "See all",
     descricao: (r: Recorte) =>
-      r.comIntervalo
-        ? `As mais usadas ${r.intervalo}`
-        : `As mais usadas em ${r.aba.nome}`,
-    vazio: "Sem casas neste período.",
+      r.comIntervalo ? `Most used ${r.intervalo}` : `Most used in ${r.aba.nome}`,
+    vazio: "No bookmakers in this period.",
     linha: (d: { apostas: number; roi: string }) =>
-      `${contagem(d.apostas, "aposta", "apostas")} · ROI ${d.roi}`,
+      `${contagem(d.apostas, "bet", "bets")} · ROI ${d.roi}`,
   },
 
   ultimas: {
-    titulo: "Últimas Apostas Registradas",
-    link: "Ver todas",
+    titulo: "Latest Recorded Bets",
+    link: "See all",
     descricao: (r: Recorte) =>
       r.comIntervalo
-        ? `Apostas registradas ${r.intervalo}`
-        : `As entradas mais recentes ${r.aba.prefixo} ${r.aba.nome}`,
+        ? `Bets recorded ${r.intervalo}`
+        : `The most recent tips ${r.aba.prefixo} ${r.aba.nome}`,
     vazio: (r: Recorte) =>
-      r.comIntervalo ? `Sem apostas ${r.intervalo}.` : "Sem apostas neste período.",
+      r.comIntervalo ? `No bets ${r.intervalo}.` : "No bets in this period.",
     /** Pendente e anulada não têm lucro para mostrar. Travessão, como o resto. */
     semLucro: "—",
   },
 
   ranking: {
-    titulo: (r: Recorte) => `Ranking de Adms (${r.rotulo})`,
-    link: "Detalhes",
+    titulo: (r: Recorte) => `Tipster Ranking (${r.rotulo})`,
+    link: "Details",
     descricao: (r: Recorte) =>
       r.comIntervalo
-        ? `Quem mais gerou retorno ${r.intervalo}`
-        : `Quem mais gerou retorno em ${r.aba.nome}`,
-    vazio: "Sem adms neste período.",
+        ? `Who generated the most return ${r.intervalo}`
+        : `Who generated the most return in ${r.aba.nome}`,
+    vazio: "No tipsters in this period.",
     linha: (d: { apostas: number; acerto: string }) =>
-      `${contagem(d.apostas, "aposta", "apostas")} · ${d.acerto} acerto`,
-    unidades: "Unidades",
+      `${contagem(d.apostas, "bet", "bets")} · ${d.acerto} win rate`,
+    unidades: "Units",
   },
 } as const;
 

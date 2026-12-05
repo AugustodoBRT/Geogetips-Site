@@ -17,8 +17,12 @@ const T = textoDoPainel();
 const corrido = (partes: readonly Trecho[]) =>
   partes.map((p) => (typeof p === "string" ? p : p.forte)).join("");
 
+// O `prefixo`, o `nome` do agregado e o rótulo curto vêm de `forma.ts`
+// (`periodoDaAba` e `rotuloDaAba`); aqui são dado de entrada, como na tela.
+// O nome do mês continua sendo o da aba da planilha — "Novembro26" —, que não
+// se traduz.
 const MES: Recorte = {
-  aba: { prefixo: "de", nome: "Novembro26" },
+  aba: { prefixo: "in", nome: "Novembro26" },
   rotulo: "Novembro26",
   todasAsAbas: false,
   comIntervalo: false,
@@ -27,11 +31,14 @@ const MES: Recorte = {
 const COM_INTERVALO: Recorte = {
   ...MES,
   comIntervalo: true,
-  intervalo: "24/08/2026 a 26/08/2026",
+  intervalo: "24 Aug 2026 to 26 Aug 2026",
 };
 const TODAS: Recorte = {
-  aba: { prefixo: "de", nome: "todos os meses" },
-  rotulo: "Geral",
+  // "over", e não "in": é o que `periodoDaAba` devolve para a aba agregada, e
+  // é a vista mais usada do Painel. Com "in" aqui, as asserções prendiam uma
+  // frase que a tela nunca escreveu.
+  aba: { prefixo: "over", nome: "all months" },
+  rotulo: "Overall",
   todasAsAbas: true,
   comIntervalo: false,
   intervalo: "",
@@ -49,14 +56,14 @@ type Recorte = {
 describe("texto do painel", () => {
   it("a frase do cabeçalho sai como a tela escrevia, com e sem intervalo", () => {
     expect(corrido(T.escopo(MES))).toBe(
-      "Métricas consolidadas, evolução real da banca e atividades de Novembro26."
+      "Consolidated metrics, the real bankroll curve and activity in Novembro26."
     );
     expect(corrido(T.escopo(COM_INTERVALO))).toBe(
-      "Métricas consolidadas, evolução real da banca e atividades de Novembro26 " +
-        "(24/08/2026 a 26/08/2026)."
+      "Consolidated metrics, the real bankroll curve and activity in Novembro26 " +
+        "(24 Aug 2026 to 26 Aug 2026)."
     );
     expect(corrido(T.escopo(TODAS))).toBe(
-      "Métricas consolidadas, evolução real da banca e atividades de todos os meses."
+      "Consolidated metrics, the real bankroll curve and activity over all months."
     );
   });
 
@@ -66,7 +73,7 @@ describe("texto do painel", () => {
     // de cor. Ver o topo de forma.ts.
     expect(T.escopo(COM_INTERVALO).filter((p) => typeof p !== "string")).toEqual([
       { forte: "Novembro26" },
-      { forte: "24/08/2026 a 26/08/2026", papel: "recorte" },
+      { forte: "24 Aug 2026 to 26 Aug 2026", papel: "recorte" },
     ]);
 
     // Sem intervalo existe um destaque só, e nenhum parêntese solto.
@@ -77,49 +84,51 @@ describe("texto do painel", () => {
 
   it("a frase do ponto apontado na curva sai como a tela escrevia", () => {
     const partes = T.grafico.ponto({
-      dia: "25/08/2026",
-      acumulado: "+R$ 289,50",
-      noDia: "+R$ 335,00",
+      dia: "25 Aug 2026",
+      acumulado: "+R$ 289.50",
+      noDia: "+R$ 335.00",
       apostas: 2,
     });
     expect(corrido(partes)).toBe(
-      "Dia 25/08/2026: Acumulado +R$ 289,50 (+R$ 335,00 no dia · 2 apostas)"
+      "Day 25 Aug 2026: cumulative +R$ 289.50 (+R$ 335.00 on the day · 2 bets)"
     );
 
     // O acumulado é o trecho que a tela pinta pelo sinal.
     expect(partes.filter((p) => typeof p !== "string")).toEqual([
-      { forte: "25/08/2026" },
-      { forte: "+R$ 289,50", papel: "valor" },
+      { forte: "25 Aug 2026" },
+      { forte: "+R$ 289.50", papel: "valor" },
     ]);
 
-    // Uma aposta só não vira "1 apostas".
+    // Uma aposta só não vira "1 bets".
     expect(
       corrido(
         T.grafico.ponto({
-          dia: "23/08/2026",
-          acumulado: "-R$ 50,00",
-          noDia: "-R$ 50,00",
+          dia: "23 Aug 2026",
+          acumulado: "-R$ 50.00",
+          noDia: "-R$ 50.00",
           apostas: 1,
         })
       )
-    ).toBe("Dia 23/08/2026: Acumulado -R$ 50,00 (-R$ 50,00 no dia · 1 aposta)");
+    ).toBe("Day 23 Aug 2026: cumulative -R$ 50.00 (-R$ 50.00 on the day · 1 bet)");
   });
 
   it("o rodapé do lucro escolhe entre três frases", () => {
     expect(T.indicadores.lucro.rodape(COM_INTERVALO)).toBe(
-      "Resultado 24/08/2026 a 26/08/2026"
+      "Result 24 Aug 2026 to 26 Aug 2026"
     );
-    expect(T.indicadores.lucro.rodape(TODAS)).toBe("Resultado de todos os meses");
-    expect(T.indicadores.lucro.rodape(MES)).toBe("Resultado total em Novembro26");
+    expect(T.indicadores.lucro.rodape(TODAS)).toBe("Result for all months");
+    expect(T.indicadores.lucro.rodape(MES)).toBe("Total result in Novembro26");
 
     // O intervalo ganha das outras duas, inclusive na aba agregada.
     expect(
       T.indicadores.lucro.rodape({
         ...TODAS,
         comIntervalo: true,
-        intervalo: "dia 25/08/2026",
+        // Com a preposição, que é o que `intervaloEmPalavras` devolve no caso
+        // de um dia só: "on 25 Aug 2026". A página passa esse valor inteiro.
+        intervalo: "on 25 Aug 2026",
       })
-    ).toBe("Resultado dia 25/08/2026");
+    ).toBe("Result on 25 Aug 2026");
   });
 
   it("o rodapé das apostas só fala de Void quando há anulada", () => {
@@ -143,125 +152,125 @@ describe("texto do painel", () => {
   });
 
   it("o título do lucro e o das pendentes trocam de frase, não de palavra", () => {
-    expect(T.indicadores.lucro.titulo(MES)).toBe("Lucro Acumulado");
-    expect(T.indicadores.lucro.titulo(COM_INTERVALO)).toBe("Lucro no Período");
-    expect(T.indicadores.pendentes.rodape(true)).toBe("Aguardando resultado oficial");
-    expect(T.indicadores.pendentes.rodape(false)).toBe("Tudo com resultado lançado");
+    expect(T.indicadores.lucro.titulo(MES)).toBe("Cumulative Profit");
+    expect(T.indicadores.lucro.titulo(COM_INTERVALO)).toBe("Period Profit");
+    expect(T.indicadores.pendentes.rodape(true)).toBe("Waiting for the official result");
+    expect(T.indicadores.pendentes.rodape(false)).toBe("Every result is in");
   });
 
   it("a curva inteira numa frase, para quem não a vê", () => {
     expect(
       T.grafico.aria({
-        aba: { prefixo: "de", nome: "Novembro26" },
-        primeiroDia: "24/08/2026",
-        ultimoDia: "26/08/2026",
-        resultado: "+R$ 239,50",
-        queda: "R$ 100,00",
+        aba: { prefixo: "in", nome: "Novembro26" },
+        primeiroDia: "24 Aug 2026",
+        ultimoDia: "26 Aug 2026",
+        resultado: "+R$ 239.50",
+        queda: "R$ 100.00",
       })
     ).toBe(
-      "Evolução da banca de Novembro26, de 24/08/2026 a 26/08/2026. " +
-        "Resultado do período: +R$ 239,50. Maior queda: R$ 100,00."
+      "Bankroll curve in Novembro26, from 24 Aug 2026 to 26 Aug 2026. " +
+        "Period result: +R$ 239.50. Max drawdown: R$ 100.00."
     );
   });
 
-  it("as três grafias de maior queda continuam três", () => {
+  it("as três grafias de max drawdown continuam três", () => {
     // Uniformizar muda a saída e mexe em e2e/risco.spec.ts, que acha o selo
     // pelo title. Fica escrito aqui para o conserto ter vermelho junto.
-    expect(T.grafico.queda("R$ 100,00")).toBe("maior queda R$ 100,00");
+    expect(T.grafico.queda("R$ 100.00")).toBe("max drawdown R$ 100.00");
     expect(T.grafico.tituloDaQueda).toBe(
-      "Maior queda de um pico até o vale seguinte dentro da janela exibida"
+      "Max drawdown from a peak to the next trough within the window shown"
     );
     expect(
       T.grafico.aria({
-        aba: { prefixo: "de", nome: "Geral" },
-        primeiroDia: "01/08/2026",
-        ultimoDia: "31/08/2026",
-        resultado: "+R$ 1,00",
-        queda: "R$ 2,00",
+        aba: { prefixo: "in", nome: "Overall" },
+        primeiroDia: "1 Aug 2026",
+        ultimoDia: "31 Aug 2026",
+        resultado: "+R$ 1.00",
+        queda: "R$ 2.00",
       })
-    ).toContain("Maior queda: R$ 2,00.");
+    ).toContain("Max drawdown: R$ 2.00.");
   });
 
   it("as janelas do gráfico são um mapa de valor para rótulo", () => {
-    // A chave vai ao endereço como ?janela=…; só o lado direito é texto. Hoje os
-    // cinco coincidem, e é essa coincidência que esconde a armadilha: a #128
-    // muda "Tudo" à direita e **não** pode mudar a chave, ou todo link já
-    // compartilhado deixa de ser reconhecido, sem erro nenhum.
+    // A chave vai ao endereço como ?janela=…; só o lado direito é texto. Em
+    // português os cinco coincidiam, e era essa coincidência que escondia a
+    // armadilha: a virada mudou "Tudo" para "All" à direita e **não** mexeu na
+    // chave, ou todo link já compartilhado deixaria de ser reconhecido, sem
+    // erro nenhum.
     expect(Object.keys(T.grafico.janelas)).toEqual(["7D", "30D", "90D", "120D", "Tudo"]);
-    expect(T.grafico.janelas.Tudo).toBe("Tudo");
+    expect(T.grafico.janelas.Tudo).toBe("All");
     expect(T.grafico.seloDaJanela(T.grafico.janelas["30D"])).toBe(" (30D)");
   });
 
   it("as frases que mudam com o intervalo mudam todas as seis", () => {
-    expect(T.esportes.descricao(MES)).toBe("Distribuição por modalidades cadastradas");
+    expect(T.esportes.descricao(MES)).toBe("Breakdown by recorded sports");
     expect(T.esportes.descricao(COM_INTERVALO)).toBe(
-      "Distribuição 24/08/2026 a 26/08/2026"
+      "Breakdown 24 Aug 2026 to 26 Aug 2026"
     );
 
-    expect(T.casas.descricao(MES)).toBe("As mais usadas em Novembro26");
-    expect(T.casas.descricao(COM_INTERVALO)).toBe(
-      "As mais usadas 24/08/2026 a 26/08/2026"
-    );
+    expect(T.casas.descricao(MES)).toBe("Most used in Novembro26");
+    expect(T.casas.descricao(COM_INTERVALO)).toBe("Most used 24 Aug 2026 to 26 Aug 2026");
 
-    expect(T.ultimas.descricao(MES)).toBe("As entradas mais recentes de Novembro26");
+    expect(T.ultimas.descricao(MES)).toBe("The most recent tips in Novembro26");
     expect(T.ultimas.descricao(COM_INTERVALO)).toBe(
-      "Apostas registradas 24/08/2026 a 26/08/2026"
+      "Bets recorded 24 Aug 2026 to 26 Aug 2026"
     );
 
-    expect(T.ranking.descricao(MES)).toBe("Quem mais gerou retorno em Novembro26");
+    expect(T.ranking.descricao(MES)).toBe("Who generated the most return in Novembro26");
     expect(T.ranking.descricao(COM_INTERVALO)).toBe(
-      "Quem mais gerou retorno 24/08/2026 a 26/08/2026"
+      "Who generated the most return 24 Aug 2026 to 26 Aug 2026"
     );
 
-    expect(T.ultimas.vazio(MES)).toBe("Sem apostas neste período.");
-    expect(T.ultimas.vazio(COM_INTERVALO)).toBe("Sem apostas 24/08/2026 a 26/08/2026.");
+    expect(T.ultimas.vazio(MES)).toBe("No bets in this period.");
+    expect(T.ultimas.vazio(COM_INTERVALO)).toBe("No bets 24 Aug 2026 to 26 Aug 2026.");
 
     expect(T.risco.recorte(MES)).toBe("Novembro26");
-    expect(T.risco.recorte(COM_INTERVALO)).toBe("Novembro26 (24/08/2026 a 26/08/2026)");
+    expect(T.risco.recorte(COM_INTERVALO)).toBe(
+      "Novembro26 (24 Aug 2026 to 26 Aug 2026)"
+    );
   });
 
   it("os títulos entre parênteses usam o rótulo curto da aba", () => {
-    expect(T.grafico.titulo(MES)).toBe("Evolução da Banca (Novembro26)");
-    expect(T.grafico.titulo(TODAS)).toBe("Evolução da Banca (Geral)");
-    expect(T.ranking.titulo(TODAS)).toBe("Ranking de Adms (Geral)");
+    expect(T.grafico.titulo(MES)).toBe("Bankroll Curve (Novembro26)");
+    expect(T.grafico.titulo(TODAS)).toBe("Bankroll Curve (Overall)");
+    expect(T.ranking.titulo(TODAS)).toBe("Tipster Ranking (Overall)");
   });
 
   it("as linhas de resumo trazem o singular e o separador", () => {
-    expect(T.esportes.linha({ apostas: 4, acerto: "75,0%" })).toBe(
-      "4 apostas · 75,0% acerto"
+    expect(T.esportes.linha({ apostas: 4, acerto: "75.0%" })).toBe(
+      "4 bets · 75.0% win rate"
     );
-    expect(T.esportes.linha({ apostas: 1, acerto: "0,0%" })).toBe(
-      "1 aposta · 0,0% acerto"
+    expect(T.esportes.linha({ apostas: 1, acerto: "0.0%" })).toBe(
+      "1 bet · 0.0% win rate"
     );
-    expect(T.casas.linha({ apostas: 2, roi: "-100,00%" })).toBe(
-      "2 apostas · ROI -100,00%"
-    );
-    expect(T.casas.linha({ apostas: 1, roi: "0,00%" })).toBe("1 aposta · ROI 0,00%");
-    expect(T.ranking.linha({ apostas: 2, acerto: "100,0%" })).toBe(
-      "2 apostas · 100,0% acerto"
+    expect(T.casas.linha({ apostas: 2, roi: "-100.00%" })).toBe("2 bets · ROI -100.00%");
+    expect(T.casas.linha({ apostas: 1, roi: "0.00%" })).toBe("1 bet · ROI 0.00%");
+    expect(T.ranking.linha({ apostas: 2, acerto: "100.0%" })).toBe(
+      "2 bets · 100.0% win rate"
     );
   });
 
   it("o selo de leitura diz de quando é o dado", () => {
-    expect(T.selo.rotulo).toBe("Atualizado");
+    expect(T.selo.rotulo).toBe("Updated");
     // Os quatro degraus. As palavras eram de `tempoRelativo`, em
-    // `lib/format.ts`, e vieram para cá na #151.
+    // `lib/format.ts`, e vieram para cá na #151. Em inglês o "há" virou o "ago"
+    // do fim, e por isso a emenda mudou de ponta.
     //
     // **Nenhuma delas aparece em retrato**, e não por descuido: o selo só sai
     // com `!isMock`, e a suíte de tela roda com `NEXT_PUBLIC_USE_MOCK=1`.
-    // Conferido por ausência — "Atualizado" não está em nenhum dos onze
+    // Conferido por ausência — "Atualizado" não estava em nenhum dos onze
     // estados do retrato da #151. Então esta é a única trava que elas têm.
-    expect(T.selo.desde({ degrau: "agora" })).toBe(" · agora");
-    expect(T.selo.desde({ degrau: "minutos", quanto: 5 })).toBe(" · há 5 min");
-    expect(T.selo.desde({ degrau: "horas", quanto: 3 })).toBe(" · há 3 h");
-    expect(T.selo.desde({ degrau: "dias", quanto: 2 })).toBe(" · há 2 d");
-    expect(T.selo.titulo("26/11/2026, 23:10:00")).toBe(
-      "Leitura da planilha em 26/11/2026, 23:10:00"
+    expect(T.selo.desde({ degrau: "agora" })).toBe(" · just now");
+    expect(T.selo.desde({ degrau: "minutos", quanto: 5 })).toBe(" · 5 min ago");
+    expect(T.selo.desde({ degrau: "horas", quanto: 3 })).toBe(" · 3 h ago");
+    expect(T.selo.desde({ degrau: "dias", quanto: 2 })).toBe(" · 2 d ago");
+    expect(T.selo.titulo("26 Nov 2026, 23:10:00")).toBe(
+      "Spreadsheet read at 26 Nov 2026, 23:10:00"
     );
   });
 
-  it("o eixo do gráfico escreve mil só acima de mil", () => {
-    expect(T.grafico.eixo.milhar("1,3", false)).toBe("R$ 1,3 mil");
+  it("o eixo do gráfico escreve o k só acima de mil", () => {
+    expect(T.grafico.eixo.milhar("1.3", false)).toBe("R$ 1.3k");
     expect(T.grafico.eixo.exato("316", false)).toBe("R$ 316");
     expect(T.grafico.eixo.zero(false)).toBe("R$ 0");
   });
@@ -271,12 +280,12 @@ describe("texto do painel", () => {
    * último ponto do painel a continuar dizendo "R$" com a tela em unidade.
    */
   it("o eixo fala em unidade quando a tela fala em unidade", () => {
-    expect(T.grafico.eixo.milhar("1,3", true)).toBe("1,3 mil u");
+    expect(T.grafico.eixo.milhar("1.3", true)).toBe("1.3k u");
     expect(T.grafico.eixo.exato("316", true)).toBe("316u");
     expect(T.grafico.eixo.zero(true)).toBe("0u");
 
     for (const texto of [
-      T.grafico.eixo.milhar("1,3", true),
+      T.grafico.eixo.milhar("1.3", true),
       T.grafico.eixo.exato("316", true),
       T.grafico.eixo.zero(true),
     ]) {
@@ -284,168 +293,172 @@ describe("texto do painel", () => {
     }
   });
 
-  // O bloco Atenção. Os valores de exemplo são os que o Painel escreveu de
+  // O bloco Risk. Os valores de exemplo são os que o Painel escreveu de
   // verdade, no retrato tirado antes da extração.
 
-  it("o bloco Atenção abre com o recorte da tela na frase", () => {
+  it("o bloco Risk abre com o recorte da tela na frase", () => {
     const R = T.risco;
-    expect(R.titulo).toBe("Atenção");
+    expect(R.titulo).toBe("Risk");
     expect(R.descricao("Novembro26")).toBe(
-      "Como a banca se comportou durante Novembro26: o tamanho das fases boas e " +
-        "ruins; não só aonde o grupo chegou."
+      "How the bankroll behaved during Novembro26: the size of the good and bad " +
+        "runs; not just where the group ended up."
     );
-    expect(R.descricao("Novembro26 (dia 25/08/2026)")).toBe(
-      "Como a banca se comportou durante Novembro26 (dia 25/08/2026): o tamanho das " +
-        "fases boas e ruins; não só aonde o grupo chegou."
+    expect(R.descricao("Novembro26 (on 25 Aug 2026)")).toBe(
+      "How the bankroll behaved during Novembro26 (on 25 Aug 2026): the size of the " +
+        "good and bad runs; not just where the group ended up."
     );
-    expect(R.vazio).toBe("Sem apostas fechadas neste recorte.");
+    expect(R.vazio).toBe("No settled bets in this view.");
   });
 
   it("a fase da curva é a mesma frase para a queda e para a alta", () => {
     const F = T.risco.fase;
     // Queda: do pico ao vale. Medido no Painel em 1440 px.
-    expect(F.entre({ valor: "1,00u", de: "25/08", ate: "26/08" })).toBe(
-      "1,00u, de 25/08 a 26/08"
+    expect(F.entre({ valor: "1.00u", de: "25 Aug", ate: "26 Aug" })).toBe(
+      "1.00u, from 25 Aug to 26 Aug"
     );
     // Alta: do vale ao pico. A mesma frase, com as pontas trocadas pelo
     // componente — é o que esta entrada única existe para registrar.
-    expect(F.entre({ valor: "5,11u", de: "23/08", ate: "27/08" })).toBe(
-      "5,11u, de 23/08 a 27/08"
+    expect(F.entre({ valor: "5.11u", de: "23 Aug", ate: "27 Aug" })).toBe(
+      "5.11u, from 23 Aug to 27 Aug"
     );
-    expect(F.doInicio({ valor: "3,35u", ate: "25/08" })).toBe(
-      "3,35u, do início até 25/08"
+    expect(F.doInicio({ valor: "3.35u", ate: "25 Aug" })).toBe(
+      "3.35u, from the start to 25 Aug"
     );
-    expect(F.doInicio({ valor: "1,25u", ate: "24/08" })).toBe(
-      "1,25u, do início até 24/08"
+    expect(F.doInicio({ valor: "1.25u", ate: "24 Aug" })).toBe(
+      "1.25u, from the start to 24 Aug"
     );
   });
 
   it("os oito cartões do bloco têm rótulo e frase de ausência", () => {
     const R = T.risco;
-    expect(R.queda.rotulo).toBe("Maior queda");
-    expect(R.queda.vazio).toBe("A curva não caiu neste recorte");
-    expect(R.alta.rotulo).toBe("Maior alta");
-    expect(R.alta.vazio).toBe("A curva não subiu neste recorte");
-    expect(R.piorDia).toBe("Pior dia");
-    expect(R.melhorDia).toBe("Melhor dia");
-    expect(R.red.rotulo).toBe("Maior red");
-    expect(R.red.vazio).toBe("Nenhuma red neste recorte");
-    expect(R.green.rotulo).toBe("Maior green");
-    expect(R.green.vazio).toBe("Nenhuma green neste recorte");
-    expect(R.dias.rotulo).toBe("Dias no verde");
-    expect(R.porDia.rotulo).toBe("Apostas por dia");
+    expect(R.queda.rotulo).toBe("Max drawdown");
+    expect(R.queda.vazio).toBe("The curve didn't fall in this view");
+    expect(R.alta.rotulo).toBe("Max run-up");
+    expect(R.alta.vazio).toBe("The curve didn't rise in this view");
+    expect(R.piorDia).toBe("Worst day");
+    expect(R.melhorDia).toBe("Best day");
+    expect(R.red.rotulo).toBe("Biggest red");
+    expect(R.red.vazio).toBe("No reds in this view");
+    expect(R.green.rotulo).toBe("Biggest green");
+    expect(R.green.vazio).toBe("No greens in this view");
+    expect(R.dias.rotulo).toBe("Days in the green");
+    expect(R.porDia.rotulo).toBe("Bets per day");
     // Uma palavra para as quatro ausências de valor. Ver o topo da seção.
-    expect(R.nenhuma).toBe("Nenhuma");
+    expect(R.nenhuma).toBe("None");
     // E uma para os dois cartões que medem uma aposta, não um dia.
-    expect(R.umaAposta).toBe("numa aposta só");
+    expect(R.umaAposta).toBe("in a single bet");
   });
 
   it("as contagens do bloco trazem o singular", () => {
     const R = T.risco;
-    expect(R.apostasDoDia(2)).toBe(" · 2 apostas");
-    expect(R.apostasDoDia(1)).toBe(" · 1 aposta");
-    expect(R.porDia.media(5)).toBe("média em 5 dias com aposta");
-    expect(R.porDia.media(1)).toBe("média em 1 dia com aposta");
+    expect(R.apostasDoDia(2)).toBe(" · 2 bets");
+    expect(R.apostasDoDia(1)).toBe(" · 1 bet");
+    expect(R.porDia.media(5)).toBe("average over 5 days with bets");
+    expect(R.porDia.media(1)).toBe("average over 1 day with bets");
   });
 
   it("os dias no verde contam o vermelho e, só quando há, o zero", () => {
     const D = T.risco.dias;
-    expect(D.valor({ verde: "3", total: "5" })).toBe("3 de 5");
-    expect(D.vermelho("2")).toBe("2 no vermelho");
-    expect(D.vermelho("0")).toBe("0 no vermelho");
+    expect(D.valor({ verde: "3", total: "5" })).toBe("3 of 5");
+    expect(D.vermelho("2")).toBe("2 in the red");
+    expect(D.vermelho("0")).toBe("0 in the red");
     // Este ramo a suíte de tela não alcança: o mock não tem dia que feche
     // exatamente em zero. A frase foi conferida contra o componente de antes,
-    // que escrevia `, ${formatarInteiro(...)} no zero`.
-    expect(D.zero("1")).toBe(", 1 no zero");
+    // que escrevia `, ${formatarInteiro(...)} no zero` — é a mesma frase, agora
+    // em inglês.
+    expect(D.zero("1")).toBe(", 1 at zero");
   });
 
   // O calendário de lucro por dia.
 
   it("o calendário abre com o título e a chamada do toque", () => {
     const C = T.calendario;
-    expect(C.titulo).toBe("Lucro por dia");
+    expect(C.titulo).toBe("Profit by day");
     expect(C.descricao).toBe(
-      "Cada dia do mês, com os ruins à vista. Toque num dia para ver as apostas dele."
+      "Every day of the month, with the bad ones in plain sight. Tap a day to see " +
+        "its bets."
     );
-    expect(C.legenda("agosto de 2026")).toBe("Lucro por dia em agosto de 2026");
+    expect(C.legenda("August 2026")).toBe("Profit by day in August 2026");
     // Ramos que a suíte de tela não alcança: as setas só existem com dois
     // meses de aposta, e o vazio só num grupo sem aposta nenhuma. Os três
     // foram conferidos contra o componente de antes.
-    expect(C.anterior).toBe("Mês anterior");
-    expect(C.proximo).toBe("Próximo mês");
-    expect(C.vazio).toBe("Sem apostas com data neste período.");
+    expect(C.anterior).toBe("Previous month");
+    expect(C.proximo).toBe("Next month");
+    expect(C.vazio).toBe("No dated bets in this period.");
   });
 
+  // Em inglês o nome do dia vai com maiúscula, ao contrário do português, onde
+  // ia em minúscula porque entrava no meio de frase.
   it("os sete dias da semana trazem a abreviação e o nome, na ordem", () => {
     expect(T.calendario.semana).toEqual([
-      { curto: "Dom", nome: "domingo" },
-      { curto: "Seg", nome: "segunda-feira" },
-      { curto: "Ter", nome: "terça-feira" },
-      { curto: "Qua", nome: "quarta-feira" },
-      { curto: "Qui", nome: "quinta-feira" },
-      { curto: "Sex", nome: "sexta-feira" },
-      { curto: "Sáb", nome: "sábado" },
+      { curto: "Sun", nome: "Sunday" },
+      { curto: "Mon", nome: "Monday" },
+      { curto: "Tue", nome: "Tuesday" },
+      { curto: "Wed", nome: "Wednesday" },
+      { curto: "Thu", nome: "Thursday" },
+      { curto: "Fri", nome: "Friday" },
+      { curto: "Sat", nome: "Saturday" },
     ]);
   });
 
   it("o nome acessível de um dia diz valor, contagem e o que o distingue", () => {
     const C = T.calendario;
-    expect(C.unidades("0,50u")).toBe("(0,50u)");
-    expect(C.apostas(2)).toBe("2 apostas");
-    expect(C.apostas(1)).toBe("1 aposta");
+    expect(C.unidades("0.50u")).toBe("(0.50u)");
+    expect(C.apostas(2)).toBe("2 bets");
+    expect(C.apostas(1)).toBe("1 bet");
 
     const dia = {
-      data: "23/08/2026",
-      valor: "-R$ 50,00",
-      unidades: "(0,50u)",
+      data: "23 Aug 2026",
+      valor: "-R$ 50.00",
+      unidades: "(0.50u)",
       apostas: 2,
       hoje: false,
       fora: false,
     };
-    expect(C.dia(dia)).toBe("23/08/2026: -R$ 50,00 (0,50u) em 2 apostas");
+    expect(C.dia(dia)).toBe("23 Aug 2026: -R$ 50.00 (0.50u) from 2 bets");
     expect(C.dia({ ...dia, fora: true })).toBe(
-      "23/08/2026: -R$ 50,00 (0,50u) em 2 apostas, fora do período escolhido"
+      "23 Aug 2026: -R$ 50.00 (0.50u) from 2 bets, outside the chosen period"
     );
     expect(C.dia({ ...dia, apostas: 1 })).toBe(
-      "23/08/2026: -R$ 50,00 (0,50u) em 1 aposta"
+      "23 Aug 2026: -R$ 50.00 (0.50u) from 1 bet"
     );
     // "hoje" a suíte de tela não alcança: as apostas do mock são de agosto.
     expect(C.dia({ ...dia, hoje: true })).toBe(
-      "23/08/2026: -R$ 50,00 (0,50u) em 2 apostas, hoje"
+      "23 Aug 2026: -R$ 50.00 (0.50u) from 2 bets, today"
     );
     expect(C.dia({ ...dia, hoje: true, fora: true })).toBe(
-      "23/08/2026: -R$ 50,00 (0,50u) em 2 apostas, hoje, fora do período escolhido"
+      "23 Aug 2026: -R$ 50.00 (0.50u) from 2 bets, today, outside the chosen period"
     );
     // Os dois fins vêm das mesmas entradas que a célula sem link usa.
-    expect(C.hoje).toBe(", hoje");
-    expect(C.fora).toBe(", fora do período escolhido");
+    expect(C.hoje).toBe(", today");
+    expect(C.fora).toBe(", outside the chosen period");
   });
 
   it("o rodapé do mês destaca o resultado e avisa do intervalo", () => {
     const total = {
-      mes: "agosto de 2026",
-      valor: "+R$ 461,00",
-      unidades: "(4,61u)",
+      mes: "August 2026",
+      valor: "+R$ 461.00",
+      unidades: "(4.61u)",
       apostas: 11,
       dias: 5,
       comIntervalo: false,
     };
     expect(corrido(T.calendario.total(total))).toBe(
-      "Total de agosto de 2026: +R$ 461,00 (4,61u) · 11 apostas em 5 dias."
+      "Total for August 2026: +R$ 461.00 (4.61u) · 11 bets over 5 days."
     );
     expect(corrido(T.calendario.total({ ...total, comIntervalo: true }))).toBe(
-      "Total de agosto de 2026: +R$ 461,00 (4,61u) · 11 apostas em 5 dias. Os dias " +
-        "fora do período escolhido aparecem sem cor."
+      "Total for August 2026: +R$ 461.00 (4.61u) · 11 bets over 5 days. Days " +
+        "outside the chosen period appear without colour."
     );
     expect(corrido(T.calendario.total({ ...total, apostas: 1, dias: 1 }))).toBe(
-      "Total de agosto de 2026: +R$ 461,00 (4,61u) · 1 aposta em 1 dia."
+      "Total for August 2026: +R$ 461.00 (4.61u) · 1 bet over 1 day."
     );
     // O destaque é um só, e é o resultado: a tela o pinta pelo sinal.
     const fortes = T.calendario
       .total(total)
       .filter((p) => typeof p !== "string")
       .map((p) => (typeof p === "string" ? p : p.forte));
-    expect(fortes).toEqual(["+R$ 461,00"]);
+    expect(fortes).toEqual(["+R$ 461.00"]);
   });
 
   it("nenhuma entrada de texto começa ou termina com espaço", () => {

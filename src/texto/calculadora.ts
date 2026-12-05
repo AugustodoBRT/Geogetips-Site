@@ -24,7 +24,7 @@ import type { Trecho } from "./forma";
  * ## Os sete rótulos de `lib/calculadora.ts`, e a forma dos catorze (#151)
  *
  * `FRACOES_DE_KELLY` e `PASSOS_DA_SUREBET` carregavam um `rotulo` cada — "1/8",
- * "1/4", "1/2", "Inteiro", "Centavo", "R$ 1", "R$ 5". Vieram para cá, e com
+ * "1/4", "1/2", "Full", "Cent", "R$ 1", "R$ 5". Vieram para cá, e com
  * eles a forma que os outros treze arquivos de `src/lib` seguem:
  *
  * **O valor fica em `src/lib` e o rótulo em `src/texto`, num mapa indexado pelo
@@ -45,12 +45,12 @@ import type { Trecho } from "./forma";
  *
  * ## Duas repetições de propósito
  *
- * **"Onde você vai apostar" é um bloco só, usado por três modos.** A descrição
- * é compartilhada entre "Odd justa" e "Hold" porque ali é literalmente o mesmo
- * bloco com o mesmo campo; "Múltiplas" tem a sua, porque fala da odd total.
+ * **"Where you'll bet" é um bloco só, usado por três modos.** A descrição é
+ * compartilhada entre "Fair odds" e "Hold" porque ali é literalmente o mesmo
+ * bloco com o mesmo campo; "Multiples" tem a sua, porque fala da odd total.
  *
- * **"Casa de referência" é o mesmo título com descrições diferentes.** Em "Odd
- * justa" ele pede as odds de todos os resultados; em "Hold", uma odd e a
+ * **"Reference bookmaker" é o mesmo título com descrições diferentes.** Em
+ * "Fair odds" ele pede as odds de todos os resultados; em "Hold", uma odd e a
  * margem. Mesmo título, trabalhos diferentes — por isso o título está uma vez
  * e cada modo traz a sua descrição.
  */
@@ -59,13 +59,13 @@ const CALCULADORA = {
   /** Os dois parágrafos da página, em volta do componente. */
   pagina: {
     intro:
-      "Descubra se uma odd paga mais do que a probabilidade real justifica, e quanto " +
-      "apostar nela. A margem da casa sai da conta, o que sobra é a odd justa, e o " +
-      "critério de Kelly diz a stake em unidades.",
+      "Find out whether an odd pays more than the true probability justifies, and " +
+      "how much to stake on it. The bookmaker's margin is stripped out, what's left " +
+      "is the fair odds, and the Kelly criterion gives the stake in units.",
     aviso:
-      "A calculadora faz conta, não previsão. Valor esperado positivo quer dizer que a " +
-      "odd paga mais do que a probabilidade estimada pela casa de referência, não que a " +
-      "aposta vai dar green. Aposte apenas o que você pode perder.",
+      "The calculator does maths, not predictions. Positive expected value means the " +
+      "odd pays more than the probability the reference bookmaker estimates, not " +
+      "that the bet will land green. Only bet what you can afford to lose.",
   },
 
   /**
@@ -74,22 +74,22 @@ const CALCULADORA = {
    * A chave é o que vai ao endereço e volta dele. Ver o topo do arquivo.
    */
   modos: {
-    justa: "Odd justa",
+    justa: "Fair odds",
     hold: "Hold",
     surebet: "Surebet",
-    multipla: "Múltiplas",
+    multipla: "Multiples",
   },
-  ariaDosModos: "Modo da calculadora",
+  ariaDosModos: "Calculator mode",
 
-  dados: { titulo: "Dados da aposta", limpar: "Limpar" },
+  dados: { titulo: "Bet details", limpar: "Clear" },
 
   resultado: {
-    titulo: "Resultado",
-    espera: "Preencha as odds para ver o resultado.",
+    titulo: "Result",
+    espera: "Fill in the odds to see the result.",
   },
 
   campo: {
-    exemplo: (valor: string) => `ex.: ${valor}`,
+    exemplo: (valor: string) => `e.g. ${valor}`,
 
     /**
      * O aviso de campo mal preenchido, um por tipo de campo.
@@ -98,10 +98,10 @@ const CALCULADORA = {
      * compila.
      */
     erro: {
-      odd: "Use um número maior que 1, como 1,85.",
-      porcentagem: "Use uma porcentagem entre 0 e 100, como 4 ou 4,5.",
-      reais: "Use um valor em reais, como 100 ou 1.000.",
-      unidades: "Use um número de unidades maior que zero.",
+      odd: "Use a number greater than 1, like 1.85.",
+      porcentagem: "Use a percentage between 0 and 100, like 4 or 4.5.",
+      reais: "Use an amount in reais, like 100 or 1,000.",
+      unidades: "Use a number of units greater than zero.",
     },
 
     /** Quando ainda não há odd para comparar. Travessão, como o resto do site. */
@@ -109,34 +109,34 @@ const CALCULADORA = {
   },
 
   mercado: {
-    quantos: (n: number) => `${n} resultados`,
-    aria: "Resultados do mercado",
-    analisada: "Odd analisada",
+    quantos: (n: number) => `${n} results`,
+    aria: "Market results",
+    analisada: "Analysed odd",
     /** Com dois resultados só há uma contrária, e ela não leva número. */
-    contraria: "Odd contrária",
-    contrariaNumerada: (i: number) => `Odd contrária ${i}`,
-    encontrada: "Odd encontrada",
-    oddJusta: "Odd justa",
+    contraria: "Opposing odd",
+    contrariaNumerada: (i: number) => `Opposing odd ${i}`,
+    encontrada: "Odd you found",
+    oddJusta: "Fair odds",
   },
 
-  ajuda: { titulo: "Como usar", exemplo: "Preencher com o exemplo" },
+  ajuda: { titulo: "How to use", exemplo: "Fill in the example" },
 
   veredito: {
-    comValor: "Aposta de valor",
-    semValor: "Sem valor",
+    comValor: "Value bet",
+    semValor: "No value",
 
     /** Dois valores destacados, os dois com o mesmo desenho. */
     frase: (d: { aposta: string; retorno: string; oddJusta: string }): Trecho[] => [
-      `Valor esperado. A cada ${d.aposta} apostados nessa odd, o retorno médio é de `,
+      `Expected value. For every ${d.aposta} staked at this odd, the average return is `,
       { forte: d.retorno },
-      ". Tem valor qualquer odd acima de ",
+      ". There's value in any odd above ",
       { forte: d.oddJusta },
       ".",
     ],
   },
 
   stake: {
-    titulo: "Stake recomendada",
+    titulo: "Recommended stake",
 
     /**
      * O rótulo de cada fração do Kelly: mapa de **valor para rótulo**, indexado
@@ -144,7 +144,7 @@ const CALCULADORA = {
      * compila.
      *
      * Duas formas cada, porque a fração aparece em dois lugares: `sozinho` no
-     * botão e `naFrase` dentro de "Kelly …". Só "Inteiro" difere entre as duas,
+     * botão e `naFrase` dentro de "Kelly …". Só "Full" difere entre as duas,
      * e é por isso que elas existem. O rebaixamento era um `.toLowerCase()` no
      * ponto de chamada, isto é, código decidindo ortografia por todos os
      * idiomas de uma vez; o alemão não rebaixa substantivo, e escreveria as
@@ -157,136 +157,140 @@ const CALCULADORA = {
       0.125: { sozinho: "1/8", naFrase: "1/8" },
       0.25: { sozinho: "1/4", naFrase: "1/4" },
       0.5: { sozinho: "1/2", naFrase: "1/2" },
-      1: { sozinho: "Inteiro", naFrase: "inteiro" },
+      1: { sozinho: "Full", naFrase: "full" },
     } as const satisfies Record<FracaoDeKelly, { sozinho: string; naFrase: string }>,
 
-    /** "Kelly 1/4", "Kelly inteiro". A fração entra na forma `naFrase`. */
+    /** "Kelly 1/4", "Kelly full". A fração entra na forma `naFrase`. */
     kelly: (fracao: string) => `Kelly ${fracao}`,
 
-    semBanca: "Informe o tamanho da banca em unidades para ver a stake.",
+    semBanca: "Enter your bankroll in units to see the stake.",
 
     linha: (d: { daBanca: string; emReais: string; unidade: string }): Trecho[] => [
-      `${d.daBanca} da banca · `,
+      `${d.daBanca} of bankroll · `,
       { forte: d.emReais },
-      ` com 1u = ${d.unidade}`,
+      ` at 1u = ${d.unidade}`,
     ],
 
     alta: (limite: string) =>
-      `Mais de ${limite} da banca numa aposta só. Valor esperado desse tamanho ` +
-      "costuma ser odd digitada errada ou mercado que a casa ainda vai corrigir: " +
-      "confira antes.",
+      `More than ${limite} of bankroll on a single bet. Expected value that big is ` +
+      "usually a mistyped odd or a market the bookmaker is about to correct: check " +
+      "it first.",
 
-    zero: "Sem valor esperado positivo, o Kelly manda não apostar.",
+    zero: "With no positive expected value, Kelly says not to bet.",
 
-    fracao: "Fração do Kelly",
-    banca: "Banca",
+    fracao: "Kelly fraction",
+    banca: "Bankroll",
     /** O "u" dentro do campo da banca, que o leitor de tela não anuncia. */
     sufixoDaBanca: "u",
     ajudaDaBanca:
-      "Banca em unidades. Com 100u, 1u é 1% da banca. Um quarto do Kelly é o mais " +
-      "usado: a probabilidade é estimada, e o Kelly inteiro faz a banca oscilar demais.",
+      "Bankroll in units. With 100u, 1u is 1% of the bankroll. Quarter Kelly is the " +
+      "most common: the probability is an estimate, and full Kelly makes the " +
+      "bankroll swing too much.",
   },
 
   /** A odd justa sozinha, enquanto falta a odd onde se vai apostar. */
   faltaAOdd: {
-    titulo: "Odd justa",
+    titulo: "Fair odds",
     frase: (d: { campo: string; oddJusta: string }): Trecho[] => [
-      `Falta ${d.campo}. Qualquer odd acima de `,
+      `Missing ${d.campo}. Any odd above `,
       { forte: d.oddJusta },
-      " tem valor.",
+      " has value.",
     ],
-    aEncontrada: "a odd encontrada",
-    aDaMultipla: "a odd da múltipla",
+    aEncontrada: "the odd you found",
+    aDaMultipla: "the odd for the multiple",
   },
 
   /** A linha que só aparece no celular, entre os campos e o resultado. */
   resumo: {
-    ver: "Ver resultado",
+    ver: "See result",
     comValor: (d: { valor: string; unidades: string }) =>
-      d.unidades ? `${d.valor} de valor · ${d.unidades}` : `${d.valor} de valor`,
-    semValor: (valor: string) => `Sem valor: ${valor}`,
+      d.unidades ? `${d.valor} value · ${d.unidades}` : `${d.valor} value`,
+    semValor: (valor: string) => `No value: ${valor}`,
   },
 
   detalhes: {
-    oddJusta: "Odd justa",
-    probabilidade: "Probabilidade",
-    margem: "Margem da casa",
+    oddJusta: "Fair odds",
+    probabilidade: "Probability",
+    margem: "Bookmaker margin",
     payout: "Payout",
   },
 
   /** O bloco da odd onde se vai apostar. Três modos, dois textos. */
   onde: {
-    titulo: "Onde você vai apostar",
+    titulo: "Where you'll bet",
     descricao:
-      "A odd que outra casa paga pelo mesmo resultado. Tem valor quando passa da odd " +
-      "justa.",
+      "The odd another bookmaker pays for the same result. It has value when it beats " +
+      "the fair odds.",
     descricaoDaMultipla:
-      "A odd total que a casa paga pela múltipla. Tem valor quando passa da odd justa, " +
-      "que é a das seleções multiplicadas.",
+      "The total odd the bookmaker pays for the multiple. It has value when it beats " +
+      "the fair odds, which are the selections' fair odds multiplied.",
   },
 
   /** O bloco da casa que serve de referência. Mesmo título, dois trabalhos. */
   referencia: {
-    titulo: "Casa de referência",
+    titulo: "Reference bookmaker",
     descricaoDaJusta:
-      "As odds de todos os resultados do mercado numa casa de margem baixa. A primeira " +
-      "é a do resultado em que você quer apostar.",
+      "The odds for every result in the market at a low-margin bookmaker. The first " +
+      "is the result you want to bet on.",
     descricaoDoHold:
-      "Para quando você só tem a odd de um lado: a odd do resultado e a margem que essa " +
-      "casa costuma cobrar no mercado.",
+      "For when you only have one side's odd: the odd for the result and the margin " +
+      "that bookmaker usually charges in the market.",
   },
 
   justa: {
-    /** O "todos" vai destacado, e é o ponto da frase. */
+    /** O "every" vai destacado, e é o ponto da frase. */
     ajuda1: (): Trecho[] => [
-      "Pegue as odds de ",
-      { forte: "todos" },
-      " os resultados de um mercado numa casa de margem baixa, que serve de referência. " +
-        "A calculadora tira a margem dela e chega à probabilidade real de cada resultado.",
+      "Take the odds for ",
+      { forte: "every" },
+      " result in a market at a low-margin bookmaker, which serves as the reference. " +
+        "The calculator strips out its margin and arrives at the true probability of " +
+        "each result.",
     ],
     ajuda2:
-      "Depois compare com a odd que você achou em outra casa. Se ela pagar mais que a " +
-      "odd justa, a aposta tem valor.",
+      "Then compare it with the odd you found at another bookmaker. If it pays more " +
+      "than the fair odds, the bet has value.",
     ajuda3:
-      "Exemplo com 1X2: casa de referência com 2,00 / 3,40 / 3,60 e 2,50 encontrada " +
-      "para o mandante.",
+      "Example with 1X2: reference bookmaker at 2.00 / 3.40 / 3.60 and 2.50 found " +
+      "for the home side.",
   },
 
   hold: {
-    base: "Odd de referência",
-    margem: "Hold (margem da casa)",
+    base: "Reference odd",
+    margem: "Hold (bookmaker margin)",
     /** O "%" dentro do campo, que o leitor de tela não anuncia. */
     sufixo: "%",
     /** As aspas são curvas de propósito: é o nome de um modo citado na frase. */
     ajuda1:
-      "A odd justa é a odd de referência mais a margem da casa. A margem que o modo " +
-      "“Odd justa” mostra pode ser digitada aqui: com a mesma odd, as duas contas " +
-      "chegam à mesma odd justa.",
-    ajuda2: "Exemplo: odd de referência 1,90 com hold de 4% e 2,10 encontrada.",
+      "The fair odds are the reference odd plus the bookmaker's margin. The margin " +
+      "the “Fair odds” mode shows can be typed in here: with the same odd, the two " +
+      "calculations reach the same fair odds.",
+    ajuda2: "Example: reference odd 1.90 with a 4% hold and 2.10 found.",
   },
 
   surebet: {
     odds: {
-      titulo: "Odds do mercado",
-      descricao: "Uma odd por resultado, cada uma da casa que paga mais por ele.",
+      titulo: "Market odds",
+      descricao: "One odd per result, each from the bookmaker that pays most for it.",
     },
-    odd: (i: number) => `Odd do resultado ${i}`,
+    odd: (i: number) => `Odd for result ${i}`,
 
     investir: {
-      titulo: "Quanto investir",
+      titulo: "How much to invest",
       descricao:
-        "O total que você quer dividir entre os resultados. Aposta em reais redondos " +
-        "chama menos a atenção da casa do que aposta quebrada em centavos.",
+        "The total you want to split across the results. A bet in round reais draws " +
+        "less attention from the bookmaker than one broken down to the cent.",
     },
-    investimento: "Investimento total (R$)",
-    arredondar: "Arredondar apostas",
+    investimento: "Total investment (R$)",
+    arredondar: "Round bets",
 
     /**
      * O rótulo de cada arredondamento: mapa de **valor para rótulo**, indexado
      * pela união de `lib/calculadora.ts`. Passo sem rótulo não compila.
      *
      * O "R$" destes dois é rótulo, e não dinheiro formatado. `formatarReais(1)`
-     * devolve "R$ 1,00", que é outra coisa na tela, e "Centavo" nenhum
+     * devolve a quantia com separador — "R$ 1,00" hoje, "R$ 1.00" quando a
+     * #224 virar a camada de formatação —, que é outra coisa na tela, e "Cent"
+     * nenhum
      * formatador de moeda produz: os três botões não são três quantias, são o
      * nome de um arredondamento. Vale o mesmo para o "u" de `stake.sufixoDaBanca`
      * e o "(R$)" de `investimento`, aqui acima — símbolo dentro de rótulo é
@@ -294,15 +298,15 @@ const CALCULADORA = {
      * `lib/format.ts`.
      */
     passos: {
-      0.01: "Centavo",
+      0.01: "Cent",
       1: "R$ 1",
       5: "R$ 5",
     } as const satisfies Record<PassoDaSurebet, string>,
 
     selo: {
       existe: "Surebet",
-      semLucro: "Surebet sem lucro",
-      naoHa: "Não há surebet",
+      semLucro: "Surebet with no profit",
+      naoHa: "No surebet",
     },
 
     /**
@@ -316,12 +320,12 @@ const CALCULADORA = {
       investimento: string;
       arredondado: boolean;
     }): Trecho[] => [
-      "As odds somam ",
+      "The odds add up to ",
       { forte: d.soma },
-      ` de probabilidade, então a surebet existe. Mas, com ${d.investimento}`,
-      d.arredondado ? " e as apostas arredondadas" : "",
-      ", o arredondamento come o lucro inteiro. Aumente o investimento",
-      d.arredondado ? " ou arredonde ao centavo" : "",
+      ` of probability, so the surebet exists. But with ${d.investimento}`,
+      d.arredondado ? " and the bets rounded" : "",
+      ", rounding eats the whole profit. Increase the investment",
+      d.arredondado ? " or round to the cent" : "",
       ".",
     ],
 
@@ -330,12 +334,12 @@ const CALCULADORA = {
      * dinheiro que se perderia sai em vermelho. É o caso do papel `perda`.
      */
     naoHa: (d: { soma: string; perda: string }): Trecho[] => [
-      "As odds somam ",
+      "The odds add up to ",
       { forte: d.soma },
-      " de probabilidade. Para existir surebet, a soma precisa ficar abaixo de 100%. " +
-        "Dividindo o valor entre os resultados, você perderia ",
+      " of probability. For a surebet to exist, the sum has to come in below 100%. " +
+        "Splitting the investment across the results, you'd lose ",
       { forte: d.perda, papel: "perda" },
-      " saia o que sair.",
+      " whatever the result.",
     ],
 
     lucro: (d: {
@@ -345,16 +349,16 @@ const CALCULADORA = {
       investido: string;
       temInvestido: boolean;
     }): Trecho[] => [
-      "Lucro garantido de ",
+      "Guaranteed profit of ",
       { forte: d.lucro },
-      ", saia o que sair",
+      ", whatever the result",
       ...(d.temMaximo
-        ? ([", e de até ", { forte: d.maximo }, ", conforme o resultado"] as Trecho[])
+        ? ([", and up to ", { forte: d.maximo }, ", depending on the result"] as Trecho[])
         : []),
       ".",
       ...(d.temInvestido
         ? ([
-            " Com o arredondamento, o total apostado é de ",
+            " With the rounding, the total staked is ",
             { forte: d.investido },
             ".",
           ] as Trecho[])
@@ -362,62 +366,65 @@ const CALCULADORA = {
     ],
 
     tabela: {
-      legenda: "Quanto apostar em cada resultado",
-      resultado: "Resultado",
+      legenda: "How much to stake on each result",
+      resultado: "Result",
       odd: "Odd",
-      apostar: "Apostar",
-      retorno: "Retorno",
+      apostar: "Stake",
+      retorno: "Return",
     },
 
     resumo: {
       comLucro: (d: { roi: string; lucro: string }) =>
-        `Surebet de ${d.roi}: ${d.lucro} garantidos`,
-      semLucro: "Surebet sem lucro com este arredondamento",
-      naoHa: "Não há surebet",
+        `Surebet of ${d.roi}: ${d.lucro} guaranteed`,
+      semLucro: "Surebet with no profit at this rounding",
+      naoHa: "No surebet",
     },
 
     ajuda1:
-      "Surebet é quando casas diferentes pagam tão bem os resultados de um mesmo " +
-      "mercado que dá para apostar em todos e lucrar saia o que sair. Cada odd vem da " +
-      "casa que paga mais por aquele resultado.",
+      "A surebet is when different bookmakers pay the results of the same market so " +
+      "well that you can back them all and profit whatever the result. Each odd " +
+      "comes from the bookmaker that pays most for that result.",
     ajuda2:
-      "A calculadora divide o investimento para o retorno ser igual em qualquer " +
-      "resultado. Arredondado, o retorno varia um pouco de um resultado para outro; o " +
-      "lucro garantido é o menor deles.",
-    ajuda3: "Exemplo: R$ 100 em mais/menos, com 2,08 numa casa e 2,02 na outra.",
+      "The calculator splits the investment so the return is the same on any " +
+      "result. Rounded, the return varies a little from one result to another; the " +
+      "guaranteed profit is the smallest of them.",
+    ajuda3: "Example: R$ 100 on over/under, 2.08 at one bookmaker and 2.02 at the other.",
   },
 
   multipla: {
     selecoes: {
-      titulo: "Seleções",
+      titulo: "Selections",
       descricao:
-        "Para cada seleção, as odds de todos os resultados do mercado na casa de " +
-        "referência. A primeira é a do resultado que entra na múltipla.",
+        "For each selection, the odds for every result in the market at the " +
+        "reference bookmaker. The first is the result that goes into the multiple.",
     },
 
     /** O número da seleção. Sai duas vezes: na legenda falada e no rótulo visto. */
-    selecao: (i: number) => `Seleção ${i}`,
-    resultadosDaSelecao: (i: number) => `Resultados do mercado da seleção ${i}`,
-    remover: (i: number) => `Remover a seleção ${i}`,
+    selecao: (i: number) => `Selection ${i}`,
+    resultadosDaSelecao: (i: number) => `Market results for selection ${i}`,
+    remover: (i: number) => `Remove selection ${i}`,
 
     /** A odd justa da seleção, no canto do campo. */
-    oddJustaDaSelecao: (odd: string): Trecho[] => ["Odd justa ", { forte: odd }],
+    oddJustaDaSelecao: (odd: string): Trecho[] => ["Fair odds ", { forte: odd }],
 
-    adicionar: "Adicionar seleção",
-    odd: "Odd da múltipla",
+    adicionar: "Add selection",
+    odd: "Odd for the multiple",
 
     /** A mesma odd justa na lista do resultado, agora em minúscula. */
-    oddJustaNaLista: (odd: string) => `odd justa ${odd}`,
+    oddJustaNaLista: (odd: string) => `fair odds ${odd}`,
 
     /** As aspas são curvas de propósito, como no Hold. */
     ajuda1:
-      "A calculadora acha a odd justa de cada seleção, como no modo “Odd justa”, e " +
-      "multiplica. Depois compara com a odd que a casa paga pela múltipla.",
+      "The calculator works out the fair odds of each selection, as in the " +
+      "“Fair odds” mode, and multiplies them. Then it compares that with the odd " +
+      "the bookmaker pays for the multiple.",
     ajuda2:
-      "Vale para seleções de jogos diferentes: na mesma partida (criar aposta) os " +
-      "resultados se influenciam, e multiplicar deixa de ser a conta certa.",
+      "This works for selections from different matches: in the same match (bet " +
+      "builder) the results pull on each other, and multiplying stops being the " +
+      "right calculation.",
     ajuda3:
-      "Exemplo: um mais/menos a 1,90 / 1,90 e um 1X2 a 2,00 / 3,40 / 3,60, pagos a 4,60.",
+      "Example: an over/under at 1.90 / 1.90 and a 1X2 at 2.00 / 3.40 / 3.60, paid " +
+      "at 4.60.",
   },
 } as const;
 

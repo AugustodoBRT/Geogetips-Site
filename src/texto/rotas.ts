@@ -18,62 +18,63 @@
  * as duas coisas é a regra que o resto desta issue segue, e começa aqui.
  *
  * Os **nomes curtos** — os do menu, os do rodapé e os dos atalhos do 404 —
- * também ficam para depois. Hoje a rota de perguntas aparece como "FAQ" no menu e como
- * "Perguntas frequentes" no rodapé e no 404; decidir se isso vira um nome só é
- * decisão de produto, e decisão de produto não entra no trabalho que está
- * provando a forma.
+ * moram em `moldura.ts`, e são outra coisa: a rota de perguntas aparece como
+ * "FAQ" na moldura e como "Frequently Asked Questions" aqui, que é o título
+ * inteiro. O docblock de `MOLDURA.rotas` explica por que as duas listas são
+ * separadas.
  *
- * ## Nada muda na tela
+ * ## Os títulos são os da tabela do glossário
  *
- * Os valores abaixo são, caractere a caractere, os que já estavam no código.
+ * Os oito vieram da #218, e os sete que têm rota no `/en` são exatamente os de
+ * `src/texto/GLOSSARIO.md`: título de metadado e `<h1>` saem desta entrada, e
+ * o slug em inglês mora em `caminhos.ts`, do outro lado da fronteira.
  *
  * Em `estatisticas` o `<h1>` escrevia `&amp;` e o metadado escrevia `&`. Não era
  * divergência de saída: o JSX resolve a entidade em tempo de compilação, então
  * os dois sempre renderizaram o mesmo `&`. A divergência era de código-fonte, e
- * some junto.
+ * sumiu na #127 — o `&` de "Stats & Patterns" continua sendo um só.
  */
 
 const ROTAS = {
   home: {
-    titulo: "GeogeTips — Matemática para ganhar",
+    titulo: "GeogeTips — Maths that wins",
     descricao:
-      "Histórico aberto de apostas esportivas: cada uma planilhada, com ROI, " +
-      "taxa de acerto e evolução da banca. Grupo gratuito no Telegram.",
+      "An open record of sports bets: every one on the spreadsheet, with ROI, " +
+      "win rate and bankroll over time. Free group on Telegram.",
   },
   painel: {
-    titulo: "Painel de Performance",
+    titulo: "Performance Dashboard",
     descricao:
-      "Lucro, ROI, taxa de acerto e evolução da banca do GeogeTips, calculados a partir da planilha pública de apostas.",
+      "Profit, ROI, win rate and bankroll over time for GeogeTips, all calculated from the public spreadsheet of bets.",
   },
   apostas: {
-    titulo: "Feed de Apostas",
+    titulo: "Bet Feed",
     descricao:
-      "Todas as apostas do GeogeTips em ordem cronológica, com odd, casa, valor e resultado. Filtre por data, esporte, casa e faixa de odd.",
+      "Every GeogeTips bet in chronological order, with odd, bookmaker, stake and result. Filter by date, sport, bookmaker and odd range.",
   },
   historico: {
-    titulo: "Histórico Mês a Mês",
+    titulo: "Month-by-Month History",
     descricao:
-      "Resultado, ROI e taxa de acerto de cada mês do GeogeTips lado a lado, incluindo os meses negativos.",
+      "Result, ROI and win rate for every GeogeTips month side by side, including the negative ones.",
   },
   adms: {
-    titulo: "Performance dos Adms",
-    descricao:
-      "Taxa de acerto, volume, ROI e lucro em unidades de cada adm do GeogeTips.",
+    titulo: "Tipster Performance",
+    descricao: "Win rate, volume, ROI and profit in units for every GeogeTips tipster.",
   },
   estatisticas: {
-    titulo: "Estatísticas & Padrões",
+    titulo: "Stats & Patterns",
     descricao:
-      "Distribuição de resultados, médias de odd e lucro por esporte e por casa de apostas no GeogeTips.",
+      "Result distribution, average odds and profit by sport and by bookmaker on GeogeTips.",
   },
   perguntas: {
-    titulo: "Perguntas frequentes",
+    titulo: "Frequently Asked Questions",
     descricao:
-      "Como o lucro, o ROI, a taxa de acerto e a maior queda do GeogeTips são calculados, e o que perguntam antes de entrar no grupo.",
+      "How GeogeTips profit, ROI, win rate and max drawdown are calculated, and what people ask before joining the group.",
   },
   calculadora: {
-    titulo: "Calculadora de valor esperado",
+    titulo: "Expected Value Calculator",
     descricao:
-      "Odd justa, hold, surebet e múltiplas: descubra se uma odd paga mais do que a probabilidade real justifica, e quanto apostar nela pelo critério de Kelly.",
+      "Fair odds, hold, surebet and multiples: find out whether an odd pays more than the real probability justifies, and how much to stake on it by the Kelly criterion.",
   },
 } as const;
 

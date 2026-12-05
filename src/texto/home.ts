@@ -18,8 +18,8 @@
  * ## Rótulo que também é valor, outra vez — resolvido na #128
  *
  * A prévia do Painel desenha uma barra de endereço falsa com o caminho do
- * Painel escrito dentro. O mesmo caminho é o `href` do botão "Ver os
- * resultados", vinte linhas acima. Um é texto na tela, o outro é destino — e
+ * Painel escrito dentro. O mesmo caminho é o `href` do botão "See the
+ * results", vinte linhas acima. Um é texto na tela, o outro é destino — e
  * enquanto os dois eram literais, renomear a rota mexia nos dois, mas só o
  * `href` dava erro se ficasse para trás: ele quebra o link, a barra falsa
  * continua mentindo calada.
@@ -30,7 +30,7 @@
  *
  * ## O plural que **não** pode usar a `contagem`
  *
- * A faixa de números escreve "5 dias com aposta" — mas o número e a palavra
+ * A faixa de números escreve "5 betting days" — mas o número e a palavra
  * moram em elementos diferentes: o número vai num `<span>` com fonte mono e
  * peso forte, e a palavra é nó de texto irmão. `contagem` de `forma.ts`
  * devolveria os dois juntos numa string só, e o número perderia a fonte e o
@@ -40,15 +40,17 @@
  * Vale para `numeros.dias` e para `numeros.apostas` — e a segunda só entrou na
  * #180, porque esta nota dizia "para mais nada nesta tela" e estava errada: a
  * faixa tem **dois** pares número-palavra medidos, com a mesma estrutura, e só
- * um deles escolhia o plural. "1 apostas registradas" errava duas palavras de
- * uma vez, porque o participio concorda junto do substantivo — e é por isso que
- * a `contagem` não serviria aqui nem se o número estivesse na mesma string.
+ * um deles escolhia o plural. Em português "1 apostas registradas" errava duas
+ * palavras de uma vez, porque o particípio concordava junto do substantivo; em
+ * inglês só o substantivo muda ("1 bet recorded"), e o ternário fica pelo motivo
+ * de sempre — o número mora noutro elemento, e a `contagem` não serviria aqui
+ * nem se ele estivesse na mesma string.
  *
  * ## O ramo que ninguém vê
  *
  * A prévia do Painel tem duas saídas: com números da planilha, e sem. O "sem"
- * escreve "—", "histórico completo", "sobre apostas finalizadas" e "lucro sobre
- * o total apostado", e só aparece quando a leitura da planilha falha —
+ * escreve "—", "full history", "of settled bets" e "profit over total staked",
+ * e só aparece quando a leitura da planilha falha —
  * `carregarResumo` devolve `null` e a home deixa de afirmar número nenhum.
  *
  * No modo demonstração a planilha nunca falha, então a suíte de tela **não
@@ -57,7 +59,7 @@
  *
  * ## Três repetições que ficam
  *
- * "Taxa de Acerto" já está em `painel.ts` e em `apostas.ts`, e "odd média" nos
+ * "Win Rate" já está em `painel.ts` e em `apostas.ts`, e a odd média nos
  * dois últimos: a prévia desta tela é um retrato do Painel, então repete os
  * rótulos dele de propósito. Ficam separadas porque são telas diferentes com
  * ciclos diferentes — mudar o Painel não deve mexer na vitrine sem alguém
@@ -88,33 +90,33 @@ const HOME = {
    * `segunda`. Juntar as duas numa string daria à romana glifos que ela não
    * desenha e tiraria da itálica a conta própria dela.
    *
-   * ## Quem traduzir mexe nas duas, e o acento entra na conta sozinho
+   * ## Quem traduzir mexe nas duas, e a letra nova entra na conta sozinha
    *
    * O recorte sai destas entradas, então uma letra nova num idioma novo já
-   * chega à fonte sem ninguém ajustar nada — o "á" de "matemática" existe hoje
+   * chega à fonte sem ninguém ajustar nada — o "m" de "maths" existe hoje
    * só por causa desta entrada, e só na face itálica. O que **não** pode é a
    * imagem passar a ler uma das partes e não a outra: aí o glifo some do PNG,
    * sem erro e sem teste vermelho. `home.test.ts` trava as duas, e a #151
    * mediu o PNG byte a byte.
    */
   hero: {
-    primeira: "Suas apostas merecem",
-    segunda: "matemática de verdade.",
+    primeira: "Your bets deserve",
+    segunda: "real maths.",
   },
 
   /** O selo acima do título, com os quatro assuntos separados por ponto médio. */
-  selo: "Análise · Dados · Apostas · Resultados",
+  selo: "Analysis · Data · Bets · Results",
 
   /** O parágrafo que explica o site numa frase. */
   chamada:
-    "O GeogeTips transforma dados brutos em decisões inteligentes. Registre, " +
-    "acompanhe e analise cada aposta com a clareza de quem usa números — não achismo.",
+    "GeogeTips turns raw data into sharp decisions. Record, track and " +
+    "analyse every bet with the clarity of someone who uses numbers — not hunches.",
 
   /** O segundo botão do hero. O primeiro é o do Telegram, e é do componente. */
-  verResultados: "Ver os resultados",
+  verResultados: "See the results",
 
   /** A linha miúda embaixo dos botões. */
-  promessa: "Entrada gratuita pelo Telegram · resultados abertos na planilha pública",
+  promessa: "Free to join on Telegram · results open in the public spreadsheet",
 
   /**
    * A faixa de cinco números, que só aparece quando há dado real.
@@ -125,17 +127,17 @@ const HOME = {
   numeros: {
     apostas: (d: { quantas: number; desde: string }) =>
       d.quantas === 1
-        ? `aposta registrada desde ${d.desde}`
-        : `apostas registradas desde ${d.desde}`,
+        ? `bet recorded since ${d.desde}`
+        : `bets recorded since ${d.desde}`,
     /** Sem período legível, a frase encurta em vez de inventar uma data. */
     apostasSemPeriodo: (quantas: number) =>
-      quantas === 1 ? "aposta registrada" : "apostas registradas",
-    dias: (dias: number) => (dias === 1 ? "dia com aposta" : "dias com aposta"),
-    acerto: "taxa de acerto",
-    roi: "de ROI",
+      quantas === 1 ? "bet recorded" : "bets recorded",
+    dias: (dias: number) => (dias === 1 ? "betting day" : "betting days"),
+    acerto: "win rate",
+    roi: "ROI",
     /** O único "número" desta faixa que não é medido: é promessa, não medida. */
     bot: "24/7",
-    botRotulo: "bot automático",
+    botRotulo: "automated bot",
   },
 
   /**
@@ -149,27 +151,27 @@ const HOME = {
      * O que a barra de endereço falsa escreve.
      *
      * Sai de `caminhos.ts`, e não de uma literal: é o mesmo endereço do
-     * botão "Ver os resultados" ao lado, e antes da #128 um podia mudar
+     * botão "See the results" ao lado, e antes da #128 um podia mudar
      * sem o outro — o href daria erro, o texto na tela passaria a mentir
      * em silêncio. Ver também o topo do arquivo.
      */
     endereco: caminho("painel"),
 
     lucro: {
-      titulo: "Lucro Acumulado",
-      unidades: (unidades: string) => `${unidades}u acumuladas`,
-      semDado: "histórico completo",
+      titulo: "Cumulative Profit",
+      unidades: (unidades: string) => `${unidades}u accumulated`,
+      semDado: "full history",
     },
     acerto: {
-      titulo: "Taxa de Acerto",
+      titulo: "Win Rate",
       placar: (d: { greens: string; reds: string }) =>
         `${d.greens} green · ${d.reds} red`,
-      semDado: "sobre apostas finalizadas",
+      semDado: "of settled bets",
     },
     roi: {
       titulo: "ROI",
-      oddMedia: (odd: string) => `odd média ${odd}`,
-      semDado: "lucro sobre o total apostado",
+      oddMedia: (odd: string) => `average odd ${odd}`,
+      semDado: "profit over total staked",
     },
 
     /** Sem planilha não há número: o traço, como no Painel e no Histórico. */
@@ -177,7 +179,7 @@ const HOME = {
   },
 
   funcionalidades: {
-    selo: "Funcionalidades",
+    selo: "Features",
 
     /**
      * O título em duas linhas, com `<br>` entre elas.
@@ -187,72 +189,74 @@ const HOME = {
      * outro comprimento e querer quebrar noutro ponto, ou não quebrar. Quem
      * traduzir mexe nas duas e escolhe onde parte.
      */
-    titulo: ["Tudo que você precisa,", "nada que não precisa."],
+    titulo: ["Everything you need,", "nothing you don't."],
 
     /**
      * Os cinco cartões. A ordem, o ícone e a cor ficam na página: são desenho.
      * Aqui mora só o que se lê.
      */
     registro: {
-      titulo: "Registro automático",
+      titulo: "Automatic recording",
       texto:
-        "Cada entrada enviada no canal vira uma linha na planilha automaticamente, " +
-        "com partida, mercado, odd e valor. Sem digitação manual e sem esquecer nenhuma.",
+        "Every tip sent on the channel becomes a row in the spreadsheet automatically, " +
+        "with match, market, odd and stake. No manual typing and none missed.",
     },
     planilha: {
-      titulo: "Planilha Sincronizada",
+      titulo: "Synced Spreadsheet",
       texto:
-        "A planilha no Google Sheets continua viva e é a fonte de tudo que aparece " +
-        "aqui — aberta para conferência linha a linha.",
+        "The Google Sheets spreadsheet stays live and is the source of everything you " +
+        "see here — open for row-by-row checking.",
     },
     adms: {
-      titulo: "Análise por Adm",
+      titulo: "Analysis by Tipster",
       texto:
-        "Descubra quem realmente coloca dinheiro no seu bolso e quem dá prejuízo, " +
-        "com acerto, volume e ROI de cada um.",
+        "Find out who really puts money in your pocket and who runs at a loss, " +
+        "with win rate, volume and ROI for each one.",
     },
     banca: {
-      titulo: "Gestão de Banca",
+      titulo: "Bankroll Management",
       /**
        * Sem citar moeda: os valores do site são em unidade, e o cartão fala do
        * público que lê de qualquer país. Quem quiser dinheiro troca no quadro
        * do Painel e diz quanto vale 1u para ele.
        */
       texto:
-        "Controle por unidades, como as tips saem no canal, com travas de " +
-        "segurança e limites máximos. Quem preferir dinheiro diz quanto vale 1u " +
-        "e vê o histórico inteiro na própria banca.",
+        "Control in units, the way tips go out on the channel, with safety " +
+        "locks and maximum limits. Prefer money? Say what 1u is worth and see " +
+        "the whole history in your own bankroll.",
     },
     estatisticas: {
-      titulo: "Estatísticas Completas",
+      titulo: "Complete Statistics",
       texto:
-        "Lucro por esporte, casa, odds médias e ROI real — mês a mês, incluindo os " +
-        "meses negativos.",
+        "Profit by sport, bookmaker, average odds and real ROI — month by month, " +
+        "including the negative months.",
     },
   },
 
   passos: {
-    selo: "Como Funciona",
-    titulo: "Três passos. Sem complicação.",
+    selo: "How It Works",
+    titulo: "Three steps. No fuss.",
 
     /** Os três, na ordem em que a página os numera. O numeral é desenho. */
     entrada: {
-      titulo: "A entrada chega",
-      texto: "O adm envia a aposta no canal do Telegram, com a casa, o mercado e a odd.",
+      titulo: "The tip arrives",
+      texto:
+        "The tipster sends the bet on the Telegram channel, with the bookmaker, the " +
+        "market and the odd.",
     },
     registro: {
-      titulo: "Entra na planilha",
+      titulo: "It goes into the spreadsheet",
       texto:
-        "Toda entrada é registrada na hora — green, red ou anulada. Nada fica de fora.",
+        "Every tip is recorded right away — green, red or void. Nothing is left out.",
     },
     conferencia: {
-      titulo: "Você confere",
+      titulo: "You check",
       texto:
-        "Os números deste site saem dessa planilha, que fica aberta para consulta a " +
-        "qualquer momento.",
+        "The numbers on this site come from that spreadsheet, which stays open to " +
+        "check at any time.",
     },
 
-    link: "Outras dúvidas frequentes",
+    link: "More frequently asked questions",
   },
 
   /**

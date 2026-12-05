@@ -9,19 +9,22 @@ import { contagem, type Periodo, type Trecho } from "./forma";
  * escopo leva o nome do período em negrito **no meio**, e partir isso em
  * pedaços travaria a ordem das palavras.
  *
- * ## Duas inconsistências preservadas de propósito
+ * ## Uma inconsistência preservada, e uma que o inglês desfez
  *
- * **"anuladas" contra "void".** O `aria-label` da barra de composição diz
- * "anuladas" e o selo logo abaixo dela diz "void" — a mesma coisa, com duas
- * palavras, na mesma tela. Quem enxerga lê uma, quem ouve lê a outra.
+ * **"anuladas" contra "void" acabou.** O `aria-label` da barra de composição
+ * dizia "anuladas" e o selo logo abaixo dela dizia "void" — a mesma coisa, com
+ * duas palavras, na mesma tela. No glossário da #218 `anulada` **é** `void`, e
+ * não há segunda palavra inglesa para escolher: os dois passam a dizer "void",
+ * e a divergência sumiu sozinha. Foi a única saída que a virada uniformizou
+ * sem ninguém decidir, e está registrada no teste que antes a prendia.
  *
- * **O plural dos selos é um "s" colado.** "green" vira "greens", "pendente"
- * vira "pendentes". Funciona em português e em inglês, e quebra na primeira
- * língua que pluralize de outro jeito.
+ * **O plural dos selos é um "s" colado.** "green" vira "greens", "pending bet"
+ * vira "pending bets". Funciona em português e em inglês, e quebra na primeira
+ * língua que pluralize de outro jeito — e já quase quebrou aqui: "pending",
+ * sozinho, viraria "pendings", e por isso o selo diz "pending bet".
  *
- * As duas ficam como estão: consertar muda a saída, e este trabalho promete não
- * mudar nenhuma. Ficam escritas aqui, onde aparecem, em vez de escondidas no
- * meio do JSX.
+ * A que sobrou fica como está, escrita aqui, onde aparece, em vez de escondida
+ * no meio do JSX.
  */
 
 const ADMS = {
@@ -29,37 +32,40 @@ const ADMS = {
 
   /** A frase com o período em negrito no meio. Ver `Trecho`, em forma.ts. */
   escopo: (p: Periodo): Trecho[] => [
-    `Assertividade e lucro por unidade ${p.prefixo} `,
+    `Win rate and profit per unit ${p.prefixo} `,
     { forte: p.nome },
-    ". A taxa considera apenas apostas finalizadas.",
+    ". The rate counts settled bets only.",
   ],
 
-  vazio: (p: Periodo) => `Nenhum adm com dados ${p.prefixo} ${p.nome}.`,
+  vazio: (p: Periodo) => `No tipster with data ${p.prefixo} ${p.nome}.`,
 
   cartao: {
-    aria: (adm: string) => `Ver o desempenho de ${adm} por casa e por esporte`,
+    aria: (adm: string) => `View the performance of ${adm} by bookmaker and by sport`,
     topo: "Top #1",
-    lucro: "Lucro Líquido",
-    acerto: "Acerto",
+    lucro: "Net profit",
+    acerto: "Win rate",
     volume: "Volume",
     roi: "ROI",
-    apostas: (n: number) => contagem(n, "aposta", "apostas"),
-    composicao: "Composição das tips",
-    oddMedia: (odd: string) => `odd média ${odd}`,
+    apostas: (n: number) => contagem(n, "bet", "bets"),
+    composicao: "Tip breakdown",
+    oddMedia: (odd: string) => `average odd ${odd}`,
 
     /**
-     * A barra de composição falada. Cinco números numa frase só.
-     *
-     * Diz "anuladas" onde o selo abaixo diz "void" — ver o topo do arquivo.
-     */
-    /**
      * A barra falada: os quatro números e o total numa frase só.
+     *
+     * Dizia "anuladas" onde o selo abaixo diz "void"; em inglês as duas são a
+     * mesma palavra — ver o topo do arquivo.
      *
      * O total já flexionava; `anuladas` e `pendentes` estavam colados, e saíam
      * errados **com o dado de demonstração** — `LucasPicks` tem uma anulada e
      * `DiegoNBA` tem uma pendente, então a frase dizia "1 anuladas" e
      * "1 pendentes" na suíte de tela, sem nenhum teste alcançar o `aria-label`.
      * É a #180.
+     *
+     * Em inglês `pending` não flexiona, e por isso as duas formas de
+     * `contagem` são a mesma palavra: "1 pending" e "2 pending". Não é
+     * descuido — é o adjetivo inglês, e o que mudaria a frase seria forçar um
+     * "pendings" que não existe.
      *
      * `greens` e `reds` entram formatados e não flexionam: o site escreve
      * "5 green, 3 red", e o estrangeirismo fica no singular.
@@ -73,20 +79,20 @@ const ADMS = {
       total: number;
     }) =>
       `${d.adm}: ${d.greens} green, ${d.reds} red, ` +
-      `${contagem(d.anuladas, "anulada", "anuladas")} e ` +
-      `${contagem(d.pendentes, "pendente", "pendentes")}, ` +
-      `de ${contagem(d.total, "aposta", "apostas")}`,
+      `${contagem(d.anuladas, "void", "voids")} and ` +
+      `${contagem(d.pendentes, "pending", "pending")}, ` +
+      `of ${contagem(d.total, "bet", "bets")}`,
 
     /** Os rótulos dos quatro selos, na ordem em que a barra os desenha. */
     fatias: {
       green: "green",
       red: "red",
       void: "void",
-      pendente: "pendente",
+      pendente: "pending bet",
     },
 
     /**
-     * O selo de uma fatia: "3 greens", "1 pendente".
+     * O selo de uma fatia: "3 greens", "1 pending bet".
      *
      * O componente filtra as fatias com zero antes de desenhar, então `n` é
      * sempre pelo menos 1 — e o `n > 1 ? "s" : ""` que estava no JSX é um
@@ -96,16 +102,16 @@ const ADMS = {
   },
 
   detalhe: {
-    rotulo: (adm: string) => `Desempenho de ${adm} por casa e por esporte`,
+    rotulo: (adm: string) => `Performance of ${adm} by bookmaker and by sport`,
     resumo: (d: { apostas: number; periodo: Periodo; unidades: number }) =>
-      `${contagem(d.apostas, "aposta", "apostas")} ${d.periodo.prefixo} ` +
+      `${contagem(d.apostas, "bet", "bets")} ${d.periodo.prefixo} ` +
       `${d.periodo.nome} · ${formatarUnidades(d.unidades)}`,
-    porCasa: "Por casa",
-    porEsporte: "Por esporte",
-    vazio: "Nada neste período.",
+    porCasa: "By bookmaker",
+    porEsporte: "By sport",
+    vazio: "Nothing in this period.",
     linha: (d: { apostas: number; acerto: string; roi: string }) =>
-      `${contagem(d.apostas, "aposta", "apostas")} · ${d.acerto} acerto · ROI ${d.roi}`,
-    fechar: "Fechar",
+      `${contagem(d.apostas, "bet", "bets")} · ${d.acerto} win rate · ROI ${d.roi}`,
+    fechar: "Close",
   },
 } as const;
 

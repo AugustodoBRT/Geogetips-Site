@@ -20,41 +20,56 @@ import { contagem } from "./forma";
  * **A entrada nasce pronta.** Sem `.toLowerCase()` do lado de fora, sem
  * `first-letter:uppercase`, sem concatenação na tela.
  *
- * ## Uma inconsistência que foi preservada de propósito
+ * ## Uma inconsistência que foi gravada aqui, e depois consertada
  *
- * O cartão escreve "1 mês" e o `aria-label` das barras escreve "1 meses": lá a
- * contagem nunca teve plural. Está errado para quem ouve a tela, e **continua
- * errado aqui**, porque consertar mudaria a saída — e este trabalho promete não
- * mudar nenhuma. A extração grava a inconsistência de hoje na estrutura, onde
- * ela fica visível; consertá-la é decisão própria, com teste vermelho junto.
+ * O cartão escrevia "1 month" e o `aria-label` das barras, "1 months": lá a
+ * contagem nunca teve plural. A #127 gravou a divergência na estrutura em vez
+ * de consertá-la, porque a extração prometia não mudar saída nenhuma — e assim
+ * o conserto viria como decisão própria, com teste vermelho junto.
+ *
+ * Veio: a #180 pôs `contagem` no invólucro, e as duas frases concordam desde
+ * então. O teste foi invertido em vez de apagado, e é ele que fica vermelho se
+ * alguém colar o plural de volta. A #218 só transportou o texto velho deste
+ * docblock, que ficou descrevendo um defeito que já não existia.
  */
 
 /** O que separa os itens da lista no `aria-label` das barras. */
 const SEPARADOR_DA_LISTA = ", ";
 
 const HISTORICO = {
-  selo: "Consolidado",
+  selo: "Overall",
   escopo:
-    "Todos os meses da planilha lado a lado, incluindo os negativos. O ROI é recalculado sobre a soma do período — não é a média dos ROIs mensais.",
+    "Every month in the spreadsheet side by side, negatives included. The ROI is recalculated on the period's total — it is not the average of the monthly ROIs.",
   /** O mesmo texto no `aria-label` e no `title` do botão, como já era. */
-  recarregar: "Recarregar dados",
-  vazio: "Nenhum mês encontrado na planilha.",
+  recarregar: "Reload data",
+  vazio: "No month found in the spreadsheet.",
 
+  /**
+   * Os quatro cartões de indicador saem em **caixa de título**, como o
+   * português escrevia ("Resultado Consolidado", "ROI do Período") e como os
+   * cinco cartões do Painel. A tradução capitalizou dois e deixou dois em
+   * caixa de frase, e os dois lados ficaram presos por teste verde: foi a
+   * conferência da #218 que os viu, porque teste de dicionário não compara
+   * arquivo com arquivo.
+   *
+   * A coluna "Win rate" da tabela, mais abaixo, é outro grupo, e segue a caixa
+   * das vizinhas ("Avg. odd").
+   */
   consolidado: {
-    rotulo: "Resultado Consolidado",
+    rotulo: "Overall Result",
     legenda: (d: { unidades: number; meses: number }) =>
-      `${formatarUnidades(d.unidades)} em ${contagem(d.meses, "mês", "meses")}`,
+      `${formatarUnidades(d.unidades)} over ${contagem(d.meses, "month", "months")}`,
     /** O sufixo âmbar. O espaço da frente continua no JSX, como `{" "}`. */
-    emAndamento: (mes: string) => `· ${mes} em andamento`,
+    emAndamento: (mes: string) => `· ${mes} in progress`,
   },
 
   roi: {
-    rotulo: "ROI do Período",
-    legenda: "Sobre a soma de tudo que foi apostado",
+    rotulo: "Period ROI",
+    legenda: "On the sum of everything staked",
   },
 
   apostas: {
-    rotulo: "Apostas",
+    rotulo: "Bets",
     /** O ramo do Void sai do JSX e vem para cá, inteiro. */
     legenda: (d: { greens: number; reds: number; voids: number }) => {
       const base = `${formatarInteiro(d.greens)} Green · ${formatarInteiro(d.reds)} Red`;
@@ -63,17 +78,17 @@ const HISTORICO = {
   },
 
   taxa: {
-    rotulo: "Taxa de Acerto",
+    rotulo: "Win Rate",
     legenda: (negativos: number) =>
       negativos === 0
-        ? "Nenhum mês negativo"
-        : contagem(negativos, "mês negativo", "meses negativos"),
+        ? "No negative months"
+        : contagem(negativos, "negative month", "negative months"),
   },
 
   barras: {
-    titulo: "Resultado por mês",
-    sub: "Barras acima da linha são lucro, abaixo são prejuízo",
-    parcial: "parcial",
+    titulo: "Result by month",
+    sub: "Bars above the line are profit, below are loss",
+    parcial: "partial",
     /**
      * A lista falada, em três entradas: invólucro, item e separador.
      *
@@ -82,31 +97,31 @@ const HISTORICO = {
      * intraduzível sem alguém notar que ele estava lá.
      */
     aria: {
-      // O plural de "mês" flexiona pela `contagem`: com uma aba de mês só —
+      // O plural de "month" flexiona pela `contagem`: com uma aba de mês só —
       // alcançável em `/en/history?grupo=sigma`, onde o atraso deixa um mês — a
-      // frase dizia "Resultado de 1 meses". É a #180.
+      // frase dizia "Result for 1 months". É a #180.
       involucro: (d: { meses: number; lista: string }) =>
-        `Resultado de ${contagem(d.meses, "mês", "meses")}: ${d.lista}`,
+        `Result for ${contagem(d.meses, "month", "months")}: ${d.lista}`,
       item: (d: { mes: string; unidades: number }) =>
-        `${d.mes} ${formatarDecimal(d.unidades, 2)} unidades`,
+        `${d.mes} ${formatarDecimal(d.unidades, 2)} units`,
       separador: SEPARADOR_DA_LISTA,
     },
   },
 
   tabela: {
-    legenda: "Resultados por mês: apostas, greens, reds, resultado e ROI",
+    legenda: "Results by month: bets, greens, reds, result and ROI",
     colunas: {
-      mes: "Mês",
-      apostas: "Apostas",
+      mes: "Month",
+      apostas: "Bets",
       green: "Green",
       red: "Red",
-      acerto: "Acerto",
-      odd: "Odd méd.",
-      resultado: "Resultado",
+      acerto: "Win rate",
+      odd: "Avg. odd",
+      resultado: "Result",
       roi: "ROI",
     },
-    irParaPainel: (mes: string) => `Abrir o Painel de ${mes}`,
-    emAndamento: "em andamento",
+    irParaPainel: (mes: string) => `Open the Dashboard for ${mes}`,
+    emAndamento: "in progress",
     /** O travessão de "não há valor". Não é a sentinela de `lib/padroes.ts`. */
     semValor: "—",
     total: "Total",
