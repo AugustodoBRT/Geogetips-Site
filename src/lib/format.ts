@@ -34,10 +34,22 @@ export const LOCALE_DOS_NUMEROS = "pt-BR";
  * O locale que os **campos** leem e escrevem, separado do de exibição de
  * propósito.
  *
- * Ele vira junto com os três ramos de `lerNumeroBR`, nunca sozinho: hoje
- * "1,000" vale 1 e "1.500,50" vale 1500,5, e trocar só o nome do locale
- * deixaria a leitura mentindo em silêncio. O conserto da entrada é issue
- * própria; esta constante existe para ela ter onde chegar.
+ * Virar esta linha vira a leitura junto, e é a #222 que fez valer: antes, as
+ * regras de `lerNumeroDigitado` estavam escritas à mão no corpo da função, e trocar
+ * só o nome do locale deixaria a leitura mentindo em silêncio — quem digitasse
+ * "10,000.00" teria o número lido como 10, sem aviso nenhum, porque a função
+ * devolve valor válido em vez de `null`.
+ *
+ * Continua separado do de exibição, e vale dizer o que a separação **não** é:
+ * ela não protege a leitura da planilha. Quem lê número da planilha é
+ * `parseCurrency`, `parseUnidades` e `parseOdd`, em `linhas.ts`, e os três têm
+ * o separador no corpo sem consultar constante nenhuma daqui. Esta constante
+ * governa só o que o visitante **digita** — banca, investimento e unidade.
+ *
+ * A separação existe porque as duas decisões podem divergir de propósito: um
+ * site em inglês com campo que aceita o jeito brasileiro de escrever é escolha
+ * defensável. Até hoje nunca divergiram — as duas nasceram `pt-BR` na #132 e
+ * seguem assim —, e é a #218 que decide se vão.
  */
 export const LOCALE_DE_ENTRADA = "pt-BR";
 
@@ -210,31 +222,94 @@ export const UNIDADE_MINIMA = 0.01;
 export const UNIDADE_MAXIMA = 1_000_000;
 
 /**
- * Lê um número escrito como se escreve no Brasil.
+ * Os dois separadores de um locale, perguntados a ele.
+ *
+ * Mesmo princípio do `DECIMAL` lá em cima, e pela mesma razão: separador
+ * literal ao lado de um nome de locale é a forma mais fácil de os dois
+ * discordarem. A diferença é que quem **lê** precisa dos dois, e não de um —
+ * precisa saber qual símbolo descartar como milhar e qual respeitar como
+ * decimal, e eles trocam de papel entre `pt-BR` e `en-US`.
+ *
+ * `formatToParts` em vez de regex sobre o texto formatado: a amostra traz os
+ * dois de uma vez, já etiquetados pelo próprio Intl.
+ *
+ * ## A amostra tem sete dígitos de propósito
+ *
+ * Com 1234,5 isto estaria errado em quinze locales. `es`, `it`, `pl`, `pt-PT`,
+ * `bg`, `lv`, `et`, `hu`, `sl` e companhia têm `minimumGroupingDigits = 2`:
+ * agrupam a partir de cinco dígitos, e escrevem 1234,5 **sem** separador. O
+ * `formatToParts` não devolveria parte `group` nenhuma, `milhar` cairia em
+ * `""`, e aí o leitor desmonta — `^-?\d+\d{1,2}$` passa a casar com qualquer
+ * inteiro de dois ou três dígitos, e "250" vira 0,25. Cem vezes menor, em
+ * silêncio, que é o modo de falha que esta issue existe para matar.
+ *
+ * 1234567,5 tem os dois nos quinze e nos dois daqui.
+ */
+export function separadoresDe(locale: string): { milhar: string; decimal: string } {
+  const partes = new Intl.NumberFormat(locale).formatToParts(1234567.5);
+  const achar = (tipo: Intl.NumberFormatPartTypes) =>
+    partes.find((p) => p.type === tipo)?.value ?? "";
+  return { milhar: achar("group"), decimal: achar("decimal") };
+}
+
+/** Separador vira trecho de regex: o ponto do `pt-BR` precisa de escape. */
+const escaparParaRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Lê um número como quem digita no locale de entrada escreve.
  *
  * O campo de unidade só trocava vírgula por ponto e entregava a `parseFloat`.
  * Quem digitava **"1.000"**, pensando em mil reais, recebia **R$ 1,00** — e daí
  * em diante o site inteiro mostrava valores cem vezes menores, em silêncio, num
  * site cuja promessa é bater com a planilha.
  *
- * As regras, na ordem em que decidem:
+ * As regras, na ordem em que decidem — e nenhuma com símbolo escrito à mão:
  *
- * - vírgula é sempre decimal, e ponto antes dela é milhar: "1.500,50" → 1500.5
- * - só pontos, em grupos de três ("1.000", "12.345.678"): milhar → 1000
- * - um ponto só, com uma ou duas casas ("1.5", "12.34"): decimal, porque é
- *   assim que sai de teclado de celular e de copiar-colar
+ * - tem o decimal do locale: ele manda, e o milhar antes dele cai fora
+ *   ("1.500,50" → 1500.5 em pt-BR; "1,500.50" → 1500.5 em en-US)
+ * - só o milhar, em grupos de três: milhar mesmo ("1.000" → 1000)
+ * - um milhar solto, com uma ou duas casas: é decimal, porque é assim que sai
+ *   de teclado de celular e de copiar-colar ("1.5", "12.34"). Em `pt-BR` isso é
+ *   concessão, e em `en-US` é o caso normal — lá o ponto já é o decimal, e o
+ *   ramo de cima o pega antes
  * - texto sem dígito, zero, negativo ou fora dos limites: `null`, e quem chamou
  *   decide o que fazer
+ *
+ * ## Por que o locale é parâmetro, e não só a constante
+ *
+ * Para a promessa ser demonstrável. O bloco de guarda de `format.test.ts`
+ * registra que não dá para simular outro locale trocando constante do módulo
+ * sob teste, e que inventar módulo só para isso seria desenhar o código em
+ * função do teste. Aqui não é invenção: a função passou a **derivar** as regras
+ * de um locale, então recebê-lo é a forma dela. O padrão é a constante, e
+ * nenhum chamador de **produção** passa o segundo argumento — só o teste deste
+ * módulo, que é justamente quem precisa do outro locale.
+ *
+ * O que sobra fora das três regras é malformado, e `parseFloat` decide, como
+ * sempre decidiu. Em `pt-BR` esse resto ainda é útil — "1.2345" vale 1.2345 —,
+ * em `en-US` é só lixo entrando.
  */
-export function lerNumeroBR(texto: string): number | null {
+export function lerNumeroDigitado(
+  texto: string,
+  locale: string = LOCALE_DE_ENTRADA
+): number | null {
+  const { milhar, decimal } = separadoresDe(locale);
   const limpo = texto.replace(/\s|R\$/g, "").trim();
-  if (!/\d/.test(limpo) || /[^\d.,-]/.test(limpo)) return null;
+  if (!/\d/.test(limpo)) return null;
+
+  const permitidos = new Set([..."0123456789-", ...milhar, ...decimal]);
+  if ([...limpo].some((c) => !permitidos.has(c))) return null;
+
+  const m = escaparParaRegex(milhar);
+  const semMilhar = milhar ? limpo.split(milhar).join("") : limpo;
 
   let normalizado: string;
-  if (limpo.includes(",")) {
-    normalizado = limpo.replace(/\./g, "").replace(",", ".");
-  } else if (/^-?\d{1,3}(\.\d{3})+$/.test(limpo)) {
-    normalizado = limpo.replace(/\./g, "");
+  if (limpo.includes(decimal)) {
+    normalizado = semMilhar.replace(decimal, ".");
+  } else if (new RegExp(`^-?\\d{1,3}(${m}\\d{3})+$`).test(limpo)) {
+    normalizado = semMilhar;
+  } else if (new RegExp(`^-?\\d+${m}\\d{1,2}$`).test(limpo)) {
+    normalizado = limpo.replace(milhar, ".");
   } else {
     normalizado = limpo;
   }
@@ -245,16 +320,22 @@ export function lerNumeroBR(texto: string): number | null {
 }
 
 /**
- * O par de escrita do `lerNumeroBR`: escreve a unidade como se escreve
+ * O par de escrita do `lerNumeroDigitado`: escreve a unidade como se escreve
  * dinheiro, sem o "R$" que já está no campo. 1000 vira "1.000" e 1500.5 vira
  * "1.500,50" — e não "1.500,5", que parece valor pela metade.
  *
  * Mora aqui, e não no componente do campo, porque é o inverso exato da função
  * logo acima: as duas têm de virar juntas, e separadas uma esquece a outra.
- * Por isso lê `LOCALE_DE_ENTRADA`, e não o locale de exibição.
+ * Por isso lê `LOCALE_DE_ENTRADA`, e não o locale de exibição — e por isso
+ * recebe o locale pelo mesmo caminho que ela, para a ida e volta poder ser
+ * demonstrada nos dois. O padrão é a constante, e nenhum chamador de
+ * **produção** passa o segundo argumento.
  */
-export function escreverUnidade(valor: number): string {
-  return valor.toLocaleString(LOCALE_DE_ENTRADA, {
+export function escreverUnidade(
+  valor: number,
+  locale: string = LOCALE_DE_ENTRADA
+): string {
+  return valor.toLocaleString(locale, {
     minimumFractionDigits: Number.isInteger(valor) ? 0 : 2,
     maximumFractionDigits: 2,
   });

@@ -1,5 +1,10 @@
 import { lerOdd, lerPorcentagem } from "./calculadora";
-import { LOCALE_DE_ENTRADA, formatarOddExata, lerNumeroBR } from "./format";
+import {
+  LOCALE_DE_ENTRADA,
+  formatarOddExata,
+  lerNumeroDigitado,
+  separadoresDe,
+} from "./format";
 
 /**
  * O que se digita nos campos da calculadora, arrumado tecla a tecla (#82).
@@ -37,19 +42,41 @@ export function digitandoDecimal(texto: string, casas: number, inteiros: number)
 /**
  * Valor em reais ou em unidades, que pode ter milhar.
  *
- * Os pontos ficam como a pessoa escreveu, e quem decide se são milhar ou
- * decimal é `lerNumeroBR`, pelas mesmas regras do campo de unidade do Painel.
- * Depois da vírgula, no máximo duas casas.
+ * O milhar fica como a pessoa escreveu, e quem decide se é milhar mesmo é
+ * `lerNumeroDigitado`, pelas mesmas regras do campo de unidade do Painel.
+ * Depois do decimal, no máximo duas casas.
+ *
+ * ## Por que esta função também pergunta o locale
+ *
+ * Porque ela roda **antes** do leitor, a cada tecla, e o leitor só vê o que
+ * sobra dela. Enquanto o decimal estava escrito à mão aqui, consertar
+ * `lerNumeroDigitado` não chegava à calculadora: com a constante em `en-US`,
+ * quem digitasse "10,000.00" via o campo parar em "10,00" — o corte caía na
+ * vírgula, que lá é milhar —, e o leitor recebia os destroços e devolvia 10.
+ * Mil vezes menor, em silêncio, que é o sintoma inteiro da #222 voltando pela
+ * porta da digitação.
+ *
+ * `SeletorUnidade` não passava por aqui (guarda o texto cru), e por isso o
+ * conserto valia lá e não aqui — o tipo de assimetria que só aparece quando se
+ * segue a corrente até o fim.
  */
-export function digitandoValor(texto: string): string {
-  const s = texto.replace(/[^\d.,]/g, "");
-  const i = s.indexOf(",");
+export function digitandoValor(
+  texto: string,
+  locale: string = LOCALE_DE_ENTRADA
+): string {
+  const { milhar, decimal } = separadoresDe(locale);
+  const permitidos = new Set([..."0123456789", ...milhar, ...decimal]);
+  const s = [...texto].filter((c) => permitidos.has(c)).join("");
+
+  const i = s.indexOf(decimal);
   if (i === -1) return s;
-  const fracao = s
-    .slice(i + 1)
-    .replace(/[.,]/g, "")
+
+  // Depois do decimal não cabe separador nenhum: nem outro decimal, nem milhar.
+  const fracao = [...s.slice(i + decimal.length)]
+    .filter((c) => c !== milhar && c !== decimal)
+    .join("")
     .slice(0, 2);
-  return `${s.slice(0, i)},${fracao}`;
+  return `${s.slice(0, i)}${decimal}${fracao}`;
 }
 
 /** Odd com duas casas, ou três quando a terceira existe: "2" → "2,00", "1,875" fica. */
@@ -72,13 +99,13 @@ export function porcentagemAoSair(texto: string): string {
 
 /** Reais com milhar e centavos: "1000" → "1.000,00". */
 export function reaisAoSair(texto: string): string {
-  const n = lerNumeroBR(texto);
+  const n = lerNumeroDigitado(texto);
   return n === null ? texto : REAIS.format(n);
 }
 
 /** Unidades com milhar e sem zero sobrando: "1000" → "1.000", "100,50" → "100,5". */
 export function unidadesAoSair(texto: string): string {
-  const n = lerNumeroBR(texto);
+  const n = lerNumeroDigitado(texto);
   return n === null ? texto : CURTO.format(n);
 }
 
