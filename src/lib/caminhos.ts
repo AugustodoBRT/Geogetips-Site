@@ -62,6 +62,15 @@ export const IDIOMA_PADRAO: Idioma = "en";
  *
  * `e2e/acessibilidade.spec.ts` continua conferindo que o idioma declarado é o
  * idioma do texto, e fica vermelho se esta tabela voltar a mentir.
+ *
+ * ## Por que `en_US` com grafia britânica
+ *
+ * O glossário da #218 fixou inglês britânico — "Maths", "Analysed odd",
+ * "colour" — e o `og` aqui é `en_US`. A discordância é **decidida**, não
+ * esquecida: o `og:locale` é dica de região para quem monta a prévia do link,
+ * e o mercado maior é o americano; a grafia é da voz do site. Não há teste que
+ * case os dois de propósito, porque casá-los obrigaria a escolher entre perder
+ * a região maior e reescrever a voz.
  */
 const TEXTO_EM: Record<Idioma, { lang: string; og: string }> = {
   en: { lang: "en", og: "en_US" },

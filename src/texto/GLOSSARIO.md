@@ -30,6 +30,14 @@ neste projeto.
 | casa (de apostas) | **bookmaker** | entendido no Reino Unido, Europa, Austrália, Índia e África — a maior parte do público de apostas fora dos EUA. `sportsbook` é americano e soa técnico para o resto |
 | taxa de acerto | **win rate** | transparente na primeira leitura, sem jargão, e é o termo de planilha e painel de registro em inglês. `hit rate` faz pensar em cache; `strike rate` é turfe britânico |
 
+### E uma terceira, de 05/12/2026: `og:locale` fica `en_US`
+
+A grafia deste glossário é **britânica** — "Maths", "Analysed odd", "colour" —
+e `src/lib/caminhos.ts` declara `og: "en_US"`. A discordância é decidida, não
+esquecida: o `og:locale` é dica de região para quem monta a prévia do link, e o
+mercado maior é o americano; a grafia é da voz do site. O motivo está no
+docblock de `TEXTO_EM`, para ninguém "consertar" a tabela depois.
+
 ---
 
 ## O que já estava em inglês, e fica
